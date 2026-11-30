@@ -1,0 +1,21 @@
+node_modules/
+.turbo/
+.next/
+out/
+dist/
+.expo/
+ios/
+android/
+*.log
+.DS_Store
+
+# Segredos — nunca versionar
+.env
+.env.local
+.env.*.local
+apps/**/.env
+apps/**/.env.local
+
+# Supabase local
+supabase/.branches/
+supabase/.temp/

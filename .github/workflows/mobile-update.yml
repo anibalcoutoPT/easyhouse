@@ -1,0 +1,24 @@
+# Publica uma atualização OTA da app (EAS Update) quando há alterações em apps/mobile ou nos pacotes partilhados.
+# Segredo necessário: EXPO_TOKEN (expo.dev → Account settings → Access tokens).
+# Alterações nativas (novas permissões, módulos nativos, ícone) precisam de nova build: ver LEIA-ME.
+name: App — atualização OTA
+on:
+  push:
+    branches: [main]
+    paths: ["apps/mobile/**", "packages/**"]
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: pnpm }
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - run: pnpm install --frozen-lockfile
+      - working-directory: apps/mobile
+        run: eas update --channel production --message "${{ github.event.head_commit.message }}" --environment production --non-interactive

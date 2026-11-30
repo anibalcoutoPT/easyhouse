@@ -1,0 +1,21 @@
+{
+  "expo": {
+    "name": "EasyHouse",
+    "slug": "easyhouse",
+    "scheme": "easyhouse",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "runtimeVersion": { "policy": "appVersion" },
+    "ios": {
+      "bundleIdentifier": "pt.easyhouse.app",
+      "supportsTablet": false,
+      "infoPlist": { "ITSAppUsesNonExemptEncryption": false }
+    },
+    "android": {
+      "package": "pt.easyhouse.app"
+    },
+    "plugins": ["expo-router", "expo-localization"],
+    "experiments": { "typedRoutes": true }
+  }
+}

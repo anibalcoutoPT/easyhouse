@@ -1,0 +1,5 @@
+---
+description: Regras do projeto EasyHouse
+alwaysApply: true
+---
+Segue integralmente as regras do ficheiro CLAUDE.md na raiz do repositório (stack, migrações, RLS, /admin verificado no servidor, i18n por chaves, cêntimos, escrow simulado, trabalho por fases). Comunica em português de Portugal; código em inglês.

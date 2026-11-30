@@ -1,0 +1,21 @@
+@import "tailwindcss";
+
+@theme {
+  --color-build: #2343e8;   /* Construir — cobalto */
+  --color-services: #f2552c;/* Serviços — coral */
+  --color-eco: #12a26b;     /* ECO — menta */
+  --color-ink: #12142b;
+  --color-paper: #f7f5f0;
+  --font-display: "Unbounded", system-ui, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+}
+
+h1, h2, h3 {
+  font-family: var(--font-display);
+}
