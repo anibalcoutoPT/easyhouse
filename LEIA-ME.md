@@ -13,6 +13,9 @@ A app não é alojada na Vercel (as apps nativas vão para as lojas), mas fala c
 
 ---
 
+> **Já tem uma versão a funcionar e quer reconstruir tudo igual ao protótipo?** Siga o `RECOMECAR.md`.
+> O mapa de todos os ecrãs está em `docs/08-ecras-do-prototipo.md` e os prompts por etapa em `PROMPTS-PLANO-B.md`.
+
 ## 0. O que vem neste kit
 
 ```text
@@ -42,9 +45,10 @@ easyhouse/
 │  ├─ seed.sql                9 contas de demonstração (password Demo1234!)
 │  └─ tests/                  testes de acesso (pgTAP)
 ├─ .github/workflows/         CI, migrações em produção, atualização OTA da app
-├─ docs/                      especificação completa (01–07) + protótipo HTML
+├─ docs/                      especificação (01–07), 08-ecras-do-prototipo.md (38 ecrãs → rotas) + protótipo HTML
 ├─ CLAUDE.md                  regras para o Claude Code (e .cursor/rules para o Cursor)
-├─ PROMPTS-PLANO-B.md         prompts das fases 0–9
+├─ PROMPTS-PLANO-B.md         prompts das etapas 0–9 (fiéis ao protótipo)
+├─ RECOMECAR.md               reconstruir do zero mantendo o repositório
 └─ package.json, pnpm-workspace.yaml, turbo.json, .npmrc, tsconfig.base.json
 ```
 
@@ -56,7 +60,7 @@ Já está feito e testado: migração inicial + seed (os 9 utilizadores e papéi
 
 | Conta | Notas |
 |---|---|
-| GitHub | organização `easyhouse`, repositório privado |
+| GitHub | conta `anibalcoutoPT`, repositório privado `easyhouse` |
 | **Vercel** | plano Pro para uso comercial; ligar ao GitHub |
 | Supabase | plano Pro em produção |
 | Expo (expo.dev) | conta da organização |
@@ -65,28 +69,101 @@ Já está feito e testado: migração inicial + seed (os 9 utilizadores e papéi
 | Stripe | conta PT, modo teste, ativar **Connect** |
 | Domínio `easyhouse.pt` | no registo .pt de que gostarem |
 
-## 2. Ferramentas no computador
+## 2. Ferramentas no computador (Windows)
 
-Node.js 22 LTS, `corepack enable` (ativa o pnpm), Git, **Docker Desktop** (Supabase local), VS Code ou Cursor, Claude Code (`npm i -g @anthropic-ai/claude-code`), EAS CLI (`npm i -g eas-cli`), Vercel CLI opcional (`npm i -g vercel`), Stripe CLI, e a app **Expo Go** no telemóvel.
+Abrir o **PowerShell** (não precisa de ser como administrador) e instalar:
 
-## 3. Arrancar o repositório
+```powershell
+winget install CoreyButler.NVMforWindows       # gestor de versões do Node
+winget install Git.Git
+winget install Docker.DockerDesktop             # para o Supabase local (reiniciar o PC no fim)
+winget install Microsoft.VisualStudioCode       # ou o Cursor
+```
 
-```bash
-unzip easyhouse-planoB.zip && cd easyhouse-planoB
-git init && git branch -M main
-corepack enable                    # ativa o pnpm (usar SEMPRE pnpm, nunca npm/npx neste repositório)
-pnpm install                       # na RAIZ; gera o pnpm-lock.yaml (fazer commit dele!)
+**Fechar e voltar a abrir o PowerShell** e depois:
 
-# Alinhar a app com a versão atual do Expo (instala as versões compatíveis)
+```powershell
+nvm install 22
+nvm use 22
+node -v                                          # v22.x
+Set-ExecutionPolicy -Scope CurrentUser RemoteSigned   # permite correr pnpm, eas, etc. (responder Y/S)
+corepack enable                                  # ativa o pnpm (no Node 22 vem incluído)
+pnpm -v
+npm i -g eas-cli vercel @anthropic-ai/claude-code
+```
+
+No telemóvel: instalar a app **Expo Go**. Abrir o Docker Desktop uma vez e deixá-lo a correr quando forem usar a base de dados local.
+
+> Regra deste projeto: usar sempre **pnpm** (nunca `npm install` nem `npx` dentro do repositório).
+
+## 3. Criar o repositório e pôr o código no GitHub
+
+### 3.1 Configurar o Git (só a primeira vez neste computador)
+
+```powershell
+git config --global user.name "O Vosso Nome"
+git config --global user.email "email@usado.no.github"
+git config --global init.defaultBranch main
+git config --global core.autocrlf true
+```
+
+### 3.2 Criar o repositório no GitHub (no browser)
+
+1. Entrar em github.com com a conta `anibalcoutoPT`.
+2. Botão **+** (canto superior direito) → **New repository**.
+3. Owner: `anibalcoutoPT` · Repository name: `easyhouse` · **Private**.
+4. **Não** marcar *Add a README*, *.gitignore* nem *license* (o repositório tem de ficar vazio).
+5. **Create repository**. O endereço fica `https://github.com/anibalcoutoPT/easyhouse`.
+
+> Mais tarde podem passar o repositório para uma organização da empresa (Settings → Danger Zone → *Transfer ownership*) sem perder histórico.
+
+### 3.3 Descompactar e instalar
+
+```powershell
+cd C:\Easyhouse
+Expand-Archive .\easyhouse-planoB.zip -DestinationPath . -Force
+cd C:\Easyhouse\easyhouse-planoB
+
+# se ficou lixo de tentativas anteriores com npm:
+Remove-Item -Recurse -Force node_modules, apps\web\node_modules, apps\mobile\node_modules -ErrorAction SilentlyContinue
+Remove-Item package-lock.json -ErrorAction SilentlyContinue
+
+pnpm install                                     # na RAIZ; cria o pnpm-lock.yaml
+
+# alinhar a app com a versão atual do Expo
 pnpm --filter mobile add expo@latest
-cd apps/mobile
+cd apps\mobile
 pnpm exec expo install --fix
-cd ../..
+cd ..\..
+```
 
-git add . && git commit -m "EasyHouse: base do monorepo"
-git remote add origin git@github.com:easyhouse/easyhouse.git
+### 3.4 Primeiro commit e envio para o GitHub
+
+```powershell
+cd C:\Easyhouse\easyhouse-planoB
+git init
+git add .
+git commit -m "EasyHouse: base do monorepo"
+git branch -M main
+git remote add origin https://github.com/anibalcoutoPT/easyhouse.git
 git push -u origin main
 ```
+
+No primeiro `push` abre-se o browser para iniciar sessão no GitHub (Git Credential Manager); depois fica memorizado.
+
+Se aparecer `remote origin already exists`:
+
+```powershell
+git remote remove origin
+git remote add origin https://github.com/anibalcoutoPT/easyhouse.git
+git push -u origin main
+```
+
+### 3.5 Confirmar
+
+- Abrir `https://github.com/anibalcoutoPT/easyhouse` e verificar que estão lá `apps/`, `packages/`, `supabase/`, `docs/`, `pnpm-lock.yaml`.
+- Verificar que **não** aparece nenhum `.env.local` (está no `.gitignore`).
+- Recomendado: Settings → Branches → **Add rule** para `main` → *Require a pull request before merging* e *Require status checks* (CI). Assim nada chega a produção sem PR.
 
 ## 4. Base de dados local (para desenvolver)
 
@@ -97,6 +174,8 @@ pnpm db:reset             # aplica a migração + seed (9 contas)
 pnpm db:types             # gera packages/shared/src/database.types.ts
 pnpm supabase test db     # corre os testes de acesso
 ```
+
+> **Se aparecer `Command "supabase" not found`:** o pnpm bloqueou o script que instala o Supabase CLI. Confirmar que o `package.json` da raiz tem o bloco `"pnpm": { "onlyBuiltDependencies": [...] }` com `"supabase"` e correr `pnpm install && pnpm rebuild supabase` (ou `pnpm approve-builds` e marcar `supabase`). O `pnpm db:start` precisa do **Docker Desktop aberto**.
 
 Copiar `apps/web/.env.example` para `apps/web/.env.local` e colar a URL e as chaves que o `db:start` mostrou. Depois:
 
@@ -123,7 +202,7 @@ Entrar em `/login` com, por exemplo, `ines@demo.easyhouse.pt` / `Demo1234!` (Dir
 
 ## 6. Publicar na Vercel (site + backoffice + API)
 
-1. vercel.com → **Add New… → Project** → importar `easyhouse/easyhouse` do GitHub.
+1. vercel.com → **Add New… → Project** → importar `anibalcoutoPT/easyhouse` do GitHub (autorizar a Vercel a ver este repositório, se pedir).
 2. **Root Directory: `apps/web`** (botão *Edit*). Framework: Next.js (detetado). Deixar ativo *Include files outside the root directory* — o `vercel.json` já trata do `pnpm install` na raiz do monorepo e do build só da web.
 3. **Environment Variables** (Settings → Environment Variables):
 
@@ -208,7 +287,7 @@ Fluxos incluídos:
 claude            # na raiz do repositório (lê o CLAUDE.md)
 ```
 
-Colar o prompt da **Fase 0** de `PROMPTS-PLANO-B.md`, depois Fase 1, 2, … Uma fase por ramo e Pull Request:
+Colar o prompt da **Etapa 0** de `PROMPTS-PLANO-B.md`, depois a **Etapa 1** (visual igual ao protótipo), 2, 3, … Uma etapa por ramo e Pull Request:
 
 ```bash
 git checkout -b fase-1-servicos

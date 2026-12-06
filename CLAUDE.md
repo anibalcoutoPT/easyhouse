@@ -6,7 +6,9 @@ Lê este ficheiro no início de cada sessão. Comunica comigo em **português de
 - Plataforma portuguesa com duas áreas (ver `docs/01-produto.md`):
   - **Construir** (`build`): construir casa nova com mediadora, construtores verificados, categoria ECO, Casa Garantida (pagamento por etapas, fiscal independente, SOS Obra).
   - **Serviços** (`services`): picheleiro, eletricista, carpinteiro… com pagamento protegido, garantia de 30 dias e avaliações.
-- Referência visual: `docs/easyhouse-prototipo.html` (cores: cobalto #2343e8 Construir, coral #f2552c Serviços, menta #12a26b ECO; fontes Unbounded + Plus Jakarta Sans).
+- **Referência visual e funcional: `docs/easyhouse-prototipo.html`.** O mapa de todos os ecrãs, rotas e a função `V.…` correspondente no protótipo está em **`docs/08-ecras-do-prototipo.md`**. Cada ecrã tem de reproduzir fielmente o protótipo (layout, textos, estados, interações); o que lá é simulado em memória passa a ser real (Supabase, RLS, Storage, Stripe teste). Antes de fazer um ecrã, abre a função `V.<area>_<papel>_<separador>` correspondente (`grep -n "V.serv_cliente_procurar=" docs/easyhouse-prototipo.html`).
+- Visual "caderno de obra" (protótipo v2): branco, linhas finas, azul-azulejo #1f4fb8 em Construir, ocre #a35f00 em Serviços, verde #2f7d4a para ECO; letra Schibsted Grotesk. Tokens em `apps/web/src/app/globals.css` (copiados do protótipo).
+- Registo de contas e validação pela administração fazem parte do produto (ver doc 08: Registo, Estado da conta, Novas contas).
 
 ## Stack (não mudar sem me perguntar)
 - Monorepo **pnpm + Turborepo**.

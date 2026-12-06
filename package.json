@@ -18,6 +18,9 @@
     "db:types": "supabase gen types typescript --local > packages/shared/src/database.types.ts",
     "db:types:linked": "supabase gen types typescript --linked > packages/shared/src/database.types.ts"
   },
+  "pnpm": {
+    "onlyBuiltDependencies": ["supabase", "esbuild", "sharp", "@tailwindcss/oxide", "unrs-resolver"]
+  },
   "devDependencies": {
     "supabase": "^2.0.0",
     "turbo": "^2.3.0",
