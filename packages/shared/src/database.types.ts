@@ -23,7 +23,85 @@ export type Database = {
           }
         },"public": {
           Tables: {
-            "audit_log": {
+            "account_documents": {
+                  Row: {
+                    "doc_type": string,"file_name": string,"id": string,"request_id": string,"storage_path": string,"uploaded_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "doc_type": string,"file_name": string,"id"?: string,"request_id": string,"storage_path": string,"uploaded_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "doc_type"?: string,"file_name"?: string,"id"?: string,"request_id"?: string,"storage_path"?: string,"uploaded_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_documents_request_id_fkey"
+      columns: ["request_id"]
+isOneToOne: false
+      referencedRelation: "account_requests"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "account_documents_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"account_requests": {
+                  Row: {
+                    "admin_message": string | null,"area": string,"created_at": string,"data": NonNullable<Json>,"decided_at": string | null,"decided_by": string | null,"id": string,"reject_reason": string | null,"requested_role": string,"requested_type": string,"status": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "admin_message"?: string | null,"area": string,"created_at"?: string,"data"?: NonNullable<Json>,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reject_reason"?: string | null,"requested_role": string,"requested_type": string,"status"?: string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "admin_message"?: string | null,"area"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reject_reason"?: string | null,"requested_role"?: string,"requested_type"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "account_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "account_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"area_access_requests": {
+                  Row: {
+                    "area": string,"created_at": string,"decided_at": string | null,"decided_by": string | null,"id": string,"reason": string,"status": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reason"?: string,"status"?: string,"user_id": string
+                  }
+                  Update: {
+                    "area"?: string,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reason"?: string,"status"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "area_access_requests_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "area_access_requests_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"audit_log": {
                   Row: {
                     "action": string,"actor_id": string | null,"after": Json | null,"before": Json | null,"created_at": string,"entity": string,"entity_id": string | null,"id": string
                   }

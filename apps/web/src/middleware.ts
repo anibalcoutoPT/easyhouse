@@ -1,11 +1,24 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
-// Renova a sessão Supabase em cada pedido e manda para /login quem não tem sessão
-// e tenta abrir áreas privadas. As permissões finas são verificadas no servidor (layouts) e no RLS.
-const PRIVATE_PREFIXES = ["/admin", "/construir", "/servicos/os-meus"];
+// Renova a sessão Supabase em cada pedido, manda para /login quem não tem sessão e tenta abrir
+// áreas privadas, e guarda a última área visitada (cookie easyhouse-area) para o seletor e o destino
+// depois do login. As permissões finas são verificadas no servidor (layouts) e no RLS.
+const PRIVATE_PREFIXES = ["/admin", "/construir", "/servicos", "/registo/estado"];
+const AREA_COOKIE = "easyhouse-area";
+
+function areaOf(path: string): "build" | "services" | null {
+  if (path.startsWith("/construir") || path.startsWith("/admin/construir") || path === "/admin/direcao/receita-construir") return "build";
+  if (path.startsWith("/servicos") || path.startsWith("/admin/servicos") || path === "/admin/direcao/receita-servicos") return "services";
+  return null;
+}
 
 export async function middleware(request: NextRequest) {
+  const path = request.nextUrl.pathname;
+  const area = areaOf(path);
+  // Escrito também no pedido para os layouts deste mesmo pedido já o verem.
+  if (area) request.cookies.set(AREA_COOKIE, area);
+
   let response = NextResponse.next({ request });
 
   const supabase = createServerClient(
@@ -25,14 +38,15 @@ export async function middleware(request: NextRequest) {
 
   const { data: { user } } = await supabase.auth.getUser();
 
-  const path = request.nextUrl.pathname;
-  if (!user && PRIVATE_PREFIXES.some((p) => path.startsWith(p))) {
+  if (!user && PRIVATE_PREFIXES.some((p) => path === p || path.startsWith(p + "/"))) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
+    url.search = "";
     url.searchParams.set("next", path);
     return NextResponse.redirect(url);
   }
 
+  if (area) response.cookies.set(AREA_COOKIE, area, { path: "/", maxAge: 60 * 60 * 24 * 365, sameSite: "lax" });
   return response;
 }
 

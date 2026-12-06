@@ -17,7 +17,11 @@ begin
       ('miguel@demo.easyhouse.pt', 'Miguel Santos', null,        'professional', false),
       ('joao@demo.easyhouse.pt',   'João Faria',    'admin',     null,           false),
       ('marta@demo.easyhouse.pt',  'Marta Lopes',   null,        'admin',        false),
-      ('ines@demo.easyhouse.pt',   'Inês Carvalho', 'admin',     'admin',        true)
+      ('ines@demo.easyhouse.pt',   'Inês Carvalho', 'admin',     'admin',        true),
+      -- contas em validação (sem papel até a administração decidir)
+      ('rui@demo.easyhouse.pt',    'Rui Almeida',   null,        null,           false),
+      ('tania@demo.easyhouse.pt',  'Tânia Rocha',   null,        null,           false),
+      ('pedro@demo.easyhouse.pt',  'Pedro Lima',    null,        null,           false)
     ) as t(email, name, build_role, services_role, superadmin)
   loop
     uid := gen_random_uuid();
@@ -49,3 +53,29 @@ begin
     end if;
   end loop;
 end $$;
+
+-- Pedidos de conta (Novas contas no backoffice; ecrã de estado para quem está em validação).
+-- Os documentos ficam por enviar: a pessoa envia-os no ecrã de estado.
+insert into public.account_requests
+  (user_id, requested_type, area, requested_role, data, status, admin_message, decided_by, decided_at, created_at)
+select p.id, v.t, v.a, v.t, v.d::jsonb, v.s, v.m,
+       (select id from public.profiles where email = v.by),
+       case when v.by is not null or v.s = 'approved' then now() - v.ago::interval + interval '1 hour' end,
+       now() - v.ago::interval
+from (values
+  ('rui@demo.easyhouse.pt',    'professional', 'services', '{"profession":"electrician","nif":"231456789","years":"12","activity":"yes"}', 'pending',  null, null, '1 day'),
+  ('tania@demo.easyhouse.pt',  'builder',      'build',    '{"company":"Casa Viva Construções, Lda.","nif":"514876543","licence":"71234-PUB","licenceClass":"5"}', 'pending', null, null, '3 hours'),
+  ('pedro@demo.easyhouse.pt',  'inspector',    'build',    '{"order":"OE 58211","nif":"226789012"}', 'info',
+     'Falta o seguro de responsabilidade civil profissional. Envie a apólice em vigor.', 'joao@demo.easyhouse.pt', '11 days'),
+  ('miguel@demo.easyhouse.pt', 'professional', 'services', '{"profession":"plumber"}', 'approved', null, 'marta@demo.easyhouse.pt', '34 days'),
+  ('carla@demo.easyhouse.pt',  'client',       'services', '{}', 'approved', null, null, '32 days')
+) as v(email, t, a, d, s, m, by, ago)
+join public.profiles p on p.email = v.email;
+
+update public.profiles set district = v.district, phone = v.phone
+from (values
+  ('rui@demo.easyhouse.pt',   'Porto',  '916 222 333'),
+  ('tania@demo.easyhouse.pt', 'Braga',  '253 987 654'),
+  ('pedro@demo.easyhouse.pt', 'Leiria', '917 111 222')
+) as v(email, district, phone)
+where profiles.email = v.email;
