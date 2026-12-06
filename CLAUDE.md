@@ -30,7 +30,10 @@ Lê este ficheiro no início de cada sessão. Comunica comigo em **português de
 8. Escrow da Casa Garantida é **simulado** no MVP (`escrow_movements`), sem reter dinheiro real.
 9. Trabalhar por fases (`docs/07-plano-de-construcao.md` + `PROMPTS-PLANO-B.md`). No fim de cada tarefa: `pnpm lint`, `pnpm typecheck`, testes, e um resumo curto do que mudou e como testar.
 10. Commits pequenos e com mensagem clara. Nunca guardar segredos no repositório.
-
+11. `.env.example` só tem nomes de variáveis com valores vazios ou exemplos falsos. Nunca copiar chaves
+    reais (Supabase, Stripe, IA) para ficheiros versionados; as chaves vivem só em `.env.local`,
+    na Vercel e na Expo.
+    
 ## Comandos úteis
 - `pnpm dev:web` — web em http://localhost:3000
 - `pnpm dev:mobile` — app (QR code para o Expo Go)
