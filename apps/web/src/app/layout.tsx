@@ -17,7 +17,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
       <head>
         <link
           rel="stylesheet"
-          href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=Unbounded:wght@600;800&display=swap"
+          href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap"
         />
       </head>
       <body className="min-h-screen">

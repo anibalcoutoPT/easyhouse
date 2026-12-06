@@ -1,21 +1,61 @@
 @import "tailwindcss";
 
+/* Tokens copiados do protótipo v2 (docs/easyhouse-prototipo.html). Ver docs/08-ecras-do-prototipo.md §1.
+   Direção "caderno de obra": papel branco, linhas finas, azul-azulejo em Construir, ocre em Serviços. */
+:root {
+  color-scheme: light dark;
+  --bg: light-dark(#ffffff, #121614);
+  --ink: light-dark(#1b2420, #eceeea);
+  --mut: light-dark(#59645e, #a3ada7);
+  --line: light-dark(#e2e5e0, #2a302c);
+  --line2: light-dark(#cfd4cd, #3a413c);
+  --pan: light-dark(#f5f6f3, #191e1b);
+  --grid: light-dark(#eceee9, #1f2421);
+  --acc: light-dark(#1f4fb8, #5d86e6);   /* muda com a área */
+  --acc2: light-dark(#1f4fb8, #a9c0f5);
+  --acct: light-dark(#eef2fb, #18213a);
+  --mint: light-dark(#2f7d4a, #3f9a5e);
+  --eco: light-dark(#276b3e, #86d3a0);
+  --ecob: light-dark(#e9f4ec, #16291d);
+  --warn: light-dark(#8a5300, #f0b860);
+  --warnb: light-dark(#fbf2e1, #30260f);
+  --bad: light-dark(#b3261e, #ff9a90);
+  --ground: light-dark(#eef0ec, #1c221e);
+  --wall: light-dark(#ffffff, #1d2320);
+  --roof: light-dark(#46514b, #5c6862);
+  --roomf: light-dark(#ffffff, #171c19);
+  --glass: light-dark(#dfe8f5, #24324a);
+}
+
+[data-area="services"] { --acc: light-dark(#a35f00, #e09a2e); --acc2: light-dark(#8f5300, #f2b866); --acct: light-dark(#fbf3e6, #2b2210); }
+
 @theme {
-  --color-build: #2343e8;   /* Construir — cobalto */
-  --color-services: #f2552c;/* Serviços — coral */
-  --color-eco: #12a26b;     /* ECO — menta */
-  --color-ink: #12142b;
-  --color-paper: #f7f5f0;
-  --font-display: "Unbounded", system-ui, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --color-build: #1f4fb8;
+  --color-services: #a35f00;
+  --color-eco: #2f7d4a;
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-mut: var(--mut);
+  --color-line: var(--line);
+  --color-pan: var(--pan);
+  --color-acc: var(--acc);
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-sans: "Schibsted Grotesk", system-ui, sans-serif;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 14px;
 }
 
 body {
-  background: var(--color-paper);
-  color: var(--color-ink);
-  font-family: var(--font-sans);
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15.5px/1.55 var(--font-sans);
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
 }
 
-h1, h2, h3 {
-  font-family: var(--font-display);
-}
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.02em; }
+h1 { font-weight: 700; letter-spacing: -0.025em; }
+:focus-visible { outline: 2px solid var(--acc2); outline-offset: 2px; }
+[hidden] { display: none !important; }
