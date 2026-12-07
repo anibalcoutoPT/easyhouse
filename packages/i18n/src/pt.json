@@ -1293,5 +1293,19 @@
   "auth.timeout": "O servidor ({host}) não respondeu em 15 segundos. Verifique a ligação à Internet e tente outra vez.",
   "auth.network": "Não foi possível contactar o servidor ({host}). Verifique a ligação à Internet.",
   "auth.config": "A app não tem o servidor configurado (EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY).",
-  "auth.privateNetwork": "Atenção: a app está ligada a um servidor da rede local ({host}). Fora dessa rede o login não funciona."
+  "auth.privateNetwork": "Atenção: a app está ligada a um servidor da rede local ({host}). Fora dessa rede o login não funciona.",
+  "mobile.api.config": "A app não tem o endereço da API (EXPO_PUBLIC_API_URL). Esta função fica indisponível.",
+  "mobile.api.unreachable": "Não foi possível contactar o servidor da EasyHouse ({host}). Verifique a ligação e tente de novo.",
+  "mobile.api.http": "O servidor da EasyHouse respondeu com um erro. Tente de novo dentro de momentos.",
+  "mobile.retry": "Tentar de novo",
+  "mobile.loadError": "Não foi possível carregar os dados. Verifique a ligação à internet.",
+  "mobile.language": "Mudar idioma",
+  "mobile.account": "A sua conta",
+  "mobile.more": "Mais",
+  "mobile.theme.title": "Aspeto",
+  "mobile.theme.system": "Como o telemóvel",
+  "mobile.theme.light": "Claro",
+  "mobile.theme.dark": "Escuro",
+  "mobile.backoffice.title": "O backoffice é só na web",
+  "mobile.backoffice.body": "A sua conta é de administração. Entre em easyhouse.pt/admin num computador para validar contas, casos e métricas."
 }

@@ -1293,5 +1293,19 @@
   "auth.timeout": "The server ({host}) did not respond within 15 seconds. Check your internet connection and try again.",
   "auth.network": "Could not reach the server ({host}). Check your internet connection.",
   "auth.config": "The app has no server configured (EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY).",
-  "auth.privateNetwork": "Warning: the app points to a local-network server ({host}). Login will not work outside that network."
+  "auth.privateNetwork": "Warning: the app points to a local-network server ({host}). Login will not work outside that network.",
+  "mobile.api.config": "The app has no API address (EXPO_PUBLIC_API_URL). This feature is unavailable.",
+  "mobile.api.unreachable": "Could not reach the EasyHouse server ({host}). Check your connection and try again.",
+  "mobile.api.http": "The EasyHouse server returned an error. Please try again shortly.",
+  "mobile.retry": "Try again",
+  "mobile.loadError": "Could not load the data. Check your internet connection.",
+  "mobile.language": "Change language",
+  "mobile.account": "Your account",
+  "mobile.more": "More",
+  "mobile.theme.title": "Appearance",
+  "mobile.theme.system": "Match phone",
+  "mobile.theme.light": "Light",
+  "mobile.theme.dark": "Dark",
+  "mobile.backoffice.title": "The back office is web-only",
+  "mobile.backoffice.body": "Your account is an admin account. Sign in at easyhouse.pt/admin on a computer to review accounts, cases and metrics."
 }

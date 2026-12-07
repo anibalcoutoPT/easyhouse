@@ -9,6 +9,8 @@ export function useSessionAccess() {
   const [session, setSession] = useState<Session | null>(null);
   const [access, setAccess] = useState<Access | null>(null);
   const [loading, setLoading] = useState(true);
+  // Incrementado por reload() para voltar a ler os papéis (ex.: depois do registo ou de a conta ser aprovada).
+  const [version, setVersion] = useState(0);
 
   useEffect(() => {
     supabase.auth.getSession()
@@ -45,7 +47,7 @@ export function useSessionAccess() {
         if (alive) setAccess({ roles: [], isSuperadmin: false });
       });
     return () => { alive = false; };
-  }, [session]);
+  }, [session, version]);
 
-  return { session, access, loading };
+  return { session, access, loading, reload: () => setVersion((v) => v + 1) };
 }
