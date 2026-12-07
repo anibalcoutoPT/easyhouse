@@ -1313,5 +1313,6 @@
   "mobile.upload.remove": "Change",
   "mobile.upload.permission": "No camera access. Allow EasyHouse in your phone settings.",
   "mobile.reg.docsFailed": "Your account was created, but {n} document(s) failed to upload. Send them from the account status screen.",
-  "mobile.reg.docsLater": "After confirming your email and signing in, send your documents from the account status screen."
+  "mobile.reg.docsLater": "After confirming your email and signing in, send your documents from the account status screen.",
+  "mobile.pay.simulated": "Simulated payment at this stage: no real money is charged."
 }

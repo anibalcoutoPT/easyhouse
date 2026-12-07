@@ -1313,5 +1313,6 @@
   "mobile.upload.remove": "Trocar",
   "mobile.upload.permission": "Sem acesso à câmara. Autorize a EasyHouse nas definições do telemóvel.",
   "mobile.reg.docsFailed": "A conta foi criada, mas {n} documento(s) não foi enviado. Envie no ecrã do estado da conta.",
-  "mobile.reg.docsLater": "Depois de confirmar o email e entrar, envie os documentos no ecrã do estado da conta."
+  "mobile.reg.docsLater": "Depois de confirmar o email e entrar, envie os documentos no ecrã do estado da conta.",
+  "mobile.pay.simulated": "Pagamento simulado nesta fase: não é cobrado dinheiro real."
 }

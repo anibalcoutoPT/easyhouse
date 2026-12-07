@@ -43,6 +43,19 @@ export async function takePhoto(): Promise<PickResult> {
   return check({ uri: a.uri, name: a.fileName ?? `foto-${Date.now()}.${EXT[mimeType] ?? "jpg"}`, mimeType, size: a.fileSize ?? null });
 }
 
+/** Várias fotografias da galeria (ex.: fotos do problema numa marcação). */
+export async function pickImages(max: number): Promise<PickedFile[]> {
+  const res = await ImagePicker.launchImageLibraryAsync({ mediaTypes: ["images"], allowsMultipleSelection: true, selectionLimit: max, quality: 0.6 });
+  if (res.canceled) return [];
+  return res.assets.slice(0, max).map((a) => {
+    const mimeType = a.mimeType ?? "image/jpeg";
+    return { uri: a.uri, name: a.fileName ?? `foto.${EXT[mimeType] ?? "jpg"}`, mimeType, size: a.fileSize ?? null };
+  }).filter((f) => check(f).ok);
+}
+
+/** Nome único para um ficheiro novo (sem depender de crypto.randomUUID). */
+export const uniqueName = (ext: string) => `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}.${ext}`;
+
 /** Envia o ficheiro para bucket/path. Devolve o erro do Storage (ou de leitura) como texto, ou null. */
 export async function uploadFile(bucket: string, path: string, file: PickedFile): Promise<string | null> {
   try {
