@@ -1,10 +1,19 @@
-import { expect, type Browser, type Page } from "@playwright/test";
+import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
 
 export const DEMO_PASSWORD = "Demo1234!";
 
+// Janelas abertas pelo teste em curso. O browser vive o worker inteiro: sem isto, as janelas dos testes
+// anteriores ficavam abertas, ligadas ao Realtime e a pedir a página a cada alteração da BD.
+let openContexts: { testId: string; context: BrowserContext }[] = [];
+
 /** Abre um contexto novo (como outra janela) e entra com uma conta de demonstração. */
 export async function loginAs(browser: Browser, email: string): Promise<Page> {
+  const testId = test.info().testId;
+  const stale = openContexts.filter((c) => c.testId !== testId);
+  openContexts = openContexts.filter((c) => c.testId === testId);
+  await Promise.all(stale.map((c) => c.context.close().catch(() => undefined)));
   const context = await browser.newContext();
+  openContexts.push({ testId, context });
   const page = await context.newPage();
   await page.goto("/login");
   await page.getByLabel("Email").fill(email);

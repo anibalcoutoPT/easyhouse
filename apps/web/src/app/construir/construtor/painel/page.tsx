@@ -3,13 +3,16 @@ import { getLocale, getT } from "@/lib/i18n";
 import { getBuilderDashboard, getMyBuilder } from "@/lib/build/data";
 import { StageTrack } from "@/components/build/bits";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { stageToInspect } from "@/lib/build/casa";
+import { RequestInspectionButton } from "./RequestInspection";
 
-// /construir/construtor/painel — V.casa_construtor_painel. "Pedir vistoria" chega com a Casa Garantida (Etapa 5).
+// /construir/construtor/painel — V.casa_construtor_painel, com o bloco Casa Garantida ("Pedir vistoria").
 export default async function Page() {
   const [t, locale, builder] = await Promise.all([getT(), getLocale(), getMyBuilder()]);
   if (!builder) return <EmptyState icon="user" title={t("build.noBuilder")} body={t("build.noBuilderBody")} />;
   const { documents, project, newRequests } = await getBuilderDashboard(builder.id);
   const inspection = project?.stages.find((s) => s.status === "inspection");
+  const toInspect = project ? stageToInspect(project.stages) : null;
   const hour = Number(new Date().toLocaleString("en-GB", { hour: "2-digit", hour12: false, timeZone: "Europe/Lisbon" }));
   const greeting = hour < 13 ? "build.dash.morning" : hour < 20 ? "build.dash.afternoon" : "build.dash.evening";
 
@@ -31,7 +34,8 @@ export default async function Page() {
             <>
               <p className="meta">{project.title} · {project.municipality}, {project.district}</p>
               <StageTrack stages={project.stages} contractCents={project.contract_value_cents} t={t} locale={locale} />
-              {inspection && (
+              {toInspect && <RequestInspectionButton stageId={toInspect.id} stageName={t(`build.stage.${toInspect.name_key}`)} />}
+              {!toInspect && inspection && (
                 <p className="bd warn" style={{ display: "inline-block" }}>
                   {t("build.dash.inspectionRequested", { stage: t(`build.stage.${inspection.name_key}`) })}
                 </p>

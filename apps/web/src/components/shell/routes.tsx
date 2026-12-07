@@ -30,14 +30,14 @@ export async function AreaLayout({ area, children }: { area: Area; children: Rea
   const role = roleIn(me.access, area);
   const tabs = role && role !== "admin" ? tabsFor(area, role, me.access.isSuperadmin) : [];
   // Contadores (cnt do protótipo) e atualização em tempo real entre os dois lados de cada área:
-  // Serviços (cliente e profissional) e Construir (família e construtor).
+  // Serviços (cliente e profissional) e Construir (família, mediadora, construtor e fiscal).
   const services = area === "services" && (role === "client" || role === "professional") ? role : null;
-  const build = area === "build" && (role === "family" || role === "builder") ? role : null;
+  const build = area === "build" && (role === "family" || role === "builder" || role === "mediator" || role === "inspector") ? role : null;
   const counts = services ? await servicesCounts(services) : build ? await buildCounts(build) : {};
   const live = services ?? build;
   return (
     <AppShell area={area} tabs={tabs} counts={counts}>
-      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES : SERVICES_LIVE_TABLES} />}
+      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES[build] : SERVICES_LIVE_TABLES} />}
       {children}
     </AppShell>
   );
