@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Pressable, StyleSheet, Text, TextInput, View } from "react-native";
+import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
 import { useRouter } from "expo-router";
 import type { MessageKey } from "@easyhouse/i18n";
 import { SUPABASE_CONFIGURED, SUPABASE_HOST, SUPABASE_IS_PRIVATE } from "@/lib/supabase";
@@ -8,6 +8,8 @@ import { useSessionAccess } from "@/lib/access";
 import { landingPath } from "@/lib/landing";
 import { authLog } from "@/lib/authLog";
 import { useI18n } from "@/lib/i18n";
+import { FONT, useColors } from "@/lib/theme";
+import { HouseSvg, HOUSE_STAGES } from "@/components/drawings/HouseSvg";
 
 const MESSAGES: Record<Exclude<SignInResult, "ok">, MessageKey> = {
   invalid: "auth.error",
@@ -18,6 +20,7 @@ const MESSAGES: Record<Exclude<SignInResult, "ok">, MessageKey> = {
 
 export default function Login() {
   const { t } = useI18n();
+  const c = useColors();
   const router = useRouter();
   const { session, access, loading } = useSessionAccess();
   const [email, setEmail] = useState("");
@@ -33,7 +36,7 @@ export default function Login() {
     router.replace(href);
   }, [session, access, router]);
 
-  if (loading || (session && !access)) return <ActivityIndicator style={{ flex: 1 }} />;
+  if (loading || (session && !access)) return <ActivityIndicator style={{ flex: 1 }} color={c.acc} />;
 
   const submit = async () => {
     setBusy(true);
@@ -44,31 +47,44 @@ export default function Login() {
   };
 
   return (
-    <View style={s.wrap}>
-      <Text style={s.logo}>{t("app.name")}</Text>
-      <Text style={s.title}>{t("auth.title")}</Text>
-      <TextInput style={s.input} placeholder={t("auth.email")} autoCapitalize="none" keyboardType="email-address"
+    <ScrollView style={{ backgroundColor: c.bg }} contentContainerStyle={s.wrap} keyboardShouldPersistTaps="handled">
+      <Text style={[s.logo, { color: c.ink }]}>{t("app.name")}</Text>
+      <Text style={[s.lead, { color: c.mut }]}>{t("login.lead")}</Text>
+      <HouseSvg done={HOUSE_STAGES} label={t("house.aria", { done: HOUSE_STAGES })} maxWidth={300} />
+      <Text style={[s.title, { color: c.ink }]}>{t("auth.title")}</Text>
+      <TextInput style={[s.input, { backgroundColor: c.bg, borderColor: c.line2, color: c.ink }]} placeholderTextColor={c.mut} placeholder={t("auth.email")} autoCapitalize="none" keyboardType="email-address"
         autoComplete="email" value={email} onChangeText={setEmail} />
-      <TextInput style={s.input} placeholder={t("auth.password")} secureTextEntry autoComplete="password"
+      <TextInput style={[s.input, { backgroundColor: c.bg, borderColor: c.line2, color: c.ink }]} placeholderTextColor={c.mut} placeholder={t("auth.password")} secureTextEntry autoComplete="password"
         value={password} onChangeText={setPassword} />
-      {error && <Text style={s.error} accessibilityRole="alert">{t(MESSAGES[error], { host: SUPABASE_HOST })}</Text>}
+      {error && <Text style={[s.error, { color: c.bad }]} accessibilityRole="alert">{t(MESSAGES[error], { host: SUPABASE_HOST })}</Text>}
       {!error && (!SUPABASE_CONFIGURED || SUPABASE_IS_PRIVATE) && (
-        <Text style={s.warn}>{t(SUPABASE_CONFIGURED ? "auth.privateNetwork" : "auth.config", { host: SUPABASE_HOST })}</Text>
+        <Text style={[s.warn, { color: c.warn }]}>{t(SUPABASE_CONFIGURED ? "auth.privateNetwork" : "auth.config", { host: SUPABASE_HOST })}</Text>
       )}
-      <Pressable style={s.button} onPress={submit} disabled={busy} accessibilityRole="button">
+      <Pressable style={[s.button, { backgroundColor: c.acc }]} onPress={submit} disabled={busy} accessibilityRole="button">
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{t("auth.submit")}</Text>}
       </Pressable>
-    </View>
+      <View style={[s.new, { borderColor: c.line, backgroundColor: c.pan }]}>
+        <Text style={[s.newTitle, { color: c.ink }]}>{t("login.new")}</Text>
+        <Text style={{ color: c.mut, fontFamily: FONT.regular }}>{t("login.newBody")}</Text>
+        <Pressable style={[s.ghost, { borderColor: c.line2 }]} onPress={() => router.replace("/registo")} accessibilityRole="button">
+          <Text style={{ color: c.ink, fontFamily: FONT.semibold }}>{t("login.create")}</Text>
+        </Pressable>
+      </View>
+    </ScrollView>
   );
 }
 
 const s = StyleSheet.create({
-  wrap: { flex: 1, justifyContent: "center", padding: 24, gap: 12 },
-  logo: { fontSize: 32, fontWeight: "800", color: "#12142b" },
-  title: { fontSize: 18, fontWeight: "600", marginBottom: 12 },
-  input: { backgroundColor: "#fff", borderRadius: 14, padding: 14, borderWidth: 1, borderColor: "#e3e0d8" },
-  error: { color: "#f2552c" },
-  warn: { color: "#a35f00" },
-  button: { backgroundColor: "#12142b", borderRadius: 999, padding: 16, alignItems: "center", marginTop: 8 },
-  buttonText: { color: "#fff", fontWeight: "700" },
+  wrap: { flexGrow: 1, justifyContent: "center", padding: 24, paddingTop: 64, gap: 12 },
+  logo: { fontSize: 30, fontFamily: FONT.black, letterSpacing: -0.6 },
+  lead: { fontSize: 17, fontFamily: FONT.regular, lineHeight: 24 },
+  title: { fontSize: 20, fontFamily: FONT.bold, marginTop: 8 },
+  input: { borderRadius: 8, padding: 12, borderWidth: 1, fontFamily: FONT.regular, fontSize: 15.5 },
+  error: { fontFamily: FONT.semibold },
+  warn: { fontFamily: FONT.regular },
+  button: { borderRadius: 8, padding: 14, alignItems: "center", marginTop: 4, minHeight: 46 },
+  buttonText: { color: "#fff", fontFamily: FONT.semibold, fontSize: 15 },
+  new: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 6, marginTop: 12 },
+  newTitle: { fontFamily: FONT.bold, fontSize: 16 },
+  ghost: { borderWidth: 1, borderRadius: 8, paddingVertical: 10, alignItems: "center", marginTop: 6 },
 });

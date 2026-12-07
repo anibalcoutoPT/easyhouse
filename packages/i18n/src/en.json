@@ -1307,5 +1307,11 @@
   "mobile.theme.light": "Light",
   "mobile.theme.dark": "Dark",
   "mobile.backoffice.title": "The back office is web-only",
-  "mobile.backoffice.body": "Your account is an admin account. Sign in at easyhouse.pt/admin on a computer to review accounts, cases and metrics."
+  "mobile.backoffice.body": "Your account is an admin account. Sign in at easyhouse.pt/admin on a computer to review accounts, cases and metrics.",
+  "mobile.upload.pick": "Choose file",
+  "mobile.upload.photo": "Take photo",
+  "mobile.upload.remove": "Change",
+  "mobile.upload.permission": "No camera access. Allow EasyHouse in your phone settings.",
+  "mobile.reg.docsFailed": "Your account was created, but {n} document(s) failed to upload. Send them from the account status screen.",
+  "mobile.reg.docsLater": "After confirming your email and signing in, send your documents from the account status screen."
 }
