@@ -6,8 +6,9 @@ import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "./AppShell";
 import { NoAccess } from "./NoAccess";
 import { SoonPage } from "./SoonPage";
-import { LiveRefresh } from "@/components/services/LiveRefresh";
+import { BUILD_LIVE_TABLES, LiveRefresh, SERVICES_LIVE_TABLES } from "@/components/services/LiveRefresh";
 import { servicesCounts } from "@/lib/services/data";
+import { buildCounts } from "@/lib/build/data";
 
 // Peças comuns às rotas das áreas. Todas as verificações de papel são feitas aqui, NO SERVIDOR;
 // o RLS volta a impor as mesmas regras nos dados.
@@ -28,12 +29,15 @@ export async function AreaLayout({ area, children }: { area: Area; children: Rea
   if (await isAwaitingValidation(me)) redirect("/registo/estado");
   const role = roleIn(me.access, area);
   const tabs = role && role !== "admin" ? tabsFor(area, role, me.access.isSuperadmin) : [];
-  // Serviços: contadores (cnt do protótipo) e atualização em tempo real entre cliente e profissional.
-  const live = area === "services" && (role === "client" || role === "professional") ? role : null;
-  const counts = live ? await servicesCounts(live) : {};
+  // Contadores (cnt do protótipo) e atualização em tempo real entre os dois lados de cada área:
+  // Serviços (cliente e profissional) e Construir (família e construtor).
+  const services = area === "services" && (role === "client" || role === "professional") ? role : null;
+  const build = area === "build" && (role === "family" || role === "builder") ? role : null;
+  const counts = services ? await servicesCounts(services) : build ? await buildCounts(build) : {};
+  const live = services ?? build;
   return (
     <AppShell area={area} tabs={tabs} counts={counts}>
-      {live && <LiveRefresh channel={`${live}-${me.userId}`} />}
+      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES : SERVICES_LIVE_TABLES} />}
       {children}
     </AppShell>
   );
