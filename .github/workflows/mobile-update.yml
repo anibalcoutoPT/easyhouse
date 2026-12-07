@@ -22,5 +22,8 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - working-directory: apps/mobile
         env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
           COMMIT_MSG: ${{ github.event.head_commit.message }}
-        run: eas update --channel production --message "$(echo "$COMMIT_MSG" | head -n1)" --environment production --non-interactive
+        run: |
+          if [ -z "$EXPO_TOKEN" ]; then echo "::error::EXPO_TOKEN está vazio - verifica o secret"; exit 1; fi
+          eas update --channel production --message "$(echo "$COMMIT_MSG" | head -n1)" --environment production --non-interactive
