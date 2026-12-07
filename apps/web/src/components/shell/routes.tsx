@@ -6,6 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "./AppShell";
 import { NoAccess } from "./NoAccess";
 import { SoonPage } from "./SoonPage";
+import { LiveRefresh } from "@/components/services/LiveRefresh";
+import { servicesCounts } from "@/lib/services/data";
 
 // Peças comuns às rotas das áreas. Todas as verificações de papel são feitas aqui, NO SERVIDOR;
 // o RLS volta a impor as mesmas regras nos dados.
@@ -26,7 +28,15 @@ export async function AreaLayout({ area, children }: { area: Area; children: Rea
   if (await isAwaitingValidation(me)) redirect("/registo/estado");
   const role = roleIn(me.access, area);
   const tabs = role && role !== "admin" ? tabsFor(area, role, me.access.isSuperadmin) : [];
-  return <AppShell area={area} tabs={tabs}>{children}</AppShell>;
+  // Serviços: contadores (cnt do protótipo) e atualização em tempo real entre cliente e profissional.
+  const live = area === "services" && (role === "client" || role === "professional") ? role : null;
+  const counts = live ? await servicesCounts(live) : {};
+  return (
+    <AppShell area={area} tabs={tabs} counts={counts}>
+      {live && <LiveRefresh channel={`${live}-${me.userId}`} />}
+      {children}
+    </AppShell>
+  );
 }
 
 /** /construir e /servicos: vai para o primeiro separador do papel, ou mostra o ecrã "sem acesso". */
