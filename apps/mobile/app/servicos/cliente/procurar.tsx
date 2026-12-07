@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "@/lib/supabase";
@@ -39,18 +39,23 @@ export default function Search() {
 
   const [room, setRoom] = useState<RoomId | null>(null);
   const [problem, setProblem] = useState("");
-  const [category, setCategory] = useState("");
+  // Vindo de Manutenção (Marcar agora): já filtrado pela profissão. Na primeira abertura o estado inicial
+  // já vem de `cat`; se `cat` mudar com o ecrã aberto, ajusta-se durante o render (sem efeito).
+  const [category, setCategory] = useState(cat ?? "");
+  const [prevCat, setPrevCat] = useState(cat);
+  if (cat !== prevCat) {
+    setPrevCat(cat);
+    if (cat) {
+      setCategory(cat);
+      setProblem("");
+    }
+  }
   const [district, setDistrict] = useState<string | null>(null);
   const [order, setOrder] = useState<Order>("rating");
   const [today, setToday] = useState(false);
   const [open, setOpen] = useState<ProfessionalCard | null>(null);
 
-  // Vindo de Manutenção (Marcar agora): já filtrado pela profissão.
-  useEffect(() => {
-    if (cat) { setCategory(cat); setProblem(""); }
-  }, [cat]);
-
-  const pros = data?.pros ?? [];
+  const pros = useMemo(() => data?.pros ?? [], [data]);
   const districts = useMemo(() => [...new Set(pros.map((p) => p.district))].sort(), [pros]);
   const dist = district ?? (data?.district && districts.includes(data.district) ? data.district : "all");
   const list = useMemo(() => pros
