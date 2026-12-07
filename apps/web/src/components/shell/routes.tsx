@@ -9,6 +9,7 @@ import { SoonPage } from "./SoonPage";
 import { BUILD_LIVE_TABLES, LiveRefresh, SERVICES_LIVE_TABLES } from "@/components/services/LiveRefresh";
 import { servicesCounts } from "@/lib/services/data";
 import { buildCounts } from "@/lib/build/data";
+import { buildAdminCounts } from "@/lib/admin/build";
 
 // Peças comuns às rotas das áreas. Todas as verificações de papel são feitas aqui, NO SERVIDOR;
 // o RLS volta a impor as mesmas regras nos dados.
@@ -70,15 +71,14 @@ export async function RoleTabPage({ area, roleSlug, tab }: { area: Area; roleSlu
   return <SoonPage title={t(def.labelKey)} icon={def.icon} />;
 }
 
-/** Contadores do backoffice de uma área (por agora: contas por validar). */
+/** Contadores do backoffice de uma área (cnt do protótipo): contas por validar e, em Construir, as filas de cada separador. */
 async function adminCounts(area: Area): Promise<Record<string, number>> {
   const supabase = await createClient();
-  const { count } = await supabase
-    .from("account_requests")
-    .select("id", { count: "exact", head: true })
-    .eq("area", area)
-    .eq("status", "pending");
-  return { "novas-contas": count ?? 0 };
+  const [{ count }, build] = await Promise.all([
+    supabase.from("account_requests").select("id", { count: "exact", head: true }).eq("area", area).eq("status", "pending"),
+    area === "build" ? buildAdminCounts() : Promise.resolve({}),
+  ]);
+  return { "novas-contas": count ?? 0, ...build };
 }
 
 /** Layout do backoffice de uma área (/admin/construir, /admin/servicos). */
