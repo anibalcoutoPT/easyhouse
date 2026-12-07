@@ -172,7 +172,7 @@ select is((select alert_key from public.families where id = pg_temp.v('ana_fam')
 select pg_temp.login_as('luis@demo.easyhouse.pt');
 select is((select count(*)::int from public.support_cases), 0, 'Outra família não vê o caso');
 select pg_temp.login_as('joao@demo.easyhouse.pt');
-select is(pg_temp.affected($$ update public.support_cases set status = 'resolved', resolved_at = now() $$), 1, 'Admin de Construir gere casos');
+select is(pg_temp.affected($$ update public.support_cases set status = 'resolved', resolved_at = now() where origin = 'sos' $$), 1, 'Admin de Construir gere casos');
 
 -- ---------------------------------------------------------------------------
 -- Fluxo 5: mediadora — mensagens, tarefas, fases e alertas

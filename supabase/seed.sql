@@ -505,3 +505,27 @@ with b as (
 )
 insert into public.complaints (booking_id, client_id, type, body, created_at)
 select b.id, b.client_id, 'guarantee', 'O cano voltou a entupir 5 dias depois do serviço.', now() - interval '2 hours' from b;
+
+-- ---------------------------------------------------------------------------
+-- Backoffice Construir (st.casos, st.den do protótipo)
+-- ---------------------------------------------------------------------------
+-- Construções Vale do Tejo (c8) pediu a verificação há 2 dias (SLA de 3 dias úteis)
+update public.builders set verification_requested_at = now() - interval '2 days' where code = 'c8';
+
+-- Caso S-88: dúvida da Carla vinda do assistente, a responder até amanhã às 10:00
+insert into public.support_cases (ref, area, origin, user_id, body, contact_due_at, resolution_due_at, created_at)
+select 'S-88', 'build', 'ai', p.id, 'Dúvida sobre crédito à habitação para casa modular.',
+       (date_trunc('day', now() at time zone 'Europe/Lisbon') + interval '1 day 10 hours') at time zone 'Europe/Lisbon',
+       (date_trunc('day', now() at time zone 'Europe/Lisbon') + interval '1 day 10 hours') at time zone 'Europe/Lisbon',
+       now() - interval '3 hours'
+from public.profiles p where p.email = 'carla@demo.easyhouse.pt';
+
+-- Denúncia D-7: avaliação de 2 estrelas à Atlântico Obras (já contada na nota 4,2 e nas 61 avaliações)
+with r as (
+  insert into public.builder_reviews (builder_id, author_label, quality, schedule, price, communication, body, created_at)
+  select b.id, 'Carlos D.', 2, 2, 2, 2, 'Prometeram começar em março e nunca apareceram.', now() - interval '4 days'
+  from public.builders b where b.code = 'c4'
+  returning id
+)
+insert into public.review_reports (ref, review_id, reason, created_at)
+select 'D-7', r.id, 'O construtor diz que este cliente nunca contratou a obra.', now() - interval '20 hours' from r;
