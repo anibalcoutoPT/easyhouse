@@ -55,7 +55,7 @@ export default async function AccountStatusPage() {
 
         {req.status === "rejected" && (
           <Panel tint title={t("status.reason")}>
-            <p>{req.reject_reason}</p>
+            <p>{[req.reject_reason_key ? t(`admin.reject.${req.reject_reason_key}`) : "", req.reject_reason].filter(Boolean).join(". ")}</p>
             <p className="meta">
               {t("status.reasonHelp", { phone: SUPPORT_LINE.phone, from: SUPPORT_LINE.fromHour, to: SUPPORT_LINE.toHour })}
             </p>

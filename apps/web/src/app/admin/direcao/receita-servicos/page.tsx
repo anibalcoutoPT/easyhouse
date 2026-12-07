@@ -1,7 +1,8 @@
-import { getT } from "@/lib/i18n";
-import { SoonPage } from "@/components/shell/SoonPage";
+import { getServicesRevenue } from "@/lib/admin/data";
+import { RevenueView } from "./RevenueView";
 
+// V.serv_admin_receita — só Direção (o layout de /admin/direcao verifica; o RLS de settings também).
 export default async function Page() {
-  const t = await getT();
-  return <SoonPage title={t("tab.services.admin.receita")} icon="euro" />;
+  const data = await getServicesRevenue();
+  return <RevenueView data={data} />;
 }

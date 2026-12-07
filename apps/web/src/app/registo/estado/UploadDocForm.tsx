@@ -1,5 +1,5 @@
 "use client";
-import { useActionState, useEffect, useRef } from "react";
+import { useActionState, useRef } from "react";
 import { Button } from "@/components/ui/Button";
 import { Field } from "@/components/ui/Form";
 import { Note } from "@/components/ui/Note";
@@ -12,14 +12,16 @@ export function UploadDocForm({ label, options }: { label: string; options: { va
   const t = useT();
   const toast = useToast();
   const form = useRef<HTMLFormElement>(null);
-  const [state, action, pending] = useActionState<UploadState, FormData>(uploadDocument, {});
-
-  useEffect(() => {
-    if (state.ok) {
+  // O aviso é dado logo na resposta: depois de um pedido de informação, o pedido volta a "em análise"
+  // e este formulário deixa de aparecer, por isso não pode esperar por um efeito.
+  const [state, action, pending] = useActionState<UploadState, FormData>(async (prev, fd) => {
+    const res = await uploadDocument(prev, fd);
+    if (res.ok) {
       toast(t("status.uploaded"));
       form.current?.reset();
     }
-  }, [state, toast, t]);
+    return res;
+  }, {});
 
   return (
     <form ref={form} action={action} className="rgrid" style={{ alignItems: "end" }}>

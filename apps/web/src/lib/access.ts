@@ -42,6 +42,7 @@ export interface AccountRequest {
   status: AccountRequestStatus;
   admin_message: string | null;
   reject_reason: string | null;
+  reject_reason_key: string | null;
   created_at: string;
 }
 
@@ -52,7 +53,7 @@ export const getMyAccountRequest = cache(async (): Promise<AccountRequest | null
   const supabase = await createClient();
   const { data } = await supabase
     .from("account_requests")
-    .select("id, requested_type, area, status, admin_message, reject_reason, created_at")
+    .select("id, requested_type, area, status, admin_message, reject_reason, reject_reason_key, created_at")
     .eq("user_id", me.userId)
     .maybeSingle();
   return (data as AccountRequest | null) ?? null;

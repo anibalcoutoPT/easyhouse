@@ -350,3 +350,10 @@ td.n,th.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
 .analysis{white-space:pre-line;border-left:3px solid var(--acc);padding:8px 12px;background:var(--acct);border-radius:0 8px 8px 0;margin:10px 0}
 @media(max-width:980px){.ex{grid-template-columns:minmax(0,1fr)}.money{grid-template-columns:repeat(2,minmax(0,1fr))}.map{position:static;order:-1}.map svg{max-height:220px}.journey{grid-template-columns:repeat(3,minmax(0,1fr))}}
 @media(max-width:760px){.bar{grid-template-columns:100px minmax(0,1fr) auto}.journey .st{border-bottom:1px solid var(--line)}}
+
+/* Backoffice (Receita e Utilizadores e acessos) */
+.hyp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.hyp input{width:100%}
+table.acc select{min-width:150px}
+@media(max-width:620px){.hyp{grid-template-columns:minmax(0,1fr)}}
+table.acc td{vertical-align:middle}
