@@ -21,7 +21,11 @@ begin
       -- contas em validação (sem papel até a administração decidir)
       ('rui@demo.easyhouse.pt',    'Rui Almeida',   null,        null,           false),
       ('tania@demo.easyhouse.pt',  'Tânia Rocha',   null,        null,           false),
-      ('pedro@demo.easyhouse.pt',  'Pedro Lima',    null,        null,           false)
+      ('pedro@demo.easyhouse.pt',  'Pedro Lima',    null,        null,           false),
+      -- clientes de exemplo de Serviços (marcações e avaliações do protótipo; não aparecem no login)
+      ('luis@demo.easyhouse.pt',   'Luís Ferreira', null,        'client',       false),
+      ('martar@demo.easyhouse.pt', 'Marta Ribeiro', null,        'client',       false),
+      ('luisa@demo.easyhouse.pt',  'Luísa Pereira', null,        'client',       false)
     ) as t(email, name, build_role, services_role, superadmin)
   loop
     uid := gen_random_uuid();
@@ -79,3 +83,388 @@ from (values
   ('pedro@demo.easyhouse.pt', 'Leiria', '917 111 222')
 ) as v(email, district, phone)
 where profiles.email = v.email;
+
+-- =============================================================================
+-- Serviços (Etapa 2): profissionais, preços, vagas, avaliações, marcações, orçamentos e
+-- manutenção do protótipo (st.pros, SERVS, st.bookings, st.oreq, st.manut).
+-- =============================================================================
+update public.profiles set district = 'Leiria'
+where email in ('ana@demo.easyhouse.pt', 'carla@demo.easyhouse.pt');
+
+create temp table pro_seed (code text primary key, id uuid not null default gen_random_uuid(), jobs integer) on commit drop;
+
+do $$
+declare
+  r record;
+  v_id uuid;
+begin
+  for r in
+    select * from (values
+      ('p1',  'Miguel Santos Canalizações', 'plumber',     'Leiria',         'Leiria', 4.9, 212, 25, 10, 12,   true,  'active'),
+      ('p2',  'Canalizações Lis',           'plumber',     'Marinha Grande', 'Leiria', 4.6,  98, 22, 12, 30,   true,  'active'),
+      ('p3',  'Tiago Montagens',            'handyman',    'Pombal',         'Leiria', 4.8, 156, 20,  8, 60,   false, 'active'),
+      ('p4',  'Eletro Pombal',              'electrician', 'Pombal',         'Leiria', 4.7, 131, 28, 10, 20,   true,  'active'),
+      ('p5',  'Carpintaria Mendes',         'carpenter',   'Leiria',         'Leiria', 4.9,  77, 30, 15, 180,  false, 'active'),
+      ('p6',  'Remodela Já',                'mason',       'Leiria',         'Leiria', 4.5,  64, 27, 15, 120,  false, 'active'),
+      ('p7',  'Obras Pinhal',               'mason',       'Pombal',         'Leiria', 4.6,  48, 25, 10, 120,  false, 'active'),
+      ('p8',  'Cores do Lis',               'painter',     'Leiria',         'Leiria', 4.8,  90, 22, 10, 60,   false, 'active'),
+      ('p9',  'Frio Centro',                'hvac',        'Leiria',         'Leiria', 4.7, 120, 35, 15, 40,   true,  'active'),
+      ('p10', 'Desentope Já 24h',           'drains',      'Leiria',         'Leiria', 4.4, 203, 40, 20, 15,   true,  'active'),
+      ('p11', 'Brilho Lar Limpezas',        'cleaning',    'Leiria',         'Leiria', 4.8, 310, 14,  5, 120,  false, 'active'),
+      ('p12', 'Jardins do Centro',          'gardening',   'Pombal',         'Leiria', 4.7,  58, 18, 10, 180,  false, 'active'),
+      ('p13', 'Vidros e Estores Lis',       'glazier',     'Leiria',         'Leiria', 4.6,  44, 26, 12, 45,   true,  'active'),
+      ('p14', 'Chaves Rápidas',             'locksmith',   'Leiria',         'Leiria', 4.5,  87, 30, 15, 20,   true,  'active'),
+      ('p15', 'Lisboa Eletricidade',        'electrician', 'Lisboa',         'Lisboa', 4.8, 240, 30, 12, 25,   true,  'active'),
+      ('p16', 'Porto Canal',                'plumber',     'Porto',          'Porto',  4.7, 180, 26, 12, 30,   true,  'active'),
+      ('p17', 'Bruno Reparações',           'handyman',    'Leiria',         'Leiria', 0.0,   0, 18,  8, null, false, 'pending')
+    ) as t(code, name, cat, municipality, district, rating, jobs, hourly, callout, resp, urg, status)
+  loop
+    insert into public.professionals (name, category_key, municipality, district, hourly_rate_cents, callout_cents,
+                                      response_minutes, accepts_emergencies, rating, jobs_count, status)
+    values (r.name, r.cat, r.municipality, r.district, r.hourly * 100, r.callout * 100,
+            r.resp, r.urg, r.rating, r.jobs, r.status)
+    returning id into v_id;
+    insert into pro_seed (code, id, jobs) values (r.code, v_id, r.jobs);
+
+    -- Preços fechados como pserv() do protótipo: referência × ajuste × variação estável por profissional
+    insert into public.service_offers (professional_id, service_key, price_cents)
+    select v_id, c.key,
+           (round(c.ref_price_cents / 100.0 * (0.9 + ((length(r.code) * 7 + r.jobs) % 20) / 100.0)) * 100)::integer
+    from public.service_catalog c where c.category_key = r.cat;
+
+    -- Vagas: quem aceita urgências tem vagas hoje (como vagas() do protótipo), os outros a partir de amanhã.
+    insert into public.availability_slots (professional_id, starts_at)
+    select v_id, ((now() at time zone 'Europe/Lisbon')::date + d + tm) at time zone 'Europe/Lisbon'
+    from generate_series(0, 6) as d,
+         unnest(case when r.urg then array['09:00', '14:00', '16:00', '18:30']::time[]
+                     else array['10:00', '15:00']::time[] end) as tm
+    where r.urg or d >= 1;
+    if r.urg then
+      insert into public.availability_slots (professional_id, starts_at)
+      values (v_id, date_trunc('hour', now()) + interval '2 hours')
+      on conflict do nothing;
+    end if;
+  end loop;
+end $$;
+
+-- Miguel Santos (miguel@demo) é o profissional p1
+insert into public.professional_members (professional_id, user_id)
+select s.id, p.id from pro_seed s, public.profiles p
+where s.code = 'p1' and p.email = 'miguel@demo.easyhouse.pt';
+
+-- Avaliações (as do protótipo; sem marcação associada)
+insert into public.service_reviews (professional_id, author_label, punctuality, quality, fair_price, cleanliness, body, created_at)
+select s.id, v.author, 5, 5, 5, 5, v.body, now() - v.ago::interval
+from (values
+  ('p1', 'Ana C.',   'Resolveu a fuga em meia hora e explicou o que tinha acontecido.', '12 days'),
+  ('p1', 'Luísa P.', 'Muito profissional e preço justo.', '25 days')
+) as v(code, author, body, ago)
+join pro_seed s on s.code = v.code;
+insert into public.service_reviews (professional_id, author_label, punctuality, quality, fair_price, cleanliness, body, created_at)
+select s.id, null, 5, 5, 5, 5, 'Pontual, explicou tudo e deixou a casa limpa.', now() - interval '20 days'
+from pro_seed s where s.code not in ('p1', 'p17');
+
+-- Marcações do protótipo (R-301, R-288, R-305, R-299)
+create temp table bk_seed on commit drop as
+select * from (values
+  ('ana@demo.easyhouse.pt',    'p3', 'quote',   null,                           'Montar roupeiro de 3 portas', 'Roupeiro novo, ainda na caixa.', 8500,  800,  'confirmed', 'tomorrow 09:00'),
+  ('ana@demo.easyhouse.pt',    'p1', 'service', 'plumber.replace_cistern',      null, 'Autoclismo a pingar sem parar.',   8500,  1000, 'paid',      'past 19'),
+  ('luis@demo.easyhouse.pt',   'p1', 'service', 'plumber.fix_leak',             null, 'Fuga no sifão do lava-loiça.',     4500,  1000, 'requested', 'today 18:30'),
+  ('martar@demo.easyhouse.pt', 'p1', 'service', 'plumber.install_water_heater', null, 'Esquentador já comprado.',         12000, 1000, 'confirmed', 'tomorrow 14:00')
+) as t(email, code, kind, service_key, title, description, price, callout, status, at);
+
+insert into public.bookings (client_id, professional_id, kind, service_key, title, schedule_note, slot_id, slot_starts_at, description,
+                             price_cents, callout_cents, service_fee_cents, commission_cents, payout_cents, status,
+                             payment_mode, paid_at, guarantee_until, created_at, status_changed_at)
+select p.id, s.id, b.kind, b.service_key, b.title, null, sl.id, w.at, b.description,
+       b.price, b.callout, round((b.price + b.callout) * 0.03), 
+       case when b.status = 'paid' then round((b.price + b.callout) * 0.12) end,
+       case when b.status = 'paid' then (b.price + b.callout) - round((b.price + b.callout) * 0.12) end,
+       b.status,
+       case when b.status = 'paid' then 'simulated' end,
+       case when b.status = 'paid' then w.at + interval '3 hours' end,
+       case when b.status = 'paid' then w.at + interval '3 hours' + interval '30 days' end,
+       least(now(), w.at) - interval '2 days', now()
+from bk_seed b
+join public.profiles p on p.email = b.email
+join pro_seed s on s.code = b.code
+cross join lateral (
+  select case
+    when b.at like 'past %' then now() - (split_part(b.at, ' ', 2) || ' days')::interval
+    when b.at like 'today %' then ((now() at time zone 'Europe/Lisbon')::date + split_part(b.at, ' ', 2)::time) at time zone 'Europe/Lisbon'
+    else ((now() at time zone 'Europe/Lisbon')::date + 1 + split_part(b.at, ' ', 2)::time) at time zone 'Europe/Lisbon'
+  end as at
+) w
+left join public.availability_slots sl on sl.professional_id = s.id and sl.starts_at = w.at;
+
+update public.availability_slots sl set is_booked = true
+from public.bookings b where b.slot_id = sl.id;
+
+-- Ganhos do Miguel neste mês (no protótipo: 1 840 € líquidos e 23 trabalhos) + um pedido recusado (96 % aceites)
+insert into public.bookings (client_id, professional_id, kind, service_key, slot_starts_at, description,
+                             price_cents, callout_cents, service_fee_cents, commission_cents, payout_cents, status,
+                             payment_mode, paid_at, guarantee_until, created_at, status_changed_at)
+select c.id, s.id, 'service', sv.key, pa, 'Trabalho concluído.',
+       sv.price, 1000, round((sv.price + 1000) * 0.03), round((sv.price + 1000) * 0.12),
+       (sv.price + 1000) - round((sv.price + 1000) * 0.12),
+       'paid', 'simulated', pa, pa + interval '30 days', pa - interval '1 day', pa
+from generate_series(1, 23) as i
+cross join lateral (select date_trunc('month', now()) + (now() - date_trunc('month', now())) * (i / 24.0) as pa) t
+join pro_seed s on s.code = 'p1'
+join lateral (
+  select o.service_key as key, o.price_cents as price from public.service_offers o
+  where o.professional_id = s.id order by o.service_key offset (i % 3) limit 1
+) sv on true
+join public.profiles c on c.email = (array['luis@demo.easyhouse.pt', 'martar@demo.easyhouse.pt', 'luisa@demo.easyhouse.pt'])[1 + i % 3];
+
+insert into public.bookings (client_id, professional_id, kind, service_key, slot_starts_at, description,
+                             price_cents, callout_cents, service_fee_cents, status, cancelled_by, created_at)
+select c.id, s.id, 'service', 'plumber.fix_leak', now() - interval '6 days', 'Pingo na torneira do jardim.',
+       4500, 1000, 165, 'cancelled', 'professional', now() - interval '7 days'
+from pro_seed s, public.profiles c
+where s.code = 'p1' and c.email = 'luisa@demo.easyhouse.pt';
+
+-- Pedidos de orçamento da Ana (O-51, O-52) com as propostas recebidas
+do $$
+declare
+  v_ana uuid := (select id from public.profiles where email = 'ana@demo.easyhouse.pt');
+  v_req uuid;
+begin
+  insert into public.service_quote_requests (client_id, title, category_key, description, created_at)
+  values (v_ana, 'Remodelar casa de banho (5 m²)', 'mason', 'Trocar banheira por base de duche, azulejos e loiças.', now() - interval '17 days')
+  returning id into v_req;
+  insert into public.service_quote_request_targets (request_id, professional_id)
+  select v_req, id from pro_seed where code in ('p6', 'p7');
+  insert into public.service_proposals (request_id, professional_id, amount_cents, duration, includes)
+  select v_req, s.id, v.amount, v.duration, v.includes
+  from (values
+    ('p6', 390000, '6 dias', 'Inclui loiças de gama média e retirada de entulho.'),
+    ('p7', 435000, '5 dias', 'Inclui base de duche antiderrapante e torneira termostática.')
+  ) as v(code, amount, duration, includes)
+  join pro_seed s on s.code = v.code;
+
+  insert into public.service_quote_requests (client_id, title, category_key, description, created_at)
+  values (v_ana, 'Substituir esquentador antigo', 'plumber', 'Esquentador a gás com 15 anos. Pondero trocar por termoacumulador.', now() - interval '14 days')
+  returning id into v_req;
+  insert into public.service_quote_request_targets (request_id, professional_id)
+  select v_req, id from pro_seed where code in ('p1', 'p2');
+  insert into public.service_proposals (request_id, professional_id, amount_cents, duration, includes)
+  select v_req, id, 78000, '1 dia', 'Esquentador ventilado de 11 L, instalado e testado.'
+  from pro_seed where code = 'p2';
+end $$;
+
+-- Manutenção da casa (st.manut), para a Ana e a Carla
+insert into public.maintenance_items (user_id, title_key, category_key, due_month, status)
+select p.id, v.title_key, v.cat, (date_trunc('month', now()) + v.months * interval '1 month')::date, v.status
+from public.profiles p
+cross join (values
+  ('heat_pump_service',    'hvac',        0, 'to_schedule'),
+  ('gutter_cleaning',      'handyman',   -2, 'done'),
+  ('panel_check',          'electrician', 3, 'reminder'),
+  ('exterior_wood',        'painter',     5, 'reminder'),
+  ('solar_panel_cleaning', 'cleaning',    4, 'reminder')
+) as v(title_key, cat, months, status)
+where p.email in ('ana@demo.easyhouse.pt', 'carla@demo.easyhouse.pt');
+
+-- =============================================================================
+-- Construir (Etapa 4): construtores, portefólios, avaliações, ofertas ECO, famílias da Helena,
+-- obra da Ana (Ribeiro & Filhos), tarefas, mensagens, marcações, documentos e pedidos de orçamento
+-- do protótipo (st.builders, portf, st.eco, st.familias, st.obra, st.tarefas, st.agenda, st.medmsgs,
+-- st.docs, st.pedidos). Datas relativas a hoje, para a demonstração não envelhecer.
+-- =============================================================================
+create temp table bld_seed (code text primary key, id uuid not null default gen_random_uuid()) on commit drop;
+create temp table fam_seed (code text primary key, id uuid not null default gen_random_uuid()) on commit drop;
+insert into bld_seed (code) select 'c' || g from generate_series(1, 8) g;
+insert into fam_seed (code) select 'f' || g from generate_series(1, 4) g;
+
+insert into public.builders (id, code, trading_name, nif, municipality, district, solutions,
+  price_min_m2_cents, price_max_m2_cents, hourly_rate_cents, next_start_date, ongoing_works, team_size,
+  is_eco, is_certified_guaranteed, reliability_score, status, rating, reviews_count, response_rate_pct, profile_views)
+select s.id, v.code, v.name, v.nif, v.mun, v.dist, v.sol, v.min * 100, v.max * 100, v.hour * 100, v.next::date,
+       v.ongoing, v.team, v.eco, v.cert, v.rel, v.status, v.rating, v.n, v.resp, case when v.status = 'active' then 120 + v.rel * 3 else 0 end
+from (values
+  ('c1', 'Ribeiro & Filhos Construções', '508123456', 'Leiria',   'Leiria',   array['lsf', 'traditional'],     4.7, 38, 950,  1250, 28, '2027-02-15', 3, 14, true,  true,  86, 'active',  94),
+  ('c2', 'Madeira Viva Casas',           '509234567', 'Coimbra',  'Coimbra',  array['wood'],                   4.9, 52, 780,  980,  30, '2027-01-12', 5, 22, true,  true,  92, 'active',  97),
+  ('c3', 'Norte Modular',                '510345678', 'Braga',    'Braga',    array['modular', 'lsf'],         4.5, 27, 1100, 1400, 32, '2027-03-01', 4, 18, true,  false, 78, 'active',  88),
+  ('c4', 'Atlântico Obras',              '507456789', 'Lisboa',   'Lisboa',   array['traditional'],            4.2, 61, 1250, 1600, 35, '2027-05-10', 7, 30, false, true,  74, 'active',  81),
+  ('c5', 'Casa Passiva Alentejo',        '513567890', 'Évora',    'Évora',    array['passive', 'wood'],        4.8, 19, 1200, 1500, 33, '2027-02-01', 2, 9,  false, false, 81, 'active',  90),
+  ('c6', 'Sotavento Construções',        '511678901', 'Loulé',    'Faro',     array['traditional', 'lsf'],     4.4, 33, 1150, 1450, 31, '2027-04-05', 5, 16, false, false, 70, 'active',  85),
+  ('c7', 'Porto Steel Homes',            '514789012', 'Maia',     'Porto',    array['lsf'],                    4.6, 41, 900,  1150, 29, '2027-01-20', 4, 15, true,  true,  88, 'active',  93),
+  ('c8', 'Construções Vale do Tejo',     '515890123', 'Santarém', 'Santarém', array['traditional', 'modular'], 0,   0,  1000, 1300, 27, '2027-02-20', 2, 11, false, false, 0,  'pending', 100)
+) as v(code, name, nif, mun, dist, sol, rating, n, min, max, hour, next, ongoing, team, eco, cert, rel, status, resp)
+join bld_seed s on s.code = v.code;
+
+-- Paulo Ribeiro entra como Ribeiro & Filhos
+insert into public.builder_members (builder_id, user_id)
+select s.id, p.id from bld_seed s, public.profiles p where s.code = 'c1' and p.email = 'paulo@demo.easyhouse.pt';
+
+-- Documentos: alvará IMPIC de todos os ativos; seguro da Ribeiro & Filhos expira em 24 dias (painel).
+insert into public.builder_documents (builder_id, type, number, classes, valid_until, verification_status)
+select b.id, 'licence', 'IMPIC ' || (60000 + row_number() over (order by b.code) * 137), case when b.code = 'c1' then '4' else '3' end,
+       current_date + 400, case when b.status = 'active' then 'valid' else 'pending' end
+from public.builders b;
+insert into public.builder_documents (builder_id, type, number, valid_until, verification_status)
+select b.id, 'insurance', 'RC-' || b.nif, current_date + case when b.code = 'c1' then 24 else 200 end,
+       case when b.status = 'active' then 'valid' else 'pending' end
+from public.builders b;
+
+-- Portefólio (portf): T3 150 m² de 2025 e T2 105 m² de 2024 na primeira solução de cada construtor.
+insert into public.portfolio_works (builder_id, typology, area_m2, solution, municipality, year,
+  final_price_m2_cents, planned_months, actual_months, energy_class, verified)
+select b.id, w.typ, w.area, b.solutions[1], b.municipality, w.year,
+       round((b.price_min_m2_cents + b.price_max_m2_cents) / 200.0 * w.factor) * 100,
+       w.planned, w.actual, case when b.is_eco then 'A+' else 'A' end, true
+from public.builders b
+cross join (values ('t3', 150, 2025, 1.0, 6, 6), ('t2', 105, 2024, 1.04, 8, 9)) as w(typ, area, year, factor, planned, actual)
+where b.status = 'active';
+
+-- Avaliações publicadas (aval)
+insert into public.builder_reviews (builder_id, author_label, quality, schedule, price, communication, body, created_at)
+select s.id, v.author, v.n, v.n, v.n, v.n, v.body, now() - v.ago * interval '1 day'
+from (values
+  ('c1', 'Marta S.', 5, 'Cumpriram o prazo ao dia e explicaram cada fase da obra.', 40),
+  ('c1', 'João P.',  4, 'Bom acabamento, pequeno atraso na caixilharia.', 95),
+  ('c2', 'Inês F.',  5, 'Casa montada em 4 meses, fatura de luz mínima.', 30),
+  ('c3', 'Rui A.',   4, 'Módulos de boa qualidade, transporte foi caro.', 60),
+  ('c4', 'Paula N.', 4, 'Obra sólida, mas o prazo derrapou dois meses.', 75),
+  ('c5', 'Tiago L.', 5, 'Conforto térmico impressionante no verão alentejano.', 50),
+  ('c6', 'Sara G.',  4, 'Equipa simpática, orçamento claro.', 20),
+  ('c7', 'Hugo V.',  5, 'Rápidos e organizados, recomendo.', 35)
+) as v(code, author, n, body, ago)
+join bld_seed s on s.code = v.code;
+
+-- Ofertas ECO (st.eco)
+insert into public.eco_offers (ref, builder_id, solution, typologies, price_m2_cents, has_precert, checklist, level, status)
+select v.ref, s.id, v.sol, v.typ, v.m2 * 100, true,
+       '{"precert": true, "included_list": true, "eco_materials": true}', v.level, v.status
+from (values
+  ('E-201', 'c1', 'lsf',     'T2 e T3', 1050, 'eco_plus', 'approved'),
+  ('E-214', 'c5', 'passive', 'T3',      1290, null,       'pending')
+) as v(ref, code, sol, typ, m2, level, status)
+join bld_seed s on s.code = v.code;
+
+-- Famílias da Helena (st.familias). stage = índice de FASES (0–5).
+insert into public.families (id, name, municipality, district, mediator_id, stage, next_action, alert)
+select s.id, v.name, v.mun, v.dist, h.id, v.stage, v.next, v.alert
+from (values
+  ('f1', 'Ana e Rui Costa',       'Pombal',  'Leiria',  4, 'Acompanhar a vistoria da etapa 4', null),
+  ('f2', 'Família Moreira',       'Coimbra', 'Coimbra', 2, 'Ligar à câmara sobre a licença',  'Licença pendente há 40 dias'),
+  ('f3', 'Joana Lopes',           'Évora',   'Évora',   1, 'Visita ao terreno',               null),
+  ('f4', 'Carlos e Mia Ferreira', 'Leiria',  'Leiria',  0, 'Primeira chamada',                'Novo pedido de acompanhamento')
+) as v(code, name, mun, dist, stage, next, alert)
+join fam_seed s on s.code = v.code
+cross join public.profiles h
+where h.email = 'helena@demo.easyhouse.pt';
+
+insert into public.family_members (family_id, user_id)
+select s.id, p.id from fam_seed s, public.profiles p where s.code = 'f1' and p.email = 'ana@demo.easyhouse.pt';
+
+-- Próximos passos (st.tarefas)
+insert into public.family_tasks (family_id, title, owner, due_date, done, done_at)
+select s.id, v.title, v.owner, current_date + v.due, v.done, case when v.done then now() - interval '5 days' end
+from (values
+  ('Escolher azulejos da casa de banho no showroom', 'family',   6,  false),
+  ('Confirmar com o banco a tranche da etapa 4',     'mediator', 3,  false),
+  ('Enviar ficha técnica da habitação provisória',   'mediator', 11, false),
+  ('Assinar alteração ao projeto (tomadas extra)',   'family',   -4, true)
+) as v(title, owner, due, done)
+cross join fam_seed s where s.code = 'f1';
+
+-- Agenda da Helena (st.agenda)
+insert into public.appointments (family_id, mediator_id, starts_at, subject)
+select s.id, f.mediator_id, ((current_date + v.days) + v.at) at time zone 'Europe/Lisbon', v.subject
+from (values
+  ('f2', 1, time '10:00', 'Chamada com a câmara de Coimbra'),
+  ('f3', 3, time '15:00', 'Visita ao terreno'),
+  ('f1', 4, time '11:00', 'Vistoria da etapa 4 com a fiscal, em obra')
+) as v(code, days, at, subject)
+join fam_seed s on s.code = v.code
+join public.families f on f.id = s.id;
+
+-- Conversa com a Helena (st.medmsgs). A última da Helena ainda não foi lida (unreadFam = 1).
+insert into public.family_messages (family_id, author_id, author_role, body, read_by_family_at, read_by_mediator_at, created_at)
+select s.id, p.id, v.role, v.body, v.read_fam, now() - interval '20 hours', v.at
+from (values
+  ('helena@demo.easyhouse.pt', 'mediator', 'Bom dia! A fiscal confirmou a vistoria da cobertura para dia 28, às 11h. Eu também vou estar em obra. Querem juntar-se a nós?', null::timestamptz, now() - interval '1 day' - interval '1 hour'),
+  ('ana@demo.easyhouse.pt',    'family',   'Sim, vamos os dois. Obrigado Helena!', now() - interval '1 day', now() - interval '1 day')
+) as v(email, role, body, read_fam, at)
+join public.profiles p on p.email = v.email
+cross join fam_seed s where s.code = 'f1';
+
+-- Documentos da casa (st.docs)
+insert into public.family_documents (family_id, type_key, status, sort)
+select s.id, v.type_key, v.status, v.sort
+from (values
+  ('land_register', 'validated', 1), ('pip', 'validated', 2), ('architecture_project', 'validated', 3),
+  ('building_licence', 'validated', 4), ('guarantee_contract', 'validated', 5), ('completion_policy', 'validated', 6),
+  ('technical_sheet', 'pending', 7), ('energy_certificate', 'pending', 8)
+) as v(type_key, status, sort)
+cross join fam_seed s where s.code = 'f1';
+
+-- Obra Casa Garantida da Ana (st.obra): 3 de 7 etapas pagas, a 4.ª aguarda vistoria.
+with p as (
+  insert into public.projects (family_id, builder_id, title, municipality, district, contract_value_cents,
+                               mediation_fee_pct, success_fee_pct, guarantee_policy_ref, escrow_ref)
+  select f.id, b.id, 'T3 LSF ECO, 128 m²', 'Pombal', 'Leiria', 12400000, 2, 1.5, 'GC-2026-0412', 'ESC-2026-0412'
+  from fam_seed f, bld_seed b where f.code = 'f1' and b.code = 'c1'
+  returning id
+)
+insert into public.project_stages (project_id, ord, name_key, pct, status)
+select p.id, v.ord, v.name_key, v.pct, v.status
+from p cross join (values
+  (1, 'award_site', 10, 'paid'), (2, 'foundations', 15, 'paid'), (3, 'structure', 20, 'paid'),
+  (4, 'roof_envelope', 15, 'inspection'), (5, 'installations', 15, 'pending'), (6, 'finishes', 15, 'pending'),
+  (7, 'completion', 10, 'pending')
+) as v(ord, name_key, pct, status);
+
+-- Pedidos de orçamento (st.pedidos): P-1042 à Norte Modular, já orçamentado; P-1051 à Ribeiro & Filhos, por responder.
+do $$
+declare
+  v_fam uuid := (select id from fam_seed where code = 'f1');
+  v_ana uuid := (select id from public.profiles where email = 'ana@demo.easyhouse.pt');
+  v_req uuid;
+  v_quote uuid;
+begin
+  insert into public.quote_requests (ref, family_id, builder_id, typology, area_m2, solution, district,
+                                     budget_min_cents, budget_max_cents, status, created_by, created_at)
+  values ('P-1042', v_fam, (select id from bld_seed where code = 'c3'), 't3', 140, 'modular', 'Braga',
+          15000000, 18000000, 'quoted', v_ana, now() - interval '27 days')
+  returning id into v_req;
+
+  insert into public.quotes (quote_request_id, builder_id, weeks, valid_until, total_turnkey_cents, created_at)
+  values (v_req, (select id from bld_seed where code = 'c3'), 26, current_date + 13, 0, now() - interval '20 days')
+  returning id into v_quote;
+  -- quote(140, 1250, [licenciamento, arranjos exteriores, ligações], [renováveis])
+  insert into public.quote_lines (quote_id, chapter_key, state, amount_cents)
+  select v_quote, c.key,
+         case when c.key in ('licensing', 'landscaping', 'utility_connections') then 'excluded'
+              when c.key = 'renewables' then 'optional' else 'included' end,
+         case when c.key in ('licensing', 'landscaping', 'utility_connections') then 0
+              else (round(140 * 1250 * c.share / 10) * 10 * 100)::bigint end
+  from public.quote_chapters c;
+  update public.quotes set total_turnkey_cents =
+    (select sum(amount_cents) from public.quote_lines where quote_id = v_quote and state = 'included')
+  where id = v_quote;
+
+  insert into public.quote_requests (ref, family_id, builder_id, typology, area_m2, solution, district,
+                                     budget_min_cents, budget_max_cents, status, created_by, created_at)
+  values ('P-1051', v_fam, (select id from bld_seed where code = 'c1'), 'annex_t0', 35, 'lsf', 'Leiria',
+          3500000, 4500000, 'sent', v_ana, now() - interval '16 days');
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Backoffice Serviços: reclamação Q-12 do protótipo (garantia de 30 dias) sobre a Desentope Já 24h
+-- ---------------------------------------------------------------------------
+with b as (
+  insert into public.bookings (client_id, professional_id, kind, service_key, slot_starts_at, description,
+                               price_cents, callout_cents, service_fee_cents, commission_cents, payout_cents, status,
+                               payment_mode, paid_at, guarantee_until, created_at, status_changed_at)
+  select c.id, p.id, 'service', 'drains.unclog_stack', now() - interval '5 days', 'Cano da cozinha entupido.',
+         8000, 2000, 300, 1200, 8800, 'paid', 'simulated', now() - interval '5 days', now() + interval '25 days',
+         now() - interval '6 days', now() - interval '5 days'
+  from public.profiles c, public.professionals p
+  where c.email = 'luisa@demo.easyhouse.pt' and p.name = 'Desentope Já 24h'
+  returning id, client_id
+)
+insert into public.complaints (booking_id, client_id, type, body, created_at)
+select b.id, b.client_id, 'guarantee', 'O cano voltou a entupir 5 dias depois do serviço.', now() - interval '2 hours' from b;

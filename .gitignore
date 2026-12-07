@@ -19,3 +19,7 @@ apps/**/.env.local
 # Supabase local
 supabase/.branches/
 supabase/.temp/
+
+# Playwright
+apps/web/test-results/
+apps/web/playwright-report/
