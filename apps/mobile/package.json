@@ -15,23 +15,24 @@
   "dependencies": {
     "@easyhouse/i18n": "workspace:*",
     "@easyhouse/shared": "workspace:*",
-    "@react-native-async-storage/async-storage": "*",
+    "@expo/metro-runtime": "~6.1.2",
+    "@react-native-async-storage/async-storage": "^2.2.0",
     "@supabase/supabase-js": "^2.45.0",
     "expo": "~54.0.0",
-    "expo-constants": "*",
-    "expo-linking": "*",
-    "expo-localization": "*",
-    "expo-router": "*",
-    "expo-status-bar": "*",
+    "expo-constants": "^18.0.14",
+    "expo-linking": "^8.0.12",
+    "expo-localization": "^17.0.9",
+    "expo-router": "^6.0.24",
+    "expo-status-bar": "^3.0.9",
     "expo-updates": "^29.0.20",
-    "react": "*",
-    "react-native": "*",
-    "react-native-safe-area-context": "*",
-    "react-native-screens": "*",
+    "react": "^19.1.0",
+    "react-native": "^0.81.5",
+    "react-native-safe-area-context": "^5.6.2",
+    "react-native-screens": "^4.16.0",
     "react-native-url-polyfill": "^2.0.0"
   },
   "devDependencies": {
-    "@types/react": "*",
+    "@types/react": "^19.1.17",
     "typescript": "^5.6.0"
   }
 }
