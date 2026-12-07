@@ -10,7 +10,8 @@ const initial: Locale = isLocale(deviceLocale) ? deviceLocale : DEFAULT_LOCALE;
 const I18nContext = createContext<{
   locale: Locale;
   setLocale: (l: Locale) => void;
-  t: (key: MessageKey, vars?: Record<string, string | number>) => string;
+  // Como na web: aceita chaves dinâmicas (`tab.${id}`, `role.${area}.${role}`); falta de chave mostra a própria chave.
+  t: (key: MessageKey | `${string}.${string}`, vars?: Record<string, string | number>) => string;
 }>({ locale: initial, setLocale: () => {}, t: (k) => k });
 
 export function I18nProvider({ children }: { children: ReactNode }) {
@@ -29,7 +30,7 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   };
 
   return (
-    <I18nContext.Provider value={{ locale, setLocale, t: (k, vars) => translate(k, locale, vars) }}>
+    <I18nContext.Provider value={{ locale, setLocale, t: (k, vars) => translate(k as MessageKey, locale, vars) }}>
       {children}
     </I18nContext.Provider>
   );

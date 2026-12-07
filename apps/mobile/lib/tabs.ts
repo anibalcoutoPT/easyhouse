@@ -1,0 +1,45 @@
+import type { Href } from "expo-router";
+import { AREA_SLUG, preferredArea, roleIn, tabsFor, type Access, type Area, type Role, type TabDef } from "@easyhouse/shared";
+
+// Separadores da app = os da web (packages/shared/tabs.ts) marcados ✓ na coluna App do doc 08.
+// O Assistente IA (Etapa 8) aparece com "Em breve".
+const APP_TABS: Partial<Record<`${Area}.${Role}`, readonly string[]>> = {
+  "build.family": ["inicio", "construtores", "simulador", "orcamentos", "obra", "documentos", "mediadora", "assistente"],
+  "build.mediator": ["familias", "mensagens", "agenda"],
+  "build.builder": ["painel"],
+  "build.inspector": ["vistorias", "relatorios"],
+  "services.client": ["procurar", "urgencia", "servicos", "orcamentos", "manutencao"],
+  "services.professional": ["agenda", "pedidos", "perfil", "ganhos"],
+};
+
+/** Quantos separadores cabem na barra inferior; os restantes vão para "Mais". */
+export const BAR_SLOTS = 5;
+
+export function appTabs(access: Access, area: Area): TabDef[] {
+  const role = roleIn(access, area);
+  if (!role) return [];
+  const ids = APP_TABS[`${area}.${role}`] ?? [];
+  return tabsFor(area, role, access.isSuperadmin).filter((t) => ids.includes(t.id));
+}
+
+export function areaFromSlug(slug: string | undefined): Area | null {
+  if (slug === AREA_SLUG.build) return "build";
+  if (slug === AREA_SLUG.services) return "services";
+  return null;
+}
+
+/**
+ * Ecrã inicial depois do login:
+ *  - sem papel nenhum → /estado (conta em validação, recusada, ou sem acesso);
+ *  - só administração → /backoffice (o backoffice é só na web);
+ *  - senão, primeiro separador do papel na área preferida (Construir, se tiver).
+ */
+export function landingHref(access: Access, lastArea?: Area | null): Href {
+  if (access.roles.length === 0 && !access.isSuperadmin) return "/estado";
+  const area = preferredArea(
+    { ...access, roles: access.roles.filter((r) => appTabs(access, r.area).length > 0) },
+    lastArea,
+  );
+  if (!area) return "/backoffice";
+  return appTabs(access, area)[0]!.href as Href;
+}
