@@ -9,8 +9,10 @@ export async function getLocale(): Promise<Locale> {
   return isLocale(value) ? value : DEFAULT_LOCALE;
 }
 
-/** const t = await getT(); t("auth.title") */
-export async function getT() {
+export type T = (key: MessageKey | `${string}.${string}`, vars?: Record<string, string | number>) => string;
+
+/** const t = await getT(); t("auth.title") — chaves dinâmicas (`tab.${…}`) são verificadas nos testes do shared. */
+export async function getT(): Promise<T> {
   const locale = await getLocale();
-  return (key: MessageKey, vars?: Record<string, string | number>) => translate(key, locale, vars);
+  return (key, vars) => translate(key as MessageKey, locale, vars);
 }

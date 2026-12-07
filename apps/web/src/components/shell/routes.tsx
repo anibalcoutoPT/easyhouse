@@ -1,0 +1,100 @@
+import { notFound, redirect } from "next/navigation";
+import { AREA_SLUG, ROLE_SLUG, firstTabHref, isAreaAdmin, roleIn, tabsFor, type Area } from "@easyhouse/shared";
+import { getAccess, getLastArea, isAwaitingValidation } from "@/lib/access";
+import { getT } from "@/lib/i18n";
+import { createClient } from "@/lib/supabase/server";
+import { AppShell } from "./AppShell";
+import { NoAccess } from "./NoAccess";
+import { SoonPage } from "./SoonPage";
+
+// Peças comuns às rotas das áreas. Todas as verificações de papel são feitas aqui, NO SERVIDOR;
+// o RLS volta a impor as mesmas regras nos dados.
+//
+// Rotas: /construir/<papel>/<separador>, /servicos/<papel>/<separador>, /admin/<area>/<separador>.
+// Os separadores ainda por fazer caem na rota dinâmica [separador] (SoonPage); quando uma fase
+// cria, por exemplo, app/servicos/cliente/procurar/page.tsx, essa página estática passa à frente.
+
+async function requireMe() {
+  const me = await getAccess();
+  if (!me) redirect("/login");
+  return me;
+}
+
+/** Layout de /construir e /servicos: shell com os separadores do papel do utilizador nesta área. */
+export async function AreaLayout({ area, children }: { area: Area; children: React.ReactNode }) {
+  const me = await requireMe();
+  if (await isAwaitingValidation(me)) redirect("/registo/estado");
+  const role = roleIn(me.access, area);
+  const tabs = role && role !== "admin" ? tabsFor(area, role, me.access.isSuperadmin) : [];
+  return <AppShell area={area} tabs={tabs}>{children}</AppShell>;
+}
+
+/** /construir e /servicos: vai para o primeiro separador do papel, ou mostra o ecrã "sem acesso". */
+export async function AreaIndex({ area }: { area: Area }) {
+  const me = await requireMe();
+  const href = firstTabHref(me.access, area);
+  if (href) redirect(href);
+  return <NoAccess area={area} />;
+}
+
+/** /<area>/<papel>: só entra quem tem esse papel nesta área. */
+export async function RoleGuard({ area, roleSlug, children }: { area: Area; roleSlug: string; children: React.ReactNode }) {
+  const me = await requireMe();
+  const role = roleIn(me.access, area);
+  if (!role || ROLE_SLUG[area][role] !== roleSlug) redirect(`/${AREA_SLUG[area]}`);
+  return <>{children}</>;
+}
+
+/** Separador de um papel (ainda por construir). */
+export async function RoleTabPage({ area, roleSlug, tab }: { area: Area; roleSlug: string; tab: string }) {
+  const me = await requireMe();
+  const role = roleIn(me.access, area);
+  const href = `/${AREA_SLUG[area]}/${roleSlug}/${tab}`;
+  const def = role ? tabsFor(area, role, me.access.isSuperadmin).find((x) => x.href === href) : undefined;
+  if (!def) notFound();
+  const t = await getT();
+  return <SoonPage title={t(def.labelKey)} icon={def.icon} />;
+}
+
+/** Contadores do backoffice de uma área (por agora: contas por validar). */
+async function adminCounts(area: Area): Promise<Record<string, number>> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("account_requests")
+    .select("id", { count: "exact", head: true })
+    .eq("area", area)
+    .eq("status", "pending");
+  return { "novas-contas": count ?? 0 };
+}
+
+/** Layout do backoffice de uma área (/admin/construir, /admin/servicos). */
+export async function AdminAreaLayout({ area, children }: { area: Area; children: React.ReactNode }) {
+  const me = await requireMe();
+  if (!isAreaAdmin(me.access, area)) redirect("/admin");
+  return (
+    <AppShell area={area} tabs={tabsFor(area, "admin", me.access.isSuperadmin)} counts={await adminCounts(area)}>
+      {children}
+    </AppShell>
+  );
+}
+
+/** Layout das páginas só da Direção (/admin/acessos, /admin/direcao/*): a área é a última usada. */
+export async function DirectionLayout({ children }: { children: React.ReactNode }) {
+  const me = await requireMe();
+  if (!me.access.isSuperadmin) redirect("/admin");
+  const area = (await getLastArea()) ?? "build";
+  return (
+    <AppShell area={area} tabs={tabsFor(area, "admin", true)} counts={await adminCounts(area)}>
+      {children}
+    </AppShell>
+  );
+}
+
+/** Separador do backoffice de uma área (ainda por construir). */
+export async function AdminTabPage({ area, tab }: { area: Area; tab: string }) {
+  const me = await requireMe();
+  const def = tabsFor(area, "admin", me.access.isSuperadmin).find((x) => x.href === `/admin/${AREA_SLUG[area]}/${tab}`);
+  if (!def) notFound();
+  const t = await getT();
+  return <SoonPage title={t(def.labelKey)} icon={def.icon} />;
+}
