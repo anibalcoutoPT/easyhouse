@@ -22,7 +22,15 @@
     "plugins": [
       "expo-router",
       "expo-localization",
-      "expo-status-bar"
+      "expo-status-bar",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "A EasyHouse usa a câmara para fotografar documentos, problemas e vistorias de obra.",
+          "photosPermission": "A EasyHouse usa as suas fotografias para anexar documentos e fotos de obra.",
+          "microphonePermission": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true

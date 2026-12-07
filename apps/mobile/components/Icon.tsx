@@ -3,7 +3,10 @@ import type { IconName } from "@easyhouse/shared";
 
 // Ícones de traço do protótipo (IC + svgi), os mesmos caminhos de apps/web/src/components/ui/Icon.tsx.
 // Decorativos: o texto ao lado dá o significado.
-const PATHS: Record<IconName, string> = {
+/** Ícones do protótipo mais os que só a app usa (câmara nas vistorias). */
+export type AppIconName = IconName | "camera";
+
+const PATHS: Record<AppIconName, string> = {
   back: "M15 5l-7 7 7 7",
   home: "M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",
   search: "M11 4a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM21 21l-5-5",
@@ -11,6 +14,7 @@ const PATHS: Record<IconName, string> = {
   doc: "M7 3h7l4 4v14H7zM14 3v4h4M10 12h5M10 16h5",
   build: "M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6",
   folder: "M3 6h6l2 2h10v11H3z",
+  camera: "M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
   chat: "M4 5h16v11H9l-5 4z",
   spark: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
   users: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.5-1.5-4-4-4.5",
@@ -35,7 +39,7 @@ const PATHS: Record<IconName, string> = {
 const MORE = "M5 12h.01M12 12h.01M19 12h.01";
 
 export function Icon({ name, size = 20, color, strokeWidth = 1.7 }: {
-  name: IconName | "more";
+  name: AppIconName | "more";
   size?: number;
   color: string;
   strokeWidth?: number;
