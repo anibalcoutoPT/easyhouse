@@ -1314,5 +1314,15 @@
   "mobile.upload.permission": "Sem acesso à câmara. Autorize a EasyHouse nas definições do telemóvel.",
   "mobile.reg.docsFailed": "A conta foi criada, mas {n} documento(s) não foi enviado. Envie no ecrã do estado da conta.",
   "mobile.reg.docsLater": "Depois de confirmar o email e entrar, envie os documentos no ecrã do estado da conta.",
-  "mobile.pay.simulated": "Pagamento simulado nesta fase: não é cobrado dinheiro real."
+  "mobile.pay.simulated": "Pagamento simulado nesta fase: não é cobrado dinheiro real.",
+  "mobile.upload.badImage": "A fotografia tem de ser JPG ou PNG, até 10 MB.",
+  "mobile.push.title": "Notificações",
+  "mobile.push.pending": "A ativar as notificações…",
+  "mobile.push.on": "Ativas neste telemóvel.",
+  "mobile.push.expoGo": "No Expo Go para Android não há notificações push. Ficam disponíveis na app instalada (development build).",
+  "mobile.push.simulator": "Os emuladores não recebem notificações push.",
+  "mobile.push.denied": "Desativadas nas definições do telemóvel.",
+  "mobile.push.error": "Não foi possível ativar as notificações. Tente mais tarde.",
+  "mobile.push.openSettings": "Abrir definições",
+  "mobile.push.err": "Não foi possível registar este telemóvel para notificações."
 }

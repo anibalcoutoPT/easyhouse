@@ -5,6 +5,7 @@ import {
   ACCOUNT_DOCS, REGISTRATION_BUCKET, SUPPORT_LINE, type AccountRequestStatus, type AccountType, type Area,
 } from "@easyhouse/shared";
 import { supabase } from "@/lib/supabase";
+import { signOut } from "@/lib/push";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/lib/session";
 import { landingHref } from "@/lib/tabs";
@@ -83,7 +84,7 @@ function AccountStatus() {
           ) : (
             <StatusBody req={req} docs={data!.docs} locale={locale} onChanged={() => { reload(); me.reload(); }} />
           )}
-          <Button label={t("nav.logout")} icon="out" variant="ghost" onPress={() => supabase.auth.signOut()} />
+          <Button label={t("nav.logout")} icon="out" variant="ghost" onPress={() => void signOut()} />
         </Screen>
       </PlainFrame>
     </AreaProvider>

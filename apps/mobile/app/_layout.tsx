@@ -12,6 +12,7 @@ import {
 import { I18nProvider } from "@/lib/i18n";
 import { ThemeProvider, colorsFor, useThemeMode } from "@/lib/theme";
 import { SessionProvider } from "@/lib/session";
+import { PushProvider } from "@/lib/push";
 import { ToastProvider } from "@/components/ui";
 
 function Root() {
@@ -41,9 +42,11 @@ export default function RootLayout() {
       <ThemeProvider>
         <I18nProvider>
           <SessionProvider>
-            <ToastProvider>
-              <Root />
-            </ToastProvider>
+            <PushProvider>
+              <ToastProvider>
+                <Root />
+              </ToastProvider>
+            </PushProvider>
           </SessionProvider>
         </I18nProvider>
       </ThemeProvider>

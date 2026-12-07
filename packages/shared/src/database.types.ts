@@ -803,6 +803,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"push_tokens": {
+                  Row: {
+                    "created_at": string,"last_seen_at": string,"platform": string,"token": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"last_seen_at"?: string,"platform": string,"token": string,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"last_seen_at"?: string,"platform"?: string,"token"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"quote_chapters": {
                   Row: {
                     "key": string,"share": number,"sort": number
@@ -1423,6 +1437,9 @@ isOneToOne: false
 "owns_quote_request":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
+"pay_booking_simulated":
+{ Args: { "p_booking_id": string }; Returns: undefined
+                           },
 "professional_auto_confirms":
 { Args: { "p_professional_id": string }; Returns: boolean
                            },
@@ -1431,6 +1448,9 @@ isOneToOne: false
                            },
 "record_builder_view":
 { Args: { "p_builder_id": string }; Returns: undefined
+                           },
+"register_push_token":
+{ Args: { "p_platform": string,"p_token": string }; Returns: undefined
                            },
 "reject_builder":
 { Args: { "p_builder_id": string,"p_reason"?: string }; Returns: undefined

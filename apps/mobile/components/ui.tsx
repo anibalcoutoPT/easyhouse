@@ -7,7 +7,7 @@ import type { IconName } from "@easyhouse/shared";
 import type { MessageKey } from "@easyhouse/i18n";
 import { FONT, RADIUS, useColors, useThemeMode, type Colors } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
-import { Icon } from "./Icon";
+import { Icon, type AppIconName } from "./Icon";
 
 // Componentes do protótipo v2 adaptados a React Native (classes .card, .btn, .chip, .bd, .panel, .note,
 // .stat, .list/.item, .kv do globals.css da web). Todos leem as cores do tema e da área atual.
@@ -83,7 +83,7 @@ export function Button({ label, onPress, variant = "primary", icon, disabled, bu
   label: string;
   onPress: () => void;
   variant?: "primary" | "ghost" | "eco" | "bad";
-  icon?: IconName;
+  icon?: AppIconName;
   disabled?: boolean;
   busy?: boolean;
   small?: boolean;
