@@ -401,6 +401,13 @@ returns boolean language sql stable security definer set search_path = public as
   );
 $$;
 
+-- Nome da mediadora para a família (o RLS de profiles não expõe email/telefone a terceiros).
+create or replace function public.family_mediator(p_family_id uuid)
+returns table (id uuid, name text) language sql stable security definer set search_path = public as $$
+  select p.id, p.name from public.families f join public.profiles p on p.id = f.mediator_id
+  where f.id = p_family_id and public.can_see_family(f.id);
+$$;
+
 -- ---------------------------------------------------------------------------
 -- Auditoria
 -- ---------------------------------------------------------------------------

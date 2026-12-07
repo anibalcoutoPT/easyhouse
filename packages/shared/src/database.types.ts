@@ -1105,6 +1105,11 @@ isOneToOne: false
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"family_mediator":
+{ Args: { "p_family_id": string }; Returns: {
+              "id": string,"name": string
+            }[]
+                           },
 "has_role":
 { Args: { "p_area": string,"p_roles": (string)[] }; Returns: boolean
                            },
