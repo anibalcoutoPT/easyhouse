@@ -59,7 +59,7 @@ alter table public.eco_offers
 -- ---------------------------------------------------------------------------
 -- Denúncias de avaliações (st.den): decididas em 48 h
 -- ---------------------------------------------------------------------------
-create sequence public.review_report_ref_seq start 8;
+create sequence if not exists public.review_report_ref_seq start 8;
 create table public.review_reports (
   id uuid primary key default gen_random_uuid(),
   ref text not null unique default ('D-' || nextval('public.review_report_ref_seq')),

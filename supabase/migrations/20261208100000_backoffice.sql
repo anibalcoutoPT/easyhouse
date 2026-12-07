@@ -188,7 +188,7 @@ end $$;
 -- ---------------------------------------------------------------------------
 -- Reclamações (V.serv_admin_reclamacoes → rRes): Ativar garantia | Reembolsar
 -- ---------------------------------------------------------------------------
-create sequence public.complaint_ref_seq start 12;
+create sequence if not exists public.complaint_ref_seq start 12;
 alter table public.complaints
   add column ref text not null unique default 'Q-' || nextval('public.complaint_ref_seq'),
   add column resolved_by uuid references public.profiles (id),

@@ -36,7 +36,7 @@ begin
       confirmation_token, email_change, email_change_token_new, recovery_token
     ) values (
       '00000000-0000-0000-0000-000000000000', uid, 'authenticated', 'authenticated', u.email,
-      crypt('Demo1234!', gen_salt('bf')), now(),
+      extensions.crypt('Demo1234!', extensions.gen_salt('bf')), now(),
       '{"provider":"email","providers":["email"]}', jsonb_build_object('name', u.name),
       now(), now(), '', '', '', ''
     );
