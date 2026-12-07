@@ -147,7 +147,7 @@ create table public.portfolio_works (
 );
 create index portfolio_works_builder on public.portfolio_works (builder_id, year desc);
 
-create sequence public.eco_offer_ref_seq start 215;
+create sequence if not exists public.eco_offer_ref_seq start 215;
 create table public.eco_offers (
   id uuid primary key default gen_random_uuid(),
   ref text not null unique default 'E-' || nextval('public.eco_offer_ref_seq'),
@@ -287,7 +287,7 @@ create trigger project_stages_updated_at before update on public.project_stages
 -- ---------------------------------------------------------------------------
 -- Pedidos de orçamento de obra, orçamentos normalizados e avaliações
 -- ---------------------------------------------------------------------------
-create sequence public.quote_request_ref_seq start 1052;
+create sequence if not exists public.quote_request_ref_seq start 1052;
 create table public.quote_requests (
   id uuid primary key default gen_random_uuid(),
   ref text not null unique default 'P-' || nextval('public.quote_request_ref_seq'),

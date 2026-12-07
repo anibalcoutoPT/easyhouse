@@ -107,7 +107,7 @@ create table public.escrow_movements (
 );
 create index escrow_movements_project on public.escrow_movements (project_id, created_at);
 
-create sequence public.support_case_ref_seq start 101;
+create sequence if not exists public.support_case_ref_seq start 101;
 create table public.support_cases (
   id uuid primary key default gen_random_uuid(),
   ref text not null unique default ('S-' || nextval('public.support_case_ref_seq')),
