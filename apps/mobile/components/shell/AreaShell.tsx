@@ -8,7 +8,7 @@ import { LOCALES } from "@easyhouse/i18n";
 import { AreaProvider, FONT, useColors, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/lib/session";
-import { supabase } from "@/lib/supabase";
+import { signOut, usePush } from "@/lib/push";
 import { LiveProvider, BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES, useLive, useLoad } from "@/lib/live";
 import { countsFor } from "@/lib/counts";
 import { BAR_SLOTS, appTabs } from "@/lib/tabs";
@@ -132,6 +132,7 @@ function UserMenu({ open, onClose, area }: { open: boolean; onClose: () => void;
       <Panel title={t("mobile.theme.title")}>
         <Row>{modes.map((m) => <Chip key={m} label={t(`mobile.theme.${m}`)} selected={mode === m} onPress={() => setMode(m)} />)}</Row>
       </Panel>
+      <PushPanel />
       <Panel title={t("help.title")} tint>
         <T>{t("help.body", { from: SUPPORT_LINE.fromHour, to: SUPPORT_LINE.toHour })}</T>
         <Pressable onPress={() => Linking.openURL(`tel:${SUPPORT_LINE.phone.replace(/\s/g, "")}`)} accessibilityRole="link">
@@ -139,8 +140,22 @@ function UserMenu({ open, onClose, area }: { open: boolean; onClose: () => void;
         </Pressable>
         <Note>{t("help.line")}</Note>
       </Panel>
-      <Button label={t("nav.logout")} icon="out" variant="ghost" onPress={() => { onClose(); supabase.auth.signOut(); }} />
+      <Button label={t("nav.logout")} icon="out" variant="ghost" onPress={() => { onClose(); void signOut(); }} />
     </Sheet>
+  );
+}
+
+/** Estado das notificações neste telemóvel (Expo Go Android e emuladores não as recebem). */
+function PushPanel() {
+  const { t } = useI18n();
+  const { status, retry } = usePush();
+  if (status === "off") return null;
+  return (
+    <Panel title={t("mobile.push.title")}>
+      <T>{t(`mobile.push.${status}`)}</T>
+      {status === "denied" && <Button small variant="ghost" label={t("mobile.push.openSettings")} onPress={() => Linking.openSettings()} style={{ alignSelf: "flex-start" }} />}
+      {status === "error" && <Button small variant="ghost" label={t("mobile.retry")} onPress={retry} style={{ alignSelf: "flex-start" }} />}
+    </Panel>
   );
 }
 

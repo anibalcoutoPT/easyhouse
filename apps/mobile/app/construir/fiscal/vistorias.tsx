@@ -64,7 +64,7 @@ function InspectionForm({ inspectionId, projectId, ord, stageName, meta, release
     const res = await takePhoto();
     if (res.ok) return addPhotos([res.file]);
     if (res.reason === "permission") setErr(t("mobile.upload.permission"));
-    else if (res.reason === "file") setErr(t("build.err.photos", { n: MAX_PHOTOS }));
+    else if (res.reason === "file") setErr(t("mobile.upload.badImage"));
   };
 
   const uploadAll = async (): Promise<string[] | null> => {

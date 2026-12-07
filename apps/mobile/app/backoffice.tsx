@@ -1,5 +1,5 @@
 import { Redirect } from "expo-router";
-import { supabase } from "@/lib/supabase";
+import { signOut } from "@/lib/push";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/lib/session";
 import { PlainFrame } from "@/components/shell/AreaShell";
@@ -15,7 +15,7 @@ export default function Backoffice() {
     <PlainFrame>
       <Screen>
         <Empty icon="shield" title={t("mobile.backoffice.title")} body={t("mobile.backoffice.body")}>
-          <Button label={t("nav.logout")} icon="out" variant="ghost" onPress={() => supabase.auth.signOut()} />
+          <Button label={t("nav.logout")} icon="out" variant="ghost" onPress={() => void signOut()} />
         </Empty>
       </Screen>
     </PlainFrame>

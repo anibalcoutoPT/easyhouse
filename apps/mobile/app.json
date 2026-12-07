@@ -30,6 +30,12 @@
           "photosPermission": "A EasyHouse usa as suas fotografias para anexar documentos e fotos de obra.",
           "microphonePermission": false
         }
+      ],
+      [
+        "expo-notifications",
+        {
+          "color": "#1f4fb8"
+        }
       ]
     ],
     "experiments": {

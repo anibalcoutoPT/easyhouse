@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
@@ -14,6 +14,8 @@ export default function Inbox() {
   const { t, locale } = useI18n();
   const { f } = useLocalSearchParams<{ f?: string }>();
   const [picked, setPicked] = useState<string | null>(null);
+  // Vindo de Famílias com ?f=, essa família ganha à escolha feita antes nas fichas.
+  useEffect(() => setPicked(null), [f]);
   const wanted = picked ?? (typeof f === "string" ? f : null);
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const families = await getMediatorPortfolio();
