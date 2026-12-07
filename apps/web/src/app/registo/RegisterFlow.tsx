@@ -39,11 +39,10 @@ export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
     if (awaiting && !state.sent) router.replace("/registo/estado");
   }, [awaiting, state.sent, router]);
 
+  // Depois de enviado, o passo 3 vem do próprio estado (sem setState no efeito); o efeito só sobe a página.
+  const currentStep = state.sent ? 3 : step;
   useEffect(() => {
-    if (state.sent) {
-      setStep(3);
-      window.scrollTo(0, 0);
-    }
+    if (state.sent) window.scrollTo(0, 0);
   }, [state.sent]);
 
   const steps = [t("reg.step.type"), t("reg.step.data"), t("reg.step.review")];
@@ -93,7 +92,7 @@ export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
         <p>{t("reg.left.body")}</p>
         <ol className="rsteps" aria-label={t("reg.steps")}>
           {steps.map((s, i) => (
-            <li key={s} className={i + 1 < step ? "done" : i + 1 === step ? "now" : undefined} aria-current={i + 1 === step ? "step" : undefined}>
+            <li key={s} className={i + 1 < currentStep ? "done" : i + 1 === currentStep ? "now" : undefined} aria-current={i + 1 === currentStep ? "step" : undefined}>
               <b>{s}</b>
               {i === 0 && type && <span>{t(`reg.type.${type}.title`)}</span>}
             </li>
@@ -105,7 +104,7 @@ export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
       </div>
 
       <div className="lgR">
-        {step === 1 && (
+        {currentStep === 1 && (
           <>
             <h2>{t("reg.choose.title")}</h2>
             <p className="meta">{t("reg.choose.body")}</p>
@@ -134,7 +133,7 @@ export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
           </>
         )}
 
-        {step === 2 && type && (
+        {currentStep === 2 && type && (
           <>
             <Button variant="bar" icon="back" onClick={() => setStep(1)}>
               {t("reg.changeType")}
@@ -145,7 +144,7 @@ export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
           </>
         )}
 
-        {step === 3 && state.sent && (
+        {currentStep === 3 && state.sent && (
           <>
             <h2>{t("reg.sent.title")}</h2>
             {state.sent.confirmEmail ? (
