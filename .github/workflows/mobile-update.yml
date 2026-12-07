@@ -5,8 +5,9 @@ name: App — atualização OTA
 on:
   push:
     branches: [main]
-    paths: ["apps/mobile/**", "packages/**"]
-
+    paths: ["apps/mobile/**", "packages/**", ".github/workflows/mobile-update.yml"]
+  workflow_dispatch:
+  
 jobs:
   update:
     runs-on: ubuntu-latest
