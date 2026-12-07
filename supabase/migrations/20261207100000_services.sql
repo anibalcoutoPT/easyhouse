@@ -469,7 +469,8 @@ begin
   end if;
 
   if p_kind = 'service' then
-    select price_cents into v_price from public.service_offers
+    -- preço fechado × ajuste do profissional (10% abaixo / referência / 10% acima), em euros inteiros
+    select (round(price_cents * v_pro.price_factor / 100) * 100)::integer into v_price from public.service_offers
     where professional_id = p_professional_id and service_key = p_service_key;
     if not found then raise exception 'services.err.serviceUnavailable'; end if;
   elsif p_kind = 'visit' then

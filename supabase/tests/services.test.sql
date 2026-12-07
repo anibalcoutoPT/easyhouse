@@ -76,7 +76,7 @@ select is((select price_cents + callout_cents from public.bookings where id = pg
   'Preço vem dos preços fechados do profissional (43 € + 10 € deslocação), não do browser');
 select throws_ok($$ select public.create_booking(pg_temp.v('miguel_pro'), 'service', 'plumber.fix_leak', pg_temp.v('slot'), 'Outra marcação na mesma vaga') $$,
   'services.err.slotTaken', 'A mesma vaga não pode ser marcada duas vezes');
-select is((select count(*)::int from public.bookings), 1, 'Cliente só vê as suas marcações');
+select is((select count(*)::int from public.bookings where client_id <> auth.uid()), 0, 'Cliente só vê as suas marcações');
 select throws_ok($$ insert into public.bookings (client_id, professional_id, kind, price_cents) values (auth.uid(), pg_temp.v('miguel_pro'), 'visit', 1) $$,
   '42501', null, 'Cliente não cria marcações diretamente (só por create_booking)');
 select throws_ok($$ select public.booking_transition(pg_temp.v('carla_bk'), 'confirmed') $$,
@@ -122,7 +122,7 @@ select ok((select guarantee_until > now() + interval '29 days' from public.booki
 select pg_temp.login_as('carla@demo.easyhouse.pt');
 select is((select (public.create_quote_request('Trocar torneiras', 'plumber', 'Duas torneiras na cozinha.') ->> 'sent')::int), 3,
   'Pedido de orçamento enviado aos 3 profissionais mais bem avaliados');
-select is((select count(*)::int from public.service_quote_requests), 1, 'Cliente só vê os seus pedidos de orçamento');
+select is((select count(*)::int from public.service_quote_requests where client_id <> auth.uid()), 0, 'Cliente só vê os seus pedidos de orçamento');
 
 select pg_temp.login_as('miguel@demo.easyhouse.pt');
 select is((select count(*)::int from public.service_quote_requests where title = 'Trocar torneiras'), 1, 'Profissional vê o pedido dirigido a si');
