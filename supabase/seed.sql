@@ -404,8 +404,9 @@ cross join fam_seed s where s.code = 'f1';
 -- Obra Casa Garantida da Ana (st.obra): 3 de 7 etapas pagas, a 4.ª aguarda vistoria.
 with p as (
   insert into public.projects (family_id, builder_id, title, municipality, district, contract_value_cents,
-                               mediation_fee_pct, success_fee_pct, guarantee_policy_ref, escrow_ref)
-  select f.id, b.id, 'T3 LSF ECO, 128 m²', 'Pombal', 'Leiria', 12400000, 2, 1.5, 'GC-2026-0412', 'ESC-2026-0412'
+                               mediation_fee_pct, success_fee_pct, guarantee_policy_ref, escrow_ref, inspector_id)
+  select f.id, b.id, 'T3 LSF ECO, 128 m²', 'Pombal', 'Leiria', 12400000, 2, 1.5, 'GC-2026-0412', 'ESC-2026-0412',
+         (select id from public.profiles where email = 'sofia@demo.easyhouse.pt')
   from fam_seed f, bld_seed b where f.code = 'f1' and b.code = 'c1'
   returning id
 )
@@ -416,6 +417,42 @@ from p cross join (values
   (4, 'roof_envelope', 15, 'inspection'), (5, 'installations', 15, 'pending'), (6, 'finishes', 15, 'pending'),
   (7, 'completion', 10, 'pending')
 ) as v(ord, name_key, pct, status);
+
+-- Relatórios da fiscal (st.obra.rel) e a vistoria da etapa 4, pedida pelo Paulo e atribuída à Sofia.
+insert into public.inspections (project_id, stage_id, inspector_id, requested_by, requested_at, visit_due_at,
+                                status, checklist, assessment, decided_at)
+select s.project_id, s.id, i.id, pb.id, v.decided - interval '3 days', v.decided, v.status,
+       case when v.status = 'approved' then (select jsonb_agg(true) from generate_series(1, public.stage_checklist_size(s.ord)))
+            else '[]'::jsonb end,
+       v.body, case when v.status = 'approved' then v.decided end
+from (values
+  (1, 'pedro@demo.easyhouse.pt', 'approved', timestamptz '2026-07-08 15:00+01', 'Licença, estaleiro e seguro confirmados.'),
+  (2, 'sofia@demo.easyhouse.pt', 'approved', timestamptz '2026-09-02 15:00+01', 'Uma sapata corrigida e revista no mesmo dia. Aprovada.'),
+  (3, 'sofia@demo.easyhouse.pt', 'approved', timestamptz '2026-10-28 15:00+00', 'Estrutura LSF conforme projeto de estabilidade. Sem não conformidades.'),
+  (4, 'sofia@demo.easyhouse.pt', 'requested', now() + interval '3 days', null)
+) as v(ord, email, status, decided, body)
+join public.project_stages s on s.ord = v.ord
+join public.projects p on p.id = s.project_id and p.escrow_ref = 'ESC-2026-0412'
+join public.profiles i on i.email = v.email
+join public.profiles pb on pb.email = 'paulo@demo.easyhouse.pt';
+
+-- Caução simulada coerente com as etapas pagas: depósitos 1–4, libertações e taxa de sucesso 1–3,
+-- metade da mediação na adjudicação (approve_stage faz o mesmo a partir daqui).
+insert into public.escrow_movements (project_id, stage_id, type, amount_cents, created_at)
+select p.id, s.id, m.type, m.amount, now() - make_interval(days => (8 - s.ord) * 30)
+from public.projects p
+join public.project_stages s on s.project_id = p.id
+cross join lateral (
+  select round(p.contract_value_cents * s.pct / 100.0)::bigint as amount_stage,
+         round(round(p.contract_value_cents * s.pct / 100.0) * p.success_fee_pct / 100.0)::bigint as success
+) a
+cross join lateral (values
+  ('deposit', a.amount_stage, s.ord <= 4),
+  ('release', a.amount_stage - a.success, s.status = 'paid'),
+  ('fee_success', a.success, s.status = 'paid'),
+  ('fee_mediation_award', round(round(p.contract_value_cents * p.mediation_fee_pct / 100.0) / 2.0)::bigint, s.ord = 1 and s.status = 'paid')
+) as m(type, amount, keep)
+where p.escrow_ref = 'ESC-2026-0412' and m.keep;
 
 -- Pedidos de orçamento (st.pedidos): P-1042 à Norte Modular, já orçamentado; P-1051 à Ribeiro & Filhos, por responder.
 do $$

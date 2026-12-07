@@ -78,3 +78,24 @@ export function StageTrack({ stages, contractCents, t, locale }: { stages: Proje
     </ol>
   );
 }
+
+type Params = Record<string, string | number> | null;
+
+/** Texto de uma mensagem: as geradas pela plataforma (body_key) são traduzidas; as outras, como foram escritas. */
+export function messageText(t: T, m: { body: string; body_key: string | null; body_params: Params }): string {
+  const p = m.body_params ?? {};
+  if (m.body_key === "build.auto.stageApproved") return t("build.auto.stageApproved", { stage: t(`build.stage.${p.stage}`) });
+  if (m.body_key === "build.auto.sos") return t("build.auto.sos", { text: m.body });
+  return m.body;
+}
+
+/** Alerta da família na carteira (chave da plataforma ou texto livre). */
+export function familyAlert(t: T, f: { alert: string | null; alert_key: string | null }): string | null {
+  return f.alert_key ? t(f.alert_key as `${string}.${string}`) : f.alert;
+}
+
+/** Próxima ação da família (chave da plataforma ou texto livre). */
+export function familyNext(t: T, f: { next_action: string | null; next_action_key: string | null; next_action_params: Params }): string {
+  if (f.next_action_key) return t(f.next_action_key as `${string}.${string}`, f.next_action_params ?? {});
+  return f.next_action ?? "—";
+}

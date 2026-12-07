@@ -413,16 +413,48 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
-                },"families": {
+                },"escrow_movements": {
                   Row: {
-                    "alert": string | null,"created_at": string,"district": string,"id": string,"mediator_id": string | null,"municipality": string,"name": string,"next_action": string | null,"stage": number,"updated_at": string
+                    "amount_cents": number,"created_at": string,"id": string,"inspection_id": string | null,"project_id": string,"stage_id": string | null,"type": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "alert"?: string | null,"created_at"?: string,"district": string,"id"?: string,"mediator_id"?: string | null,"municipality": string,"name": string,"next_action"?: string | null,"stage"?: number,"updated_at"?: string
+                    "amount_cents": number,"created_at"?: string,"id"?: string,"inspection_id"?: string | null,"project_id": string,"stage_id"?: string | null,"type": string
                   }
                   Update: {
-                    "alert"?: string | null,"created_at"?: string,"district"?: string,"id"?: string,"mediator_id"?: string | null,"municipality"?: string,"name"?: string,"next_action"?: string | null,"stage"?: number,"updated_at"?: string
+                    "amount_cents"?: number,"created_at"?: string,"id"?: string,"inspection_id"?: string | null,"project_id"?: string,"stage_id"?: string | null,"type"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "escrow_movements_inspection_id_fkey"
+      columns: ["inspection_id"]
+isOneToOne: false
+      referencedRelation: "inspections"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "escrow_movements_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "escrow_movements_stage_id_fkey"
+      columns: ["stage_id"]
+isOneToOne: false
+      referencedRelation: "project_stages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"families": {
+                  Row: {
+                    "alert": string | null,"alert_key": string | null,"created_at": string,"district": string,"id": string,"mediator_id": string | null,"municipality": string,"name": string,"next_action": string | null,"next_action_key": string | null,"next_action_params": Json | null,"stage": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "alert"?: string | null,"alert_key"?: string | null,"created_at"?: string,"district": string,"id"?: string,"mediator_id"?: string | null,"municipality": string,"name": string,"next_action"?: string | null,"next_action_key"?: string | null,"next_action_params"?: Json | null,"stage"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "alert"?: string | null,"alert_key"?: string | null,"created_at"?: string,"district"?: string,"id"?: string,"mediator_id"?: string | null,"municipality"?: string,"name"?: string,"next_action"?: string | null,"next_action_key"?: string | null,"next_action_params"?: Json | null,"stage"?: number,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -487,14 +519,14 @@ isOneToOne: true
                   ]
                 },"family_messages": {
                   Row: {
-                    "author_id": string | null,"author_role": string,"body": string,"created_at": string,"family_id": string,"id": string,"read_by_family_at": string | null,"read_by_mediator_at": string | null
+                    "author_id": string | null,"author_role": string,"body": string,"body_key": string | null,"body_params": Json | null,"created_at": string,"family_id": string,"id": string,"read_by_family_at": string | null,"read_by_mediator_at": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"author_role": string,"body": string,"created_at"?: string,"family_id": string,"id"?: string,"read_by_family_at"?: string | null,"read_by_mediator_at"?: string | null
+                    "author_id"?: string | null,"author_role": string,"body": string,"body_key"?: string | null,"body_params"?: Json | null,"created_at"?: string,"family_id": string,"id"?: string,"read_by_family_at"?: string | null,"read_by_mediator_at"?: string | null
                   }
                   Update: {
-                    "author_id"?: string | null,"author_role"?: string,"body"?: string,"created_at"?: string,"family_id"?: string,"id"?: string,"read_by_family_at"?: string | null,"read_by_mediator_at"?: string | null
+                    "author_id"?: string | null,"author_role"?: string,"body"?: string,"body_key"?: string | null,"body_params"?: Json | null,"created_at"?: string,"family_id"?: string,"id"?: string,"read_by_family_at"?: string | null,"read_by_mediator_at"?: string | null
                   }
                   Relationships: [
                     {
@@ -534,6 +566,44 @@ isOneToOne: false
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"inspections": {
+                  Row: {
+                    "assessment": string | null,"checklist": NonNullable<Json>,"created_at": string,"decided_at": string | null,"id": string,"inspector_id": string | null,"photos": (string)[],"project_id": string,"requested_at": string,"requested_by": string | null,"stage_id": string,"status": string,"updated_at": string,"visit_due_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "assessment"?: string | null,"checklist"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"id"?: string,"inspector_id"?: string | null,"photos"?: (string)[],"project_id": string,"requested_at"?: string,"requested_by"?: string | null,"stage_id": string,"status"?: string,"updated_at"?: string,"visit_due_at": string
+                  }
+                  Update: {
+                    "assessment"?: string | null,"checklist"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"id"?: string,"inspector_id"?: string | null,"photos"?: (string)[],"project_id"?: string,"requested_at"?: string,"requested_by"?: string | null,"stage_id"?: string,"status"?: string,"updated_at"?: string,"visit_due_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "inspections_inspector_id_fkey"
+      columns: ["inspector_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_requested_by_fkey"
+      columns: ["requested_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "inspections_stage_id_fkey"
+      columns: ["stage_id"]
+isOneToOne: false
+      referencedRelation: "project_stages"
       referencedColumns: ["id"]
     }
                   ]
@@ -691,14 +761,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "builder_id": string,"contract_value_cents": number,"created_at": string,"district": string,"escrow_ref": string | null,"family_id": string,"guarantee_policy_ref": string | null,"id": string,"mediation_fee_pct": number,"municipality": string,"success_fee_pct": number,"title": string,"updated_at": string
+                    "builder_id": string,"contract_value_cents": number,"created_at": string,"district": string,"escrow_ref": string | null,"family_id": string,"guarantee_policy_ref": string | null,"id": string,"inspector_id": string | null,"mediation_fee_pct": number,"municipality": string,"success_fee_pct": number,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "builder_id": string,"contract_value_cents": number,"created_at"?: string,"district": string,"escrow_ref"?: string | null,"family_id": string,"guarantee_policy_ref"?: string | null,"id"?: string,"mediation_fee_pct": number,"municipality": string,"success_fee_pct": number,"title": string,"updated_at"?: string
+                    "builder_id": string,"contract_value_cents": number,"created_at"?: string,"district": string,"escrow_ref"?: string | null,"family_id": string,"guarantee_policy_ref"?: string | null,"id"?: string,"inspector_id"?: string | null,"mediation_fee_pct": number,"municipality": string,"success_fee_pct": number,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "builder_id"?: string,"contract_value_cents"?: number,"created_at"?: string,"district"?: string,"escrow_ref"?: string | null,"family_id"?: string,"guarantee_policy_ref"?: string | null,"id"?: string,"mediation_fee_pct"?: number,"municipality"?: string,"success_fee_pct"?: number,"title"?: string,"updated_at"?: string
+                    "builder_id"?: string,"contract_value_cents"?: number,"created_at"?: string,"district"?: string,"escrow_ref"?: string | null,"family_id"?: string,"guarantee_policy_ref"?: string | null,"id"?: string,"inspector_id"?: string | null,"mediation_fee_pct"?: number,"municipality"?: string,"success_fee_pct"?: number,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -712,6 +782,12 @@ isOneToOne: false
       columns: ["family_id"]
 isOneToOne: false
       referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_inspector_id_fkey"
+      columns: ["inspector_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -1049,6 +1125,44 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"support_cases": {
+                  Row: {
+                    "area": string,"body": string,"contact_due_at": string | null,"created_at": string,"family_id": string | null,"id": string,"origin": string,"project_id": string | null,"ref": string,"resolution_due_at": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"updated_at": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "area": string,"body": string,"contact_due_at"?: string | null,"created_at"?: string,"family_id"?: string | null,"id"?: string,"origin": string,"project_id"?: string | null,"ref"?: string,"resolution_due_at"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "area"?: string,"body"?: string,"contact_due_at"?: string | null,"created_at"?: string,"family_id"?: string | null,"id"?: string,"origin"?: string,"project_id"?: string | null,"ref"?: string,"resolution_due_at"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"updated_at"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "support_cases_family_id_fkey"
+      columns: ["family_id"]
+isOneToOne: false
+      referencedRelation: "families"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_cases_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: false
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_cases_resolved_by_fkey"
+      columns: ["resolved_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "support_cases_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"urgency_types": {
                   Row: {
                     "category_key": string,"key": string,"sort": number
@@ -1101,10 +1215,19 @@ isOneToOne: false
 "account_checklist":
 { Args: { "p_type": string }; Returns: (string)[]
                            },
+"add_business_hours":
+{ Args: { "p_from": string,"p_hours": number }; Returns: string
+                           },
 "admin_users":
 { Args: Record<PropertyKey, never>; Returns: {
               "build_role": string,"email": string,"id": string,"is_superadmin": boolean,"name": string,"services_role": string
             }[]
+                           },
+"advance_family_stage":
+{ Args: { "p_family_id": string }; Returns: number
+                           },
+"approve_stage":
+{ Args: { "p_assessment": string,"p_checklist": Json,"p_inspection_id": string,"p_photos"?: (string)[] }; Returns: number
                            },
 "area_roles":
 { Args: { "p_area": string }; Returns: (string)[]
@@ -1124,17 +1247,55 @@ isOneToOne: false
 "can_see_family_folder":
 { Args: { "p_folder": string }; Returns: boolean
                            },
+"can_see_project":
+{ Args: { "p_project_id": string }; Returns: boolean
+                           },
+"can_see_project_folder":
+{ Args: { "p_folder": string }; Returns: boolean
+                           },
 "can_see_quote_request":
 { Args: { "p_request_id": string }; Returns: boolean
+                           },
+"can_upload_inspection_photo":
+{ Args: { "p_inspection": string,"p_project": string }; Returns: boolean
                            },
 "choose_proposal":
 { Args: { "p_proposal_id": string }; Returns: string
                            },
+"clear_family_alert":
+{ Args: { "p_family_id": string }; Returns: undefined
+                           },
+"close_inspection":
+{ Args: { "p_assessment": string,"p_checklist": Json,"p_inspection_id": string,"p_photos": (string)[],"p_status": string }; Returns: {
+              "assessment": string | null,
+"checklist": NonNullable<Json>,
+"created_at": string,
+"decided_at": string | null,
+"id": string,
+"inspector_id": string | null,
+"photos": (string)[],
+"project_id": string,
+"requested_at": string,
+"requested_by": string | null,
+"stage_id": string,
+"status": string,
+"updated_at": string,
+"visit_due_at": string
+            }
+                          SetofOptions: {
+        from: "*"
+        to: "inspections"
+        isOneToOne: true
+        isSetofReturn: false
+      } },
 "create_booking":
 { Args: { "p_description"?: string,"p_kind": string,"p_photos"?: (string)[],"p_professional_id": string,"p_service_key"?: string,"p_slot_id"?: string,"p_urgency_key"?: string }; Returns: string
                            },
 "create_build_quote_request":
 { Args: { "p_area_m2": number,"p_budget_max_cents": number,"p_budget_min_cents": number,"p_builder_id": string,"p_solution": string,"p_typology": string }; Returns: Json
+                           },
+"create_family_task":
+{ Args: { "p_due": string,"p_family_id": string,"p_owner": string,"p_title": string }; Returns: string
                            },
 "create_quote_request":
 { Args: { "p_category_key": string,"p_description": string,"p_title": string }; Returns: Json
@@ -1159,6 +1320,11 @@ isOneToOne: false
 "has_role":
 { Args: { "p_area": string,"p_roles": (string)[] }; Returns: boolean
                            },
+"inspection_reports":
+{ Args: { "p_project_id"?: string }; Returns: {
+              "assessment": string,"decided_at": string,"id": string,"inspector_name": string,"photos": (string)[],"project_id": string,"stage_key": string,"stage_ord": number,"status": string
+            }[]
+                           },
 "is_area_admin":
 { Args: { "p_area": string }; Returns: boolean
                            },
@@ -1174,6 +1340,9 @@ isOneToOne: false
 "is_professional_member":
 { Args: { "p_professional_id": string }; Returns: boolean
                            },
+"is_project_inspector":
+{ Args: { "p_project_id": string }; Returns: boolean
+                           },
 "is_quote_target":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
@@ -1186,11 +1355,20 @@ isOneToOne: false
 "mark_booking_paid":
 { Args: { "p_actor_id": string,"p_booking_id": string,"p_commission_cents": number,"p_mode": string,"p_payment_intent_id"?: string,"p_payout_cents": number,"p_service_fee_cents": number }; Returns: undefined
                            },
+"mark_family_messages_read":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"mark_mediator_messages_read":
+{ Args: { "p_family_id": string }; Returns: undefined
+                           },
 "my_builder_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "my_family_id":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"open_sos_case":
+{ Args: { "p_body": string }; Returns: string
                            },
 "owns_quote_request":
 { Args: { "p_request_id": string }; Returns: boolean
@@ -1207,11 +1385,20 @@ isOneToOne: false
 "report_booking_problem":
 { Args: { "p_body": string,"p_booking_id": string,"p_type": string }; Returns: string
                            },
+"request_corrections":
+{ Args: { "p_assessment": string,"p_checklist": Json,"p_inspection_id": string,"p_photos"?: (string)[] }; Returns: undefined
+                           },
+"request_inspection":
+{ Args: { "p_stage_id": string }; Returns: string
+                           },
 "resolve_complaint":
 { Args: { "p_complaint_id": string,"p_resolution": string }; Returns: undefined
                            },
 "send_family_message":
 { Args: { "p_body": string }; Returns: string
+                           },
+"send_mediator_message":
+{ Args: { "p_body": string,"p_family_id": string }; Returns: string
                            },
 "services_fee_pct":
 { Args: { "p_key": string }; Returns: number
@@ -1221,6 +1408,9 @@ isOneToOne: false
                            },
 "set_family_task_done":
 { Args: { "p_done": boolean,"p_task_id": string }; Returns: undefined
+                           },
+"stage_checklist_size":
+{ Args: { "p_ord": number }; Returns: number
                            },
 "submit_build_quote":
 { Args: { "p_lines": Json,"p_request_id": string,"p_weeks": number }; Returns: string

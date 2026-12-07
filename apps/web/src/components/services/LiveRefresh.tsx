@@ -7,7 +7,13 @@ import { createClient } from "@/lib/supabase/client";
 // volta a pedir os dados ao servidor (router.refresh), badges incluídos.
 // O Realtime aplica o RLS: cada um só recebe as alterações das linhas que pode ver.
 export const SERVICES_LIVE_TABLES = ["bookings", "service_quote_requests", "service_proposals"];
-export const BUILD_LIVE_TABLES = ["quote_requests", "quotes", "family_messages", "family_tasks", "appointments"];
+/** Construir: só as tabelas que mudam o que cada papel vê (menos subscrições por janela). */
+export const BUILD_LIVE_TABLES: Record<"family" | "builder" | "mediator" | "inspector", string[]> = {
+  family: ["quote_requests", "quotes", "family_messages", "family_tasks", "appointments", "project_stages"],
+  builder: ["quote_requests", "quotes", "project_stages"],
+  mediator: ["family_messages", "family_tasks", "appointments", "families", "inspections", "support_cases"],
+  inspector: ["inspections", "project_stages"],
+};
 
 export function LiveRefresh({ channel, tables = SERVICES_LIVE_TABLES }: { channel: string; tables?: string[] }) {
   const router = useRouter();

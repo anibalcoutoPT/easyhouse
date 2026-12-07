@@ -4,6 +4,7 @@ import {
   DEFAULT_SIMULATOR, type BuildSolution, type QuoteLine, type SimulatorSettings, type StageStatus,
 } from "@easyhouse/shared";
 import { createClient } from "@/lib/supabase/server";
+import { getMediatorPortfolio } from "./casa";
 
 // Leituras de Construir com o cliente do utilizador: o RLS decide o que cada um vê
 // (família: a sua; construtor: o seu perfil e os pedidos dirigidos a si; admin e Direção: tudo).
@@ -267,8 +268,22 @@ export async function listMyEcoOffers(builderId: string): Promise<EcoOffer[]> {
 }
 
 /** Contadores dos separadores de Construir (cnt do protótipo). */
-export async function buildCounts(role: "family" | "builder"): Promise<Record<string, number>> {
+export async function buildCounts(role: "family" | "builder" | "mediator" | "inspector"): Promise<Record<string, number>> {
   const supabase = await createClient();
+  if (role === "mediator") {
+    // Mensagens por ler e famílias com alerta (carteira).
+    const fams = await getMediatorPortfolio();
+    return {
+      familias: fams.filter((f) => f.alert || f.alert_key).length,
+      mensagens: fams.reduce((a, f) => a + f.unread, 0),
+    };
+  }
+  if (role === "inspector") {
+    const { data: auth } = await supabase.auth.getUser();
+    const { count } = await supabase.from("inspections").select("id", { count: "exact", head: true })
+      .eq("status", "requested").eq("inspector_id", auth.user?.id ?? "");
+    return { vistorias: count ?? 0 };
+  }
   if (role === "family") {
     const fam = await getMyFamily();
     if (!fam) return {};
