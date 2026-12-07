@@ -1289,5 +1289,9 @@
   "admin.buildRevenue.col.contract": "Contract value",
   "admin.buildRevenue.noMediator": "No mediator",
   "build.err.reportReason": "Write the reason for the report.",
-  "build.err.alreadyReported": "This review has already been reported and is awaiting a decision."
+  "build.err.alreadyReported": "This review has already been reported and is awaiting a decision.",
+  "auth.timeout": "The server ({host}) did not respond within 15 seconds. Check your internet connection and try again.",
+  "auth.network": "Could not reach the server ({host}). Check your internet connection.",
+  "auth.config": "The app has no server configured (EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY).",
+  "auth.privateNetwork": "Warning: the app points to a local-network server ({host}). Login will not work outside that network."
 }

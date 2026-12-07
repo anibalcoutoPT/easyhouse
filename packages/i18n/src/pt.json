@@ -1289,5 +1289,9 @@
   "admin.buildRevenue.col.contract": "Valor contratado",
   "admin.buildRevenue.noMediator": "Sem mediadora",
   "build.err.reportReason": "Escreva o motivo da denúncia.",
-  "build.err.alreadyReported": "Esta avaliação já foi denunciada e aguarda decisão."
+  "build.err.alreadyReported": "Esta avaliação já foi denunciada e aguarda decisão.",
+  "auth.timeout": "O servidor ({host}) não respondeu em 15 segundos. Verifique a ligação à Internet e tente outra vez.",
+  "auth.network": "Não foi possível contactar o servidor ({host}). Verifique a ligação à Internet.",
+  "auth.config": "A app não tem o servidor configurado (EXPO_PUBLIC_SUPABASE_URL e EXPO_PUBLIC_SUPABASE_ANON_KEY).",
+  "auth.privateNetwork": "Atenção: a app está ligada a um servidor da rede local ({host}). Fora dessa rede o login não funciona."
 }
