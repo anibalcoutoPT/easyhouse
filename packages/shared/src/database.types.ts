@@ -51,14 +51,14 @@ isOneToOne: false
                   ]
                 },"account_requests": {
                   Row: {
-                    "admin_message": string | null,"area": string,"created_at": string,"data": NonNullable<Json>,"decided_at": string | null,"decided_by": string | null,"id": string,"reject_reason": string | null,"requested_role": string,"requested_type": string,"status": string,"updated_at": string,"user_id": string
+                    "admin_message": string | null,"area": string,"checklist": (string)[],"created_at": string,"data": NonNullable<Json>,"decided_at": string | null,"decided_by": string | null,"granted_role": string | null,"id": string,"reject_reason": string | null,"reject_reason_key": string | null,"requested_role": string,"requested_type": string,"status": string,"updated_at": string,"user_id": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "admin_message"?: string | null,"area": string,"created_at"?: string,"data"?: NonNullable<Json>,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reject_reason"?: string | null,"requested_role": string,"requested_type": string,"status"?: string,"updated_at"?: string,"user_id": string
+                    "admin_message"?: string | null,"area": string,"checklist"?: (string)[],"created_at"?: string,"data"?: NonNullable<Json>,"decided_at"?: string | null,"decided_by"?: string | null,"granted_role"?: string | null,"id"?: string,"reject_reason"?: string | null,"reject_reason_key"?: string | null,"requested_role": string,"requested_type": string,"status"?: string,"updated_at"?: string,"user_id": string
                   }
                   Update: {
-                    "admin_message"?: string | null,"area"?: string,"created_at"?: string,"data"?: NonNullable<Json>,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reject_reason"?: string | null,"requested_role"?: string,"requested_type"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
+                    "admin_message"?: string | null,"area"?: string,"checklist"?: (string)[],"created_at"?: string,"data"?: NonNullable<Json>,"decided_at"?: string | null,"decided_by"?: string | null,"granted_role"?: string | null,"id"?: string,"reject_reason"?: string | null,"reject_reason_key"?: string | null,"requested_role"?: string,"requested_type"?: string,"status"?: string,"updated_at"?: string,"user_id"?: string
                   }
                   Relationships: [
                     {
@@ -337,14 +337,14 @@ isOneToOne: true
                   ]
                 },"complaints": {
                   Row: {
-                    "body": string,"booking_id": string,"client_id": string,"created_at": string,"id": string,"resolution": string | null,"status": string,"type": string,"updated_at": string
+                    "body": string,"booking_id": string,"client_id": string,"created_at": string,"id": string,"ref": string,"resolution": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"type": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "body": string,"booking_id": string,"client_id": string,"created_at"?: string,"id"?: string,"resolution"?: string | null,"status"?: string,"type": string,"updated_at"?: string
+                    "body": string,"booking_id": string,"client_id": string,"created_at"?: string,"id"?: string,"ref"?: string,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"type": string,"updated_at"?: string
                   }
                   Update: {
-                    "body"?: string,"booking_id"?: string,"client_id"?: string,"created_at"?: string,"id"?: string,"resolution"?: string | null,"status"?: string,"type"?: string,"updated_at"?: string
+                    "body"?: string,"booking_id"?: string,"client_id"?: string,"created_at"?: string,"id"?: string,"ref"?: string,"resolution"?: string | null,"resolved_at"?: string | null,"resolved_by"?: string | null,"status"?: string,"type"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -356,6 +356,12 @@ isOneToOne: false
     },{
       foreignKeyName: "complaints_client_id_fkey"
       columns: ["client_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "complaints_resolved_by_fkey"
+      columns: ["resolved_by"]
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
@@ -385,6 +391,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "build_solutions"
       referencedColumns: ["key"]
+    }
+                  ]
+                },"email_outbox": {
+                  Row: {
+                    "created_at": string,"id": string,"params": NonNullable<Json>,"sent_at": string | null,"status": string,"template": string,"to_email": string,"user_id": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"params"?: NonNullable<Json>,"sent_at"?: string | null,"status"?: string,"template": string,"to_email": string,"user_id"?: string | null
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"params"?: NonNullable<Json>,"sent_at"?: string | null,"status"?: string,"template"?: string,"to_email"?: string,"user_id"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "email_outbox_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
     }
                   ]
                 },"families": {
@@ -1072,6 +1098,17 @@ isOneToOne: false
             "accept_build_quote":
 { Args: { "p_request_id": string }; Returns: undefined
                            },
+"account_checklist":
+{ Args: { "p_type": string }; Returns: (string)[]
+                           },
+"admin_users":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "build_role": string,"email": string,"id": string,"is_superadmin": boolean,"name": string,"services_role": string
+            }[]
+                           },
+"area_roles":
+{ Args: { "p_area": string }; Returns: (string)[]
+                           },
 "attach_family_document":
 { Args: { "p_file_key": string,"p_file_name": string,"p_type_key": string }; Returns: string
                            },
@@ -1105,10 +1142,19 @@ isOneToOne: false
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"decide_account_request":
+{ Args: { "p_checks"?: (string)[],"p_decision": string,"p_message"?: string,"p_reason"?: string,"p_request_id": string,"p_role"?: string }; Returns: Json
+                           },
+"decide_area_access_request":
+{ Args: { "p_decision": string,"p_request_id": string,"p_role"?: string }; Returns: undefined
+                           },
 "family_mediator":
 { Args: { "p_family_id": string }; Returns: {
               "id": string,"name": string
             }[]
+                           },
+"grant_area_role":
+{ Args: { "p_area": string,"p_data": Json,"p_role": string,"p_user_id": string }; Returns: undefined
                            },
 "has_role":
 { Args: { "p_area": string,"p_roles": (string)[] }; Returns: boolean
@@ -1134,6 +1180,9 @@ isOneToOne: false
 "is_superadmin":
 { Args: Record<PropertyKey, never>; Returns: boolean
                            },
+"log_impersonation":
+{ Args: { "p_target_id": string }; Returns: string
+                           },
 "mark_booking_paid":
 { Args: { "p_actor_id": string,"p_booking_id": string,"p_commission_cents": number,"p_mode": string,"p_payment_intent_id"?: string,"p_payout_cents": number,"p_service_fee_cents": number }; Returns: undefined
                            },
@@ -1149,17 +1198,26 @@ isOneToOne: false
 "professional_auto_confirms":
 { Args: { "p_professional_id": string }; Returns: boolean
                            },
+"queue_email":
+{ Args: { "p_params": Json,"p_template": string,"p_user_id": string }; Returns: undefined
+                           },
 "record_builder_view":
 { Args: { "p_builder_id": string }; Returns: undefined
                            },
 "report_booking_problem":
 { Args: { "p_body": string,"p_booking_id": string,"p_type": string }; Returns: string
                            },
+"resolve_complaint":
+{ Args: { "p_complaint_id": string,"p_resolution": string }; Returns: undefined
+                           },
 "send_family_message":
 { Args: { "p_body": string }; Returns: string
                            },
 "services_fee_pct":
 { Args: { "p_key": string }; Returns: number
+                           },
+"set_area_role":
+{ Args: { "p_area": string,"p_role": string,"p_user_id": string }; Returns: undefined
                            },
 "set_family_task_done":
 { Args: { "p_done": boolean,"p_task_id": string }; Returns: undefined
@@ -1169,6 +1227,9 @@ isOneToOne: false
                            },
 "submit_eco_offer":
 { Args: { "p_has_checklist": boolean,"p_has_materials": boolean,"p_has_precert": boolean,"p_price_m2_cents": number,"p_solution": string,"p_typologies": string }; Returns: Json
+                           },
+"verify_professional":
+{ Args: { "p_checks": (string)[],"p_professional_id": string }; Returns: undefined
                            }
           }
           Enums: {

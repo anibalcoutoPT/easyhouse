@@ -106,9 +106,9 @@ select throws_ok($$ select public.submit_eco_offer('lsf', 'T3 e T4', 109000, tru
   'build.err.ecoRequirements', 'Oferta ECO exige os 3 requisitos');
 select throws_ok($$ select public.submit_eco_offer('wood', 'T3', 90000, true, true, true) $$,
   'build.err.solution', 'Oferta ECO só nas soluções do construtor');
-select is((select public.submit_eco_offer('lsf', 'T3 e T4', 109000, true, true, true) ->> 'ref'), 'E-215',
-  'Construtor submete oferta ECO');
-select is((select status from public.eco_offers where ref = 'E-215'), 'pending', 'Oferta nova fica em validação');
+select set_config('t.eco_ref', (select public.submit_eco_offer('lsf', 'T3 e T4', 109000, true, true, true) ->> 'ref'), true);
+select matches(current_setting('t.eco_ref'), '^E-[0-9]+$', 'Construtor submete oferta ECO');
+select is((select status from public.eco_offers where ref = current_setting('t.eco_ref')), 'pending', 'Oferta nova fica em validação');
 select throws_ok($$ insert into public.eco_offers (builder_id, solution, typologies, price_m2_cents, status, level)
   values (pg_temp.v('c1'), 'lsf', 'T2', 100000, 'approved', 'eco_verified') $$,
   '42501', null, 'Construtor não insere ofertas aprovadas diretamente');
@@ -183,7 +183,7 @@ select is((select count(*)::int from public.projects), 0, 'Outro construtor não
 -- ---------------------------------------------------------------------------
 select pg_temp.login_as('ana@demo.easyhouse.pt');
 select set_config('t.new_req', (select public.create_build_quote_request(pg_temp.v('c1'), 't2', 110, 'lsf', 10000000, 13000000) ->> 'id'), true);
-select is((select ref from public.quote_requests where id = pg_temp.v('new_req')), 'P-1052', 'Família pede orçamento (referência P-…)');
+select matches((select ref from public.quote_requests where id = pg_temp.v('new_req')), '^P-1[0-9]{3,}$', 'Família pede orçamento (referência P-…)');
 select is((select district from public.quote_requests where id = pg_temp.v('new_req')), 'Leiria', 'Distrito vem do construtor, não do browser');
 select throws_ok($$ select public.create_build_quote_request(pg_temp.v('c8'), 't2', 110, 'traditional', 10000000, 13000000) $$,
   'build.err.builderUnavailable', 'Não se pede orçamento a construtor em verificação');

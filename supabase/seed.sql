@@ -451,3 +451,20 @@ begin
   values ('P-1051', v_fam, (select id from bld_seed where code = 'c1'), 'annex_t0', 35, 'lsf', 'Leiria',
           3500000, 4500000, 'sent', v_ana, now() - interval '16 days');
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- Backoffice Serviços: reclamação Q-12 do protótipo (garantia de 30 dias) sobre a Desentope Já 24h
+-- ---------------------------------------------------------------------------
+with b as (
+  insert into public.bookings (client_id, professional_id, kind, service_key, slot_starts_at, description,
+                               price_cents, callout_cents, service_fee_cents, commission_cents, payout_cents, status,
+                               payment_mode, paid_at, guarantee_until, created_at, status_changed_at)
+  select c.id, p.id, 'service', 'drains.unclog_stack', now() - interval '5 days', 'Cano da cozinha entupido.',
+         8000, 2000, 300, 1200, 8800, 'paid', 'simulated', now() - interval '5 days', now() + interval '25 days',
+         now() - interval '6 days', now() - interval '5 days'
+  from public.profiles c, public.professionals p
+  where c.email = 'luisa@demo.easyhouse.pt' and p.name = 'Desentope Já 24h'
+  returning id, client_id
+)
+insert into public.complaints (booking_id, client_id, type, body, created_at)
+select b.id, b.client_id, 'guarantee', 'O cano voltou a entupir 5 dias depois do serviço.', now() - interval '2 hours' from b;

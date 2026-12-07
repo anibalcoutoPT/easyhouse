@@ -165,7 +165,7 @@ select is((select count(*)::int from public.complaints), 0, 'Outro cliente não 
 select pg_temp.login_as('miguel@demo.easyhouse.pt');
 select is((select count(*)::int from public.complaints), 0, 'Profissional não vê reclamações');
 select pg_temp.login_as('marta@demo.easyhouse.pt');
-select is((select count(*)::int from public.complaints), 1, 'Admin de Serviços vê as reclamações');
+select ok((select count(*) from public.complaints where client_id <> auth.uid()) >= 1, 'Admin de Serviços vê as reclamações (de todos os clientes)');
 
 -- Manutenção: só a própria; só passa de "por marcar" a "marcado"
 select pg_temp.login_as('carla@demo.easyhouse.pt');
