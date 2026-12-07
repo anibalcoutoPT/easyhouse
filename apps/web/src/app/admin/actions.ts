@@ -2,9 +2,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { REJECT_REASONS, parseServicesRevenue } from "@easyhouse/shared";
+import { REJECT_REASONS, parseBuildRevenue, parseServicesRevenue } from "@easyhouse/shared";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { IS_DEMO } from "@/lib/env";
+import { canActAsSuperadmin } from "@/lib/admin/guard";
 
 // Ações do backoffice. Quem pode decidir e o que cada decisão faz vivem na BD (decide_account_request,
 // verify_professional, resolve_complaint, decide_area_access_request, set_area_role, log_impersonation)
@@ -88,6 +89,17 @@ export async function saveServicesRevenue(input: Record<string, unknown>): Promi
   if (!value) return { ok: false, error: "admin.err.hypotheses" };
   const supabase = await createClient();
   const { data, error } = await supabase.from("settings").update({ value }).eq("key", "services_revenue").select("key");
+  if (!error && !data?.length) return { ok: false, error: "admin.err.forbidden" };
+  return done(error);
+}
+
+/** Receita Construir: gravar as hipóteses do cenário anual (só Direção: verificado aqui e no RLS de settings). */
+export async function saveBuildRevenue(input: Record<string, unknown>): Promise<ActionResult> {
+  if (!(await canActAsSuperadmin())) return { ok: false, error: "admin.err.forbidden" };
+  const value = parseBuildRevenue(input);
+  if (!value) return { ok: false, error: "admin.err.hypotheses" };
+  const supabase = await createClient();
+  const { data, error } = await supabase.from("settings").update({ value: { ...value } }).eq("key", "build_revenue").select("key");
   if (!error && !data?.length) return { ok: false, error: "admin.err.forbidden" };
   return done(error);
 }

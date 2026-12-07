@@ -323,17 +323,23 @@ isOneToOne: true
                   ]
                 },"builders": {
                   Row: {
-                    "availability_updated_at": string,"code": string | null,"created_at": string,"district": string,"hourly_rate_cents": number,"id": string,"is_certified_guaranteed": boolean,"is_eco": boolean,"municipality": string,"next_start_date": string | null,"nif": string | null,"ongoing_works": number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views": number,"rating": number,"reliability_score": number,"response_rate_pct": number,"reviews_count": number,"solutions": (string)[],"status": string,"team_size": number,"trading_name": string,"updated_at": string
+                    "availability_updated_at": string,"code": string | null,"created_at": string,"district": string,"hourly_rate_cents": number,"id": string,"is_certified_guaranteed": boolean,"is_eco": boolean,"municipality": string,"next_start_date": string | null,"nif": string | null,"ongoing_works": number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views": number,"rating": number,"rejection_reason": string | null,"reliability_score": number,"response_rate_pct": number,"reviews_count": number,"solutions": (string)[],"status": string,"team_size": number,"trading_name": string,"updated_at": string,"verification_checks": (string)[],"verification_requested_at": string,"verified_at": string | null,"verified_by": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district": string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality": string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views"?: number,"rating"?: number,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_size"?: number,"trading_name": string,"updated_at"?: string
+                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district": string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality": string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views"?: number,"rating"?: number,"rejection_reason"?: string | null,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_size"?: number,"trading_name": string,"updated_at"?: string,"verification_checks"?: (string)[],"verification_requested_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Update: {
-                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district"?: string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality"?: string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents"?: number,"price_min_m2_cents"?: number,"profile_views"?: number,"rating"?: number,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_size"?: number,"trading_name"?: string,"updated_at"?: string
+                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district"?: string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality"?: string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents"?: number,"price_min_m2_cents"?: number,"profile_views"?: number,"rating"?: number,"rejection_reason"?: string | null,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_size"?: number,"trading_name"?: string,"updated_at"?: string,"verification_checks"?: (string)[],"verification_requested_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
-                    
+                    {
+      foreignKeyName: "builders_verified_by_fkey"
+      columns: ["verified_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
                   ]
                 },"complaints": {
                   Row: {
@@ -369,14 +375,14 @@ isOneToOne: false
                   ]
                 },"eco_offers": {
                   Row: {
-                    "builder_id": string,"checklist": NonNullable<Json>,"created_at": string,"has_precert": boolean,"id": string,"level": string | null,"price_m2_cents": number,"ref": string,"rejection_reason": string | null,"solution": string,"status": string,"typologies": string,"updated_at": string
+                    "builder_id": string,"checklist": NonNullable<Json>,"created_at": string,"decided_at": string | null,"decided_by": string | null,"has_precert": boolean,"id": string,"level": string | null,"price_m2_cents": number,"ref": string,"rejection_reason": string | null,"solution": string,"status": string,"typologies": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "builder_id": string,"checklist"?: NonNullable<Json>,"created_at"?: string,"has_precert"?: boolean,"id"?: string,"level"?: string | null,"price_m2_cents": number,"ref"?: string,"rejection_reason"?: string | null,"solution": string,"status"?: string,"typologies": string,"updated_at"?: string
+                    "builder_id": string,"checklist"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"has_precert"?: boolean,"id"?: string,"level"?: string | null,"price_m2_cents": number,"ref"?: string,"rejection_reason"?: string | null,"solution": string,"status"?: string,"typologies": string,"updated_at"?: string
                   }
                   Update: {
-                    "builder_id"?: string,"checklist"?: NonNullable<Json>,"created_at"?: string,"has_precert"?: boolean,"id"?: string,"level"?: string | null,"price_m2_cents"?: number,"ref"?: string,"rejection_reason"?: string | null,"solution"?: string,"status"?: string,"typologies"?: string,"updated_at"?: string
+                    "builder_id"?: string,"checklist"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"has_precert"?: boolean,"id"?: string,"level"?: string | null,"price_m2_cents"?: number,"ref"?: string,"rejection_reason"?: string | null,"solution"?: string,"status"?: string,"typologies"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -384,6 +390,12 @@ isOneToOne: false
       columns: ["builder_id"]
 isOneToOne: false
       referencedRelation: "builders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "eco_offers_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     },{
       foreignKeyName: "eco_offers_solution_fkey"
@@ -901,6 +913,38 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
+                },"review_reports": {
+                  Row: {
+                    "created_at": string,"decided_at": string | null,"decided_by": string | null,"id": string,"reason": string,"ref": string,"reported_by": string | null,"review_id": string,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reason": string,"ref"?: string,"reported_by"?: string | null,"review_id": string,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"decided_at"?: string | null,"decided_by"?: string | null,"id"?: string,"reason"?: string,"ref"?: string,"reported_by"?: string | null,"review_id"?: string,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "review_reports_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_reports_reported_by_fkey"
+      columns: ["reported_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "review_reports_review_id_fkey"
+      columns: ["review_id"]
+isOneToOne: false
+      referencedRelation: "builder_reviews"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"room_problems": {
                   Row: {
                     "category_key": string,"key": string,"room_key": string,"sort": number
@@ -1309,6 +1353,12 @@ isOneToOne: false
 "decide_area_access_request":
 { Args: { "p_decision": string,"p_request_id": string,"p_role"?: string }; Returns: undefined
                            },
+"decide_eco_offer":
+{ Args: { "p_decision": string,"p_offer_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"decide_review_report":
+{ Args: { "p_decision": string,"p_report_id": string }; Returns: undefined
+                           },
 "family_mediator":
 { Args: { "p_family_id": string }; Returns: {
               "id": string,"name": string
@@ -1382,8 +1432,14 @@ isOneToOne: false
 "record_builder_view":
 { Args: { "p_builder_id": string }; Returns: undefined
                            },
+"reject_builder":
+{ Args: { "p_builder_id": string,"p_reason"?: string }; Returns: undefined
+                           },
 "report_booking_problem":
 { Args: { "p_body": string,"p_booking_id": string,"p_type": string }; Returns: string
+                           },
+"report_builder_review":
+{ Args: { "p_reason": string,"p_review_id": string }; Returns: string
                            },
 "request_corrections":
 { Args: { "p_assessment": string,"p_checklist": Json,"p_inspection_id": string,"p_photos"?: (string)[] }; Returns: undefined
@@ -1393,6 +1449,9 @@ isOneToOne: false
                            },
 "resolve_complaint":
 { Args: { "p_complaint_id": string,"p_resolution": string }; Returns: undefined
+                           },
+"resolve_support_case":
+{ Args: { "p_case_id": string }; Returns: undefined
                            },
 "send_family_message":
 { Args: { "p_body": string }; Returns: string
@@ -1417,6 +1476,9 @@ isOneToOne: false
                            },
 "submit_eco_offer":
 { Args: { "p_has_checklist": boolean,"p_has_materials": boolean,"p_has_precert": boolean,"p_price_m2_cents": number,"p_solution": string,"p_typologies": string }; Returns: Json
+                           },
+"verify_builder":
+{ Args: { "p_builder_id": string,"p_checks": (string)[] }; Returns: undefined
                            },
 "verify_professional":
 { Args: { "p_checks": (string)[],"p_professional_id": string }; Returns: undefined
