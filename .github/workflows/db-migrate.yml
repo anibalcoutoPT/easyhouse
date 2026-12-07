@@ -1,11 +1,12 @@
 # Aplica as migrações da BD em produção quando entram em main.
 # Requer aprovação manual: GitHub → Settings → Environments → "production" → Required reviewers.
-# Segredos: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD, SUPABASE_PROJECT_REF (do projeto easyhouse-prod).
+# Segredos: SUPABASE_ACCESS_TOKEN, SUPABASE_DB_PASSWORD (do projeto easyhouse-prod).
 name: Migrações BD (produção)
 on:
   push:
     branches: [main]
-    paths: ["supabase/migrations/**"]
+    paths: ["supabase/migrations/**", ".github/workflows/db-migrate.yml"]
+  workflow_dispatch:
 
 jobs:
   migrate:
@@ -18,5 +19,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with: { version: latest }
+      - name: Verificar secrets
+        run: |
+          [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN vazio"; exit 1; }
+          [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::SUPABASE_DB_PASSWORD vazio"; exit 1; }
       - run: supabase link --project-ref rqdibxwgdlcaoxwjejat
       - run: supabase db push
