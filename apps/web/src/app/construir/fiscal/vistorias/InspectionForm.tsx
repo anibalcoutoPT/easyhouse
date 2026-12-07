@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { STAGE_CHECKLIST } from "@easyhouse/shared";
 import { useLocale, useT } from "@/lib/i18n-client";
@@ -25,15 +25,12 @@ export function InspectionForm({ inspectionId, projectId, ord, stageName, meta, 
   const [checks, setChecks] = useState<boolean[]>(() => items.map(() => false));
   const [text, setText] = useState(() => t("build.insp.defaultAssessment"));
   const [files, setFiles] = useState<File[]>([]);
-  const [previews, setPreviews] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
 
-  useEffect(() => {
-    const urls = files.slice(0, 6).map((f) => URL.createObjectURL(f));
-    setPreviews(urls);
-    return () => urls.forEach((u) => URL.revokeObjectURL(u));
-  }, [files]);
+  // Pré-visualizações derivadas das fotos escolhidas; os object URLs são libertados quando mudam ou ao sair.
+  const previews = useMemo(() => files.slice(0, 6).map((f) => URL.createObjectURL(f)), [files]);
+  useEffect(() => () => previews.forEach((u) => URL.revokeObjectURL(u)), [previews]);
 
   const uploadPhotos = async (): Promise<string[] | null> => {
     const supabase = createClient();
