@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { PRICE_FACTORS } from "@easyhouse/shared";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
@@ -23,13 +23,15 @@ export default function Profile() {
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
 
-  useEffect(() => {
-    if (!pro) return;
+  // Quando o perfil carrega (ou volta a ser lido), o formulário é preenchido com ele, durante o render.
+  const [filledFrom, setFilledFrom] = useState<typeof pro>(null);
+  if (pro && pro !== filledFrom) {
+    setFilledFrom(pro);
     setH(String(pro.hourly_rate_cents / 100));
     setD(String(pro.callout_cents / 100));
     setU(pro.accepts_emergencies);
     setF(String(pro.price_factor));
-  }, [pro]);
+  }
 
   if (loading || error) return <Loading error={error} onRetry={reload} />;
   if (!pro) return <Screen><Empty icon="user" title={t("services.noProfile")} body={t("services.noProfileBody")} /></Screen>;

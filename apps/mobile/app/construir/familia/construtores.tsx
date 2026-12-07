@@ -40,7 +40,7 @@ export default function Builders() {
   const [open, setOpen] = useState<{ id: string; view: "profile" | "request" } | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const builders = data?.builders ?? [];
+  const builders = useMemo(() => data?.builders ?? [], [data]);
   const districts = data?.catalog.districts ?? [];
   const base = useMemo(() => builders.filter((b) => (sol === "all" || b.solutions.includes(sol)) && (!eco || b.is_eco)), [builders, sol, eco]);
   const list = useMemo(() => base.filter((b) => dist === "all" || b.district === dist).sort(SORTS[sort]), [base, dist, sort]);
