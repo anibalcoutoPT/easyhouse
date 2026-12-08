@@ -24,4 +24,4 @@ jobs:
           [ -n "$SUPABASE_ACCESS_TOKEN" ] || { echo "::error::SUPABASE_ACCESS_TOKEN vazio"; exit 1; }
           [ -n "$SUPABASE_DB_PASSWORD" ] || { echo "::error::SUPABASE_DB_PASSWORD vazio"; exit 1; }
       - run: supabase link --project-ref rqdibxwgdlcaoxwjejat
-      - run: supabase db push
+      - run: supabase db push --remote
