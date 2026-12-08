@@ -7,6 +7,7 @@ import { LanguageSwitcher } from "@/components/LanguageSwitcher";
 import { Rail } from "./Rail";
 import { UserMenu } from "./UserMenu";
 import { HelpButton } from "./HelpButton";
+import { NotificationsBell } from "./NotificationsBell";
 
 const AREAS: Area[] = ["build", "services"];
 
@@ -55,6 +56,7 @@ export async function AppShell({ area, tabs = [], counts = {}, children }: {
         <header className="topbar">
           <Tabs label={t("area.switch")} items={areaItems} />
           <LanguageSwitcher current={locale} />
+          {me.userId && <NotificationsBell userId={me.userId} />}
           <UserMenu name={me.name} email={me.email} subtitle={subtitle} demo={IS_DEMO} />
         </header>
         <main className="main" id="main">

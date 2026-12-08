@@ -1619,5 +1619,9 @@
   "admin.pro.pastDue": "Pagamento em atraso",
   "admin.pro.canceled": "Cancelados",
   "admin.pro.mrr": "Receita mensal recorrente",
-  "admin.pro.note": "Preço atual: {price}/mês (em settings). Os construtores em teste não entram na receita."
+  "admin.pro.note": "Preço atual: {price}/mês (em settings). Os construtores em teste não entram na receita.",
+  "notif.open": "Avisos ({n} por ler)",
+  "notif.heading": "Avisos",
+  "notif.markAll": "Marcar todos como lidos",
+  "notif.none": "Sem avisos."
 }

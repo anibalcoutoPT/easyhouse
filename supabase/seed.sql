@@ -712,3 +712,13 @@ begin
                  (7, 'completion', 10, 150)) as v(ord, name_key, pct, d);
   end loop;
 end $$;
+
+-- ---------------------------------------------------------------------------
+-- Push (só local): a BD acorda a rota /api/push/enviar do servidor de desenvolvimento.
+-- O segredo é um valor de demonstração (o mesmo que a rota aceita fora de produção sem PUSH_WEBHOOK_SECRET).
+-- Os avisos de demonstração contam como já enviados.
+-- ---------------------------------------------------------------------------
+update public.notifications set push_sent_at = now() where push_sent_at is null;
+insert into private.push_config (url, secret)
+values ('http://host.docker.internal:3000/api/push/enviar', 'local-push-secret-demo')
+on conflict (id) do update set url = excluded.url, secret = excluded.secret;

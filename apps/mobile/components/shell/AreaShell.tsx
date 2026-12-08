@@ -14,6 +14,7 @@ import { countsFor } from "@/lib/counts";
 import { BAR_SLOTS, appTabs } from "@/lib/tabs";
 import { Icon } from "@/components/Icon";
 import { Sheet } from "@/components/Sheet";
+import { Bell } from "./Bell";
 import { Button, Chip, Count, Loading, Note, Panel, Row, T } from "@/components/ui";
 
 const AREAS: Area[] = ["build", "services"];
@@ -105,6 +106,7 @@ function TopBar({ area }: { area: Area }) {
       </View>
       )}
       <View style={{ flex: 1 }} />
+      {!crew && me.userId && <Bell userId={me.userId} />}
       <Pressable
         onPress={() => setLocale(LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length]!)}
         accessibilityRole="button"

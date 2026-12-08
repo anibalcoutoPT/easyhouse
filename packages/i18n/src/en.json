@@ -1619,5 +1619,9 @@
   "admin.pro.pastDue": "Payment overdue",
   "admin.pro.canceled": "Cancelled",
   "admin.pro.mrr": "Monthly recurring revenue",
-  "admin.pro.note": "Current price: {price}/month (in settings). Builders on trial are not counted as revenue."
+  "admin.pro.note": "Current price: {price}/month (in settings). Builders on trial are not counted as revenue.",
+  "notif.open": "Notifications ({n} unread)",
+  "notif.heading": "Notifications",
+  "notif.markAll": "Mark all as read",
+  "notif.none": "No notifications."
 }

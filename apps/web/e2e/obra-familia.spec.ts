@@ -25,3 +25,12 @@ test("A Ana aprova o trabalho a mais e o contrato sobe 480 €", async ({ browse
   await expect(panel.getByTestId("co-status").first()).toHaveText("Aprovado");
   await expect(contract).not.toHaveText(before);
 });
+
+test("O sino mostra o aviso do trabalho a mais e leva à obra", async ({ browser }) => {
+  const page = await loginAs(browser, "ana@demo.easyhouse.pt");
+  await page.goto("/construir/familia/inicio");
+  await expect(page.getByTestId("bell-count")).toBeVisible();
+  await page.getByTestId("bell").click();
+  await page.getByTestId("bell-item").filter({ hasText: "Tomadas extra" }).first().click();
+  await expect(page).toHaveURL(/\/construir\/familia\/obra/);
+});

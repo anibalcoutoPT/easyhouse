@@ -3,7 +3,7 @@
 -- Correr com: pnpm supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(110);
+select plan(114);
 
 create or replace function pg_temp.login_uid(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -281,6 +281,14 @@ select is((select count(*)::int from public.my_party_works()), 0, 'A equipa não
 select pg_temp.login_as('joao@demo.easyhouse.pt');
 select is((select count(*)::int from public.my_party_works()), 0, 'A administração só vê indicadores (admin_works_health)');
 select pg_temp.as_postgres();
+
+-- Push: configuração privada, trigger de envio e tarefas agendadas.
+select pg_temp.login_as('paulo@demo.easyhouse.pt');
+select throws_ok($$ select * from private.push_config $$, '42501', null, 'Ninguém lê o segredo do envio push');
+select pg_temp.as_postgres();
+select has_trigger('public', 'notifications', 'notifications_push', 'Cada aviso novo acorda o remetente push');
+select is((select count(*)::int from cron.job where jobname in ('push-flush', 'change-orders-stale')), 2, 'Envio de 5 em 5 min e alerta diário à mediadora agendados');
+select ok(not has_function_privilege('authenticated', 'public.remind_stale_change_orders()', 'execute'), 'Só o servidor corre o alerta dos 3 dias');
 
 select * from finish();
 rollback;

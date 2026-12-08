@@ -409,3 +409,11 @@ table.acc td{vertical-align:middle}
 .planbox{display:grid;gap:10px}
 .planbox ul{margin:0;padding-left:18px;display:grid;gap:4px}
 @media(max-width:560px){.bvr-row{grid-template-columns:minmax(90px,120px) minmax(0,1fr) 56px;gap:8px;padding:8px 10px}.entry{grid-template-columns:1fr}}
+.bell{position:relative}
+.bell-btn{position:relative;display:inline-flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line2);background:var(--bg);color:var(--ink);cursor:pointer}
+.bell-n{position:absolute;top:-6px;right:-6px;min-width:20px;height:20px;border-radius:10px;background:var(--bad);color:#fff;font-size:12px;font-weight:700;display:grid;place-items:center;padding:0 5px}
+.bell-pop{position:absolute;right:0;top:46px;width:min(360px,92vw);max-height:70vh;overflow:auto;background:var(--bg);border:1px solid var(--line2);border-radius:12px;padding:12px;box-shadow:0 10px 30px rgba(0,0,0,.12);z-index:40;display:grid;gap:6px}
+.bell-item{display:grid;gap:2px;padding:9px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:14px;border:1px solid transparent}
+.bell-item:hover{background:var(--pan)}
+.bell-item.new{background:var(--acct);border-color:color-mix(in srgb,var(--acc) 30%,transparent);font-weight:600}
+.bell-item small{color:var(--mut);font-size:12px;font-weight:500}
