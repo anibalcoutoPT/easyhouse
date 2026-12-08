@@ -68,7 +68,7 @@ Coluna **App** = também na app Expo (perfis de uso no terreno).
 | Família | Construtores | `/construir/familia/construtores` | `V.casa_familia_explorar` | ✓ | Filtros (distrito, solução, **Só ofertas ECO**, próximo início, obras em curso); cartões com €/m², avaliações, fiabilidade, selo ECO, **Ver perfil**, **Pedir opinião à Helena**; mapa esquemático de distritos (toque filtra); perfil em modal (equipa, €/h estimado, prazo previsto vs real, portefólio, avaliações) com **Pedir orçamento** (formulário: solução, m², anexo T0, orçamento total → **Enviar pedido**); CTA "Registe a empresa" |
 | Família | Simulador ECO | `/construir/familia/simulador` | `V.casa_familia_simulador` | ✓ | "Quanto custa a vossa casa ECO": estimativa por solução (projeto, licenças e ligações incluídos), prazo, classe energética, energia/ano; "Apoios a que podem ser elegíveis" (garantia pública jovens ≤35, isenção IMT/IS, IVA construção, crédito por tranches, programas municipais) com perguntas (idade, primeira habitação, crédito); tabela de todas as soluções; **Ver construtores**; nota "valores de exemplo" |
 | Família | Orçamentos | `/construir/familia/orcamentos` | `V.casa_familia_pedidos` | ✓ | Pedidos e orçamentos recebidos (preço chave na mão s/ IVA, semanas, validade); **Ver os 20 capítulos** (orçamento normalizado); **Rever com a Helena**; **Avaliar o construtor**; **Análise rápida do assistente** (o que não inclui, renováveis opcionais, comparação com o distrito) |
-| Família | A minha obra | `/construir/familia/obra` | `V.casa_familia_obra` | ✓ | `houseSVG` grande + linha das 7 etapas (estado de cada uma); "O construtor só recebe cada etapa depois de a fiscal independente a validar."; valor do contrato / pago / caução / por depositar; relatórios da fiscal; **SOS Obra** (resposta 4 h úteis, mediação 48 h) e **Falar com a Helena** |
+| Família | A minha obra | `/construir/familia/obra` | `V.casa_familia_obra` | ✓ | `houseSVG` grande + linha das 7 etapas (estado de cada uma); "O construtor só recebe cada etapa depois de a fiscal independente a validar."; valor do contrato / pago / caução / por depositar; relatórios da fiscal; **SOS Obra** (resposta 4 h úteis, mediação 48 h) e **Falar com a Helena**; **Trabalhos a mais** (Aprovar / Recusar) e **Diário da obra** partilhado pelo construtor (nunca custos internos) |
 | Família | Documentos | `/construir/familia/documentos` | `V.casa_familia_documentos` | ✓ | Lista de documentos (passaporte digital da casa); **Carregar um documento** (Supabase Storage privado) |
 | Família | Mediadora | `/construir/familia/mediadora` | `V.casa_familia_mediadora` | ✓ | Conversa com a Helena (mensagens em tempo real, Supabase Realtime); **Marcar chamada** |
 | Família | Assistente IA | `/construir/familia/assistente` | `V.casa_familia_assistente` | ✓ | Chat; quando não sabe: "Quer que passe a pergunta à Helena?" → **Passar à Helena** (cria caso) |
@@ -81,6 +81,11 @@ Coluna **App** = também na app Expo (perfis de uso no terreno).
 | Construtor | Ofertas ECO | `/construir/construtor/ofertas-eco` | `V.casa_construtor_ofertas` | | Lista de ofertas (€/m² chave na mão); **Nova oferta ECO** com checklist (pré-certificado A/A+, lista incluído/não incluído, ≥2 soluções ecológicas) → **Submeter para validação** (SLA 5 dias) |
 | Fiscal | Vistorias | `/construir/fiscal/vistorias` | `V.casa_fiscal_vistorias` | ✓ | Vistorias pedidas; "Libertação ao aprovar: X €"; checklist; fotos da visita; **Aprovar etapa** / **Pedir correções** |
 | Fiscal | Relatórios | `/construir/fiscal/relatorios` | `V.casa_fiscal_historico` | ✓ | Relatórios emitidos |
+| Fiscal | Obras | `/construir/fiscal/obras` | — (gestão da obra) | ✓ | Trabalhos a mais e diário partilhado das obras que fiscaliza (só leitura, sem custos) |
+| Mediadora | Obras | `/construir/mediadora/obras` | — (gestão da obra) | ✓ | Trabalhos a mais e diário partilhado das obras das suas famílias; alerta "Sem resposta há 3+ dias" |
+| Construtor | Gestão da obra | `/construir/construtor/gestao` | — (gestão da obra, ecrãs 7–9) | ✓ | Lista das obras (semáforo, casa pequena, Recebido/Gasto/Falta receber, alerta por capítulo); obra `/gestao/<obra>` com Resumo (orçamentado vs real em barras HTML/CSS) e Hoje na obra · Despesas (filtros, CSV Pro) · Mão de obra · Trabalhos a mais · Diário; **Registar despesa**; `/gestao/equipa` (A minha equipa, PIN); `/gestao/nova` (obra externa, Pro). App: `gestao`, `hoje`, `extra`, `equipa` |
+| Construtor | Plano | `/construir/construtor/plano` | — (Plano Pro, ecrã 6) | ✓ | Gratuito/Pro, o que inclui, **Experimentar 30 dias grátis** / **Gerir subscrição** (Stripe) ou **Ativar Pro (teste)** sem chaves |
+| Equipa de obra | Obra de hoje | `/construir/equipa/hoje` (só app) | — (ecrã 1) | ✓ | Entrada "Sou da equipa de obra" (código do construtor + PIN); obra e tarefa do dia; **Cheguei/Saí**, **Foto da obra**, **Falta material**, **Há um problema** (botões ≥ 64 px); enviado hoje e "por enviar" (sem rede) |
 
 ### Backoffice Construir (`/admin/construir`, papel admin de `build`)
 
@@ -90,9 +95,10 @@ Coluna **App** = também na app Expo (perfis de uso no terreno).
 | Verificação | `/admin/construir/verificacao` | `V.casa_admin_verificacao` | Fila de construtores (SLA 3 dias úteis): alvará IMPIC, seguro RC, NIF = nome, chamada feita → **Aprovar e publicar** |
 | Validação ECO | `/admin/construir/eco` | `V.casa_admin_ecoval` | Ofertas a validar (SLA 5 dias, perito energético) → **Atribuir ECO** / **Atribuir ECO+** |
 | Casos de apoio | `/admin/construir/casos` | `V.casa_admin_casos` | Do assistente, SOS Obra e contactos → **Marcar resolvido** |
+| Obras | `/admin/construir/obras` | — (gestão da obra, ecrã 12) | Obras EasyHouse por risco: semáforo, construtor, família, etapa, atraso (dias), desvio (%), trabalhos a mais pendentes, problemas abertos. Só indicadores, nunca faturas nem custos linha a linha; obras externas dos Pro não aparecem |
 | Moderação | `/admin/construir/moderacao` | `V.casa_admin_moderacao` | Denúncias (48 h) → **Remover avaliação** |
 | Métricas | `/admin/construir/metricas` | `V.casa_admin_metricas` | KPIs (verificados, com ECO, famílias, casos abertos) + construtores por distrito |
-| Receita ★ | `/admin/direcao/receita-construir` | `V.casa_admin_receita` | Receita/ano; por obra; por mediadora; 2% mediação (50/50) + 1,5% por etapa paga; atualiza quando a fiscal aprova |
+| Receita ★ | `/admin/direcao/receita-construir` | `V.casa_admin_receita` | Receita/ano; por obra; por mediadora; 2% mediação (50/50) + 1,5% por etapa paga; atualiza quando a fiscal aprova; bloco **Plano Pro** (Pro ativos, em teste, em atraso, cancelados, receita mensal recorrente; preço editável) |
 | Utilizadores ★ | `/admin/acessos` | `V.casa_admin_acessos` | Ver secção 4 |
 
 ### Serviços (`services`)
@@ -140,6 +146,8 @@ Coluna **App** = também na app Expo (perfis de uso no terreno).
 6. **Acessos:** Inês dá à Carla o papel Família em Construir → Carla passa a ver a área.
 7. **Registo com validação:** Criar conta → Profissional → enviar → entrar e ver "em validação" → Marta (ou Inês) em Novas contas → marca a checklist → Aprovar → o profissional passa a entrar como Profissional em Serviços. Variante: Pedir informação → utilizador envia o documento → volta a "Por validar". Variante: Recusar com motivo.
 8. **Registo imediato:** Criar conta → Cliente → entra logo em Serviços; aparece em Novas contas → Aprovadas como "Automático".
+9. **Gestão da obra:** Tiago entra (RIB-4821 + PIN 123456) → **Cheguei** → **Falta material** → Paulo recebe push e o sino, resolve em **Hoje na obra** → **Registar despesa** por foto (leitura da fatura) → Gasto sobe → cria **Trabalho a mais** → Ana **Aprova** → contrato, prazo e plano de custos atualizam → João vê a obra em **Obras** com o desvio, sem faturas. (E2E: `apps/web/e2e/fluxo-9-gestao-obra.spec.ts`.)
+10. **Plano Pro:** Nuno (Porto Steel Homes, Gratuito) atinge o limite (4.ª pessoa na equipa) → **Passar a Pro** → Checkout (ou **Ativar Pro (teste)** sem chaves) → passa a Pro em teste → cria **Nova obra externa** → Direção vê a subscrição em **Receita** (bloco Plano Pro). (E2E: `apps/web/e2e/fluxo-10-plano-pro.spec.ts`.)
 
 ## 6. Ordem de construção recomendada
 

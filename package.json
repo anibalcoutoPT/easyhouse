@@ -19,7 +19,8 @@
     "db:types:linked": "supabase gen types typescript --linked > packages/shared/src/database.types.ts",
     "seed:demo": "node --env-file-if-exists=.env.seed.local scripts/seed-demo.ts",
     "seed:demo:reset": "node --env-file-if-exists=.env.seed.local scripts/seed-demo.ts --reset",
-    "typecheck:scripts": "tsc -p scripts/tsconfig.json"
+    "typecheck:scripts": "tsc -p scripts/tsconfig.json",
+    "seed:photos": "pnpm --filter web seed:photos"
   },
   "pnpm": {
     "onlyBuiltDependencies": [
