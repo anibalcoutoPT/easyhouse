@@ -75,6 +75,7 @@ export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
     tab("build", "admin", "verificacao", "shield"),
     tab("build", "admin", "eco", "leaf"),
     tab("build", "admin", "casos", "alert"),
+    tab("build", "admin", "obras", "build"),
     tab("build", "admin", "moderacao", "star"),
     tab("build", "admin", "metricas", "chart"),
     tab("build", "admin", "receita", "euro", "/admin/direcao/receita-construir", true),
