@@ -133,3 +133,14 @@ export function barPct(value: number, max: number): number {
   if (max <= 0) return 0;
   return Math.max(0, Math.min(100, Math.round((value / max) * 100)));
 }
+
+/** "480", "480,50", "1.234,5", "1234.50 €" → cêntimos. null se não for um valor válido. */
+export function parseEurToCents(input: string): number | null {
+  let s = input.replace(/[€\s]/g, "");
+  if (!s) return null;
+  if (s.includes(",")) s = s.replace(/\./g, "").replace(",", ".");
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, "");
+  if (!/^\d+(\.\d{1,2})?$/.test(s)) return null;
+  const cents = Math.round(Number(s) * 100);
+  return Number.isFinite(cents) && cents >= 0 ? cents : null;
+}

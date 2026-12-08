@@ -52,3 +52,14 @@ test("dias que faltam e barras", () => {
   assert.equal(barPct(50, 200), 25);
   assert.equal(barPct(300, 200), 100);
 });
+
+test("euros escritos à mão → cêntimos", async () => {
+  const { parseEurToCents } = await import("./site.ts");
+  assert.equal(parseEurToCents("480"), 48000);
+  assert.equal(parseEurToCents("480,5"), 48050);
+  assert.equal(parseEurToCents("1.234,56 €"), 123456);
+  assert.equal(parseEurToCents("1.234"), 123400);
+  assert.equal(parseEurToCents("12.5"), 1250);
+  assert.equal(parseEurToCents("abc"), null);
+  assert.equal(parseEurToCents(""), null);
+});
