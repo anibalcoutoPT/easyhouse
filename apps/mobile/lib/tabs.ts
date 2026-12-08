@@ -7,6 +7,7 @@ const APP_TABS: Partial<Record<`${Area}.${Role}`, readonly string[]>> = {
   "build.family": ["inicio", "construtores", "simulador", "orcamentos", "obra", "documentos", "mediadora", "assistente"],
   "build.mediator": ["familias", "mensagens", "agenda"],
   "build.builder": ["painel"],
+  "build.site_worker": ["hoje"],
   "build.inspector": ["vistorias", "relatorios"],
   "services.client": ["procurar", "urgencia", "servicos", "orcamentos", "manutencao"],
   "services.professional": ["agenda", "pedidos", "perfil", "ganhos"],

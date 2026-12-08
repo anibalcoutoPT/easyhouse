@@ -4,7 +4,7 @@ import type { IconName } from "@easyhouse/shared";
 // Ícones de traço do protótipo (IC + svgi), os mesmos caminhos de apps/web/src/components/ui/Icon.tsx.
 // Decorativos: o texto ao lado dá o significado.
 /** Ícones do protótipo mais os que só a app usa (câmara nas vistorias). */
-export type AppIconName = IconName | "camera";
+export type AppIconName = IconName | "camera" | "box" | "clock" | "plus" | "send";
 
 const PATHS: Record<AppIconName, string> = {
   back: "M15 5l-7 7 7 7",
@@ -15,6 +15,10 @@ const PATHS: Record<AppIconName, string> = {
   build: "M3 21h18M5 21V10l7-6 7 6v11M9 21v-6h6v6",
   folder: "M3 6h6l2 2h10v11H3z",
   camera: "M3 8h4l2-3h6l2 3h4v12H3zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8",
+  box: "M3 7l9-4 9 4v10l-9 4-9-4zM3 7l9 4 9-4M12 11v10",
+  clock: "M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2",
+  plus: "M12 5v14M5 12h14",
+  send: "M4 12l16-8-6 16-2-7z",
   chat: "M4 5h16v11H9l-5 4z",
   spark: "M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z",
   users: "M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20c0-3 3-5 6-5s6 2 6 5M17 11a2.5 2.5 0 1 0 0-5M21 19c0-2.5-1.5-4-4-4.5",

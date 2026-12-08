@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from "react-native";
-import { useRouter } from "expo-router";
+import { useRouter, type Href } from "expo-router";
 import type { MessageKey } from "@easyhouse/i18n";
 import { SUPABASE_CONFIGURED, SUPABASE_HOST, SUPABASE_IS_PRIVATE } from "@/lib/supabase";
 import { signIn, type SignInResult } from "@/lib/signIn";
@@ -63,6 +63,9 @@ export default function Login() {
       <Pressable style={[s.button, { backgroundColor: c.acc }]} onPress={submit} disabled={busy} accessibilityRole="button">
         {busy ? <ActivityIndicator color="#fff" /> : <Text style={s.buttonText}>{t("auth.submit")}</Text>}
       </Pressable>
+      <Pressable testID="crew-entry" style={[s.crew, { borderColor: c.ink }]} onPress={() => router.push("/equipa" as Href)} accessibilityRole="button">
+        <Text style={[s.crewText, { color: c.ink }]}>{t("crew.login.entry")}</Text>
+      </Pressable>
       <View style={[s.new, { borderColor: c.line, backgroundColor: c.pan }]}>
         <Text style={[s.newTitle, { color: c.ink }]}>{t("login.new")}</Text>
         <Text style={{ color: c.mut, fontFamily: FONT.regular }}>{t("login.newBody")}</Text>
@@ -85,6 +88,8 @@ const s = StyleSheet.create({
   button: { borderRadius: 8, padding: 14, alignItems: "center", marginTop: 4, minHeight: 46 },
   buttonText: { color: "#fff", fontFamily: FONT.semibold, fontSize: 15 },
   new: { borderWidth: 1, borderRadius: 12, padding: 16, gap: 6, marginTop: 12 },
+  crew: { borderWidth: 2, borderRadius: 12, paddingVertical: 16, alignItems: "center", minHeight: 64, justifyContent: "center", marginTop: 4 },
+  crewText: { fontFamily: FONT.bold, fontSize: 18 },
   newTitle: { fontFamily: FONT.bold, fontSize: 16 },
   ghost: { borderWidth: 1, borderRadius: 8, paddingVertical: 10, alignItems: "center", marginTop: 6 },
 });

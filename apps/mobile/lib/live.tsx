@@ -8,10 +8,11 @@ import { supabase } from "./supabase";
 // voltam a ler os dados. Também releem ao voltar ao ecrã e com "puxar para atualizar".
 
 export const SERVICES_LIVE_TABLES = ["bookings", "service_quote_requests", "service_proposals"];
-export const BUILD_LIVE_TABLES: Record<"family" | "builder" | "mediator" | "inspector", string[]> = {
-  family: ["quote_requests", "quotes", "family_messages", "family_tasks", "appointments", "project_stages"],
-  builder: ["quote_requests", "quotes", "project_stages"],
-  mediator: ["family_messages", "family_tasks", "appointments", "families", "inspections", "support_cases"],
+export const BUILD_LIVE_TABLES: Record<"family" | "builder" | "mediator" | "inspector" | "site_worker", string[]> = {
+  family: ["quote_requests", "quotes", "family_messages", "family_tasks", "appointments", "project_stages", "change_orders", "notifications"],
+  builder: ["quote_requests", "quotes", "project_stages", "site_entries", "change_orders", "time_entries", "notifications", "builder_subscriptions"],
+  site_worker: ["site_entries", "time_entries"],
+  mediator: ["family_messages", "family_tasks", "appointments", "families", "inspections", "support_cases", "change_orders", "notifications"],
   inspector: ["inspections", "project_stages"],
 };
 
