@@ -20,6 +20,8 @@ export default defineConfig({
     command: "pnpm dev",
     url: "http://localhost:3000/login",
     reuseExistingServer: true,
+    // Leitura de faturas e Stripe simulados nos E2E (sem chamadas externas).
+    env: { AI_MOCK: "1" },
     timeout: 180_000,
   },
 });

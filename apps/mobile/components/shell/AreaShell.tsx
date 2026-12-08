@@ -14,6 +14,7 @@ import { countsFor } from "@/lib/counts";
 import { BAR_SLOTS, appTabs } from "@/lib/tabs";
 import { Icon } from "@/components/Icon";
 import { Sheet } from "@/components/Sheet";
+import { Bell } from "./Bell";
 import { Button, Chip, Count, Loading, Note, Panel, Row, T } from "@/components/ui";
 
 const AREAS: Area[] = ["build", "services"];
@@ -32,7 +33,7 @@ export function AreaShell({ area }: { area: Area }) {
 
   const role = roleIn(me.access, area);
   const live = role === "client" || role === "professional" ? SERVICES_LIVE_TABLES
-    : role === "family" || role === "builder" || role === "mediator" || role === "inspector" ? BUILD_LIVE_TABLES[role] : [];
+    : role === "family" || role === "builder" || role === "mediator" || role === "inspector" || role === "site_worker" ? BUILD_LIVE_TABLES[role] : [];
 
   return (
     <AreaProvider value={area}>
@@ -64,7 +65,9 @@ function ShellFrame({ area }: { area: Area }) {
       <View style={{ flex: 1 }}>
         <Slot />
       </View>
-      {tabs.length > 0 && <BottomBar area={area} tabs={tabs} bottomInset={insets.bottom} />}
+      {/* Equipa de obra: um só ecrã, sem barra de separadores. */}
+      {tabs.length > 1 && <BottomBar area={area} tabs={tabs} bottomInset={insets.bottom} />}
+      {tabs.length === 1 && <View style={{ height: insets.bottom }} />}
     </View>
   );
 }
@@ -76,9 +79,12 @@ function TopBar({ area }: { area: Area }) {
   const { t, locale, setLocale } = useI18n();
   const me = useMe();
   const [menu, setMenu] = useState(false);
+  // A equipa de obra só tem Construir: sem seletor de áreas (menos coisas no ecrã).
+  const crew = roleIn(me.access!, "build") === "site_worker";
 
   return (
     <View style={[s.top, { paddingTop: insets.top + 8, borderColor: c.line, backgroundColor: c.bg }]}>
+      {crew ? <Text style={{ fontFamily: FONT.black, fontSize: 18, color: c.ink }}>{t("app.name")}</Text> : (
       <View style={[s.seg, { borderColor: c.line2 }]} accessibilityRole="tablist" accessibilityLabel={t("area.switch")}>
         {AREAS.map((a) => {
           const current = a === area;
@@ -98,7 +104,9 @@ function TopBar({ area }: { area: Area }) {
           );
         })}
       </View>
+      )}
       <View style={{ flex: 1 }} />
+      {!crew && me.userId && <Bell userId={me.userId} />}
       <Pressable
         onPress={() => setLocale(LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length]!)}
         accessibilityRole="button"

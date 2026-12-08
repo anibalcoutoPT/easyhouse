@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "typecheck": "tsc --noEmit",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "seed:photos": "node scripts/seed-photos.mjs"
   },
   "dependencies": {
     "@easyhouse/i18n": "workspace:*",

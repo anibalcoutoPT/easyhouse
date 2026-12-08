@@ -4,10 +4,11 @@
 - Uma pessoa = um `user`.
 - Acesso por área através de `user_area_roles (user_id, area, role)` — no máximo um papel por área.
   - `area`: `build` (Construir) | `services` (Serviços)
-  - `role` em build: `family`, `mediator`, `builder`, `inspector`, `admin`
+  - `role` em build: `family`, `mediator`, `builder`, `inspector`, `admin`, `site_worker` (equipa de obra; `crew_members.lead` = encarregado)
   - `role` em services: `client`, `professional`, `admin`
 - `users.is_superadmin` (Direção): gere acessos, vê receita e configuração.
 - Utilizadores de empresa (construtor, profissional) ligam-se à respetiva entidade (`builder_members`, `professional_id`).
+- A equipa de obra entra com o código do construtor (ex.: RIB-4821) e um PIN de 6 dígitos; a conta técnica (`w-<id>@equipa.easyhouse.invalid`) é criada pelo servidor (service role) a pedido de um gestor do construtor.
 - Sem papel numa área → a área aparece bloqueada (cadeado) com explicação; clientes de Serviços veem "Quero uma mediadora".
 
 ## Matriz de acessos (o backend tem de impor isto em todas as rotas)
@@ -29,6 +30,22 @@
 | Utilizadores e acessos | — | — | — | — | — | — | — | — | gerir |
 | Receita e configuração | — | — | — | — | — | — | — | — | gerir |
 
+### Gestão da obra e Plano Pro
+
+| Recurso | Família | Mediadora | Construtor | Fiscal | Equipa de obra | Admin Construir | Direção |
+|---|---|---|---|---|---|---|---|
+| Custos: despesas, faturas, plano de custos, custo/hora, orçamentado vs real, Recebido/Gasto | — | — | as suas obras | — | — | — | — |
+| Presenças, fotos, faltas de material, problemas | — | — | ler, marcar visto/resolvido | — | as suas, na obra associada | — | — |
+| Diário da obra | partilhado | partilhado | escrever | partilhado | — | — | — |
+| Fotos do diário / trabalhos a mais | as partilhadas | as partilhadas | todas | as partilhadas | as suas | — | — |
+| Trabalhos a mais | ler enviados, **aprovar/recusar** | ler enviados | criar e enviar | ler enviados | — | — | — |
+| Obras externas (Pro) | — | — | as suas | — | a associada (sem valores) | — | — |
+| Indicadores da obra (atraso, desvio %, semáforo) | — | — | as suas | — | — | todas as EasyHouse | todas as EasyHouse |
+| Subscrição Pro | — | — | a sua | — | — | — | todas + receita |
+
+Notas: o plano Gratuito limita a 2 obras ativas e 3 pessoas (as obras a mais ficam só de leitura, nada se perde);
+`is_builder_pro` decide no servidor e na BD. Testes: `supabase/tests/site_management.test.sql`.
+
 Regras extra:
 - Ninguém altera os próprios acessos.
 - Toda a alteração de acessos, aprovação, pagamento ou decisão de moderação fica em `audit_log` (quem, quando, o quê, antes/depois).
@@ -40,7 +57,9 @@ Regras extra:
 | Ana Costa | family | client | não |
 | Carla Mendes | — | client | não |
 | Helena Duarte | mediator | — | não |
-| Paulo Ribeiro (Ribeiro & Filhos) | builder | — | não |
+| Paulo Ribeiro (Ribeiro & Filhos, Pro em teste, código RIB-4821) | builder | — | não |
+| Rui Pereira (encarregado, PIN 482915) e Tiago Marques (PIN 123456) | site_worker | — | não |
+| Nuno Pires (Porto Steel Homes, Gratuito no limite, POR-3307) | builder | — | não |
 | Sofia Matos | inspector | — | não |
 | Miguel Santos | — | professional | não |
 | João Faria | admin | — | não |

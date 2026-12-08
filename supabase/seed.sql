@@ -529,3 +529,196 @@ with r as (
 )
 insert into public.review_reports (ref, review_id, reason, created_at)
 select 'D-7', r.id, 'O construtor diz que este cliente nunca contratou a obra.', now() - interval '20 hours' from r;
+
+-- ---------------------------------------------------------------------------
+-- Gestão da obra e Plano Pro (docs/08, fluxos 9 e 10)
+-- ---------------------------------------------------------------------------
+-- Código da equipa da Ribeiro & Filhos (entrada da equipa na app: RIB-4821 + PIN).
+update public.builders set team_code = 'RIB-4821' where code = 'c1';
+
+-- Prazos da obra da Ana: começou há 5 meses, entrega daqui a 4 meses; a etapa 4 já devia ter acabado há 3 dias.
+update public.projects set starts_on = current_date - 150, due_on = current_date + 120
+where escrow_ref = 'ESC-2026-0412';
+update public.project_stages s set planned_end_on = current_date + v.d
+from (values (1, -125), (2, -90), (3, -40), (4, -3), (5, 40), (6, 90), (7, 120)) as v(ord, d),
+     public.projects p
+where p.id = s.project_id and p.escrow_ref = 'ESC-2026-0412' and s.ord = v.ord;
+
+do $$
+declare
+  v_work uuid := (select w.id from public.site_works w join public.projects p on p.id = w.project_id
+                  where p.escrow_ref = 'ESC-2026-0412');
+  v_builder uuid := (select id from public.builders where code = 'c1');
+  v_paulo uuid := (select id from public.profiles where email = 'paulo@demo.easyhouse.pt');
+  v_ana uuid := (select id from public.profiles where email = 'ana@demo.easyhouse.pt');
+  v_rui uuid := gen_random_uuid();
+  v_tiago uuid := gen_random_uuid();
+  v_rui_m uuid; v_tiago_m uuid; v_diary uuid; v_ext uuid; v_ext_work uuid;
+  u record;
+begin
+  -- Equipa do Paulo: Rui (encarregado, PIN 482915) e Tiago (PIN 123456). Contas técnicas, sem email real.
+  for u in select * from (values (v_rui, 'Rui Pereira', '482915'), (v_tiago, 'Tiago Marques', '123456')) as t(id, name, pin)
+  loop
+    insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+      raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+      confirmation_token, email_change, email_change_token_new, recovery_token)
+    values ('00000000-0000-0000-0000-000000000000', u.id, 'authenticated', 'authenticated',
+      'w-' || u.id || '@equipa.easyhouse.invalid', extensions.crypt(u.pin, extensions.gen_salt('bf')), now(),
+      '{"provider":"email","providers":["email"]}', jsonb_build_object('name', u.name, 'crew', true),
+      now(), now(), '', '', '', '');
+    insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+    values (gen_random_uuid(), u.id, u.id::text,
+            jsonb_build_object('sub', u.id::text, 'email', 'w-' || u.id || '@equipa.easyhouse.invalid', 'email_verified', true),
+            'email', now(), now(), now());
+    insert into public.user_area_roles (user_id, area, role) values (u.id, 'build', 'site_worker');
+  end loop;
+
+  insert into public.crew_members (builder_id, user_id, name, lead) values (v_builder, v_rui, 'Rui Pereira', true)
+  returning id into v_rui_m;
+  insert into public.crew_members (builder_id, user_id, name, lead) values (v_builder, v_tiago, 'Tiago Marques', false)
+  returning id into v_tiago_m;
+  insert into public.crew_rates (crew_member_id, hourly_cost_cents) values (v_rui_m, 1500), (v_tiago_m, 1200);
+  perform public.crew_set_pin(v_rui_m, '482915');
+  perform public.crew_set_pin(v_tiago_m, '123456');
+  insert into public.crew_assignments (crew_member_id, work_id) values (v_rui_m, v_work), (v_tiago_m, v_work);
+
+  update public.site_works set labour_chapter_key = 'roof', today_task = 'Fechar a cobertura do lado norte e vedar a janela da sala',
+         today_task_on = current_date where id = v_work;
+
+  -- Presenças: ontem os dois (8h–17h); hoje o Rui já chegou, o Tiago ainda não.
+  insert into public.time_entries (work_id, crew_member_id, day, started_at, ended_at, chapter_key)
+  select v_work, m, current_date - 1,
+         ((current_date - 1) + time '08:00') at time zone 'Europe/Lisbon',
+         ((current_date - 1) + time '17:00') at time zone 'Europe/Lisbon', 'roof'
+  from unnest(array[v_rui_m, v_tiago_m]) as m;
+  insert into public.time_entries (work_id, crew_member_id, day, started_at, chapter_key)
+  values (v_work, v_rui_m, current_date, (current_date + time '08:00') at time zone 'Europe/Lisbon', 'roof');
+
+  -- Despesas nos capítulos já feitos (orçamento = contrato × peso do capítulo). Fundações 8 % acima do previsto.
+  insert into public.expenses (work_id, chapter_key, kind, supplier, supplier_nif, spent_on, net_cents, vat_cents,
+                               total_cents, status, source, created_by)
+  select v_work, v.ch, v.kind, v.sup, v.nif, current_date - v.ago, v.net, round(v.net * 0.23)::bigint,
+         v.net + round(v.net * 0.23)::bigint, 'confirmed', 'manual', v_paulo
+  from (values
+    ('design',      'subcontract', 'Atelier Linha Reta, Lda.',     '514223344', 150, 610000),
+    ('licensing',   'other',       'Câmara Municipal de Pombal',   '506334499', 140, 240000),
+    ('site_safety', 'equipment',   'Andaimes Centro, Lda.',        '509887766', 130, 255000),
+    ('earthworks',  'subcontract', 'Terraplenagens Pombalenses',   '507112233', 120, 390000),
+    ('foundations', 'material',    'Betões do Lis, S.A.',          '500998877', 100, 720000),
+    ('foundations', 'subcontract', 'Cofragens Leiria, Lda.',       '508776655', 95,  351000),
+    ('structure',   'material',    'Perfisa — Aço Leve, S.A.',     '503445566', 70,  1650000),
+    ('structure',   'subcontract', 'Montagens LSF Centro',         '512667788', 55,  480000),
+    ('transport',   'other',       'Transportes Ribeiro & Lopes',  '505443322', 60,  360000),
+    ('roof',        'material',    'Painéis Sandwich Norte, Lda.', '510556677', 12,  310000)
+  ) as v(ch, kind, sup, nif, ago, net);
+  -- Uma despesa por confirmar (veio de uma foto).
+  insert into public.expenses (work_id, chapter_key, kind, supplier, spent_on, total_cents, status, source, created_by)
+  values (v_work, 'roof', 'material', 'Leroy Leiria', current_date - 1, 18450, 'draft', 'photo', v_paulo);
+
+  -- Entradas de hoje e de ontem (fotos de exemplo: pnpm seed:photos).
+  insert into public.site_entries (work_id, kind, photo_path, body, author_id, happened_at, status) values
+    (v_work, 'photo', v_work || '/demo-cobertura.png', 'Cobertura norte a meio', v_rui,
+       (current_date + time '10:15') at time zone 'Europe/Lisbon', 'seen'),
+    (v_work, 'missing_material', null, 'Faltam 20 placas OSB de 12 mm para a cobertura', v_rui,
+       (current_date + time '09:40') at time zone 'Europe/Lisbon', 'new'),
+    (v_work, 'problem', v_work || '/demo-janela.png', 'Entra água pela janela da sala quando chove', v_tiago,
+       ((current_date - 1) + time '15:20') at time zone 'Europe/Lisbon', 'seen');
+
+  -- Diário partilhado com a família (ontem e há 3 dias).
+  insert into public.site_diary (work_id, day, work_done, who_present, problems, shared_with_family, created_by)
+  values (v_work, current_date - 1, 'Colocação das placas da cobertura do lado sul. Preparação da janela da sala.',
+          'Rui Pereira, Tiago Marques', 'Entrada de água na janela da sala; vamos vedar amanhã.', true, v_paulo)
+  returning id into v_diary;
+  insert into public.site_diary_photos (diary_id, photo_path, shared) values
+    (v_diary, v_work || '/demo-cobertura.png', true), (v_diary, v_work || '/demo-janela.png', false);
+  insert into public.site_diary (work_id, day, work_done, who_present, shared_with_family, created_by)
+  values (v_work, current_date - 3, 'Montagem da estrutura da cobertura e primeiras placas.', 'Rui Pereira, Tiago Marques', true, v_paulo)
+  returning id into v_diary;
+  insert into public.site_diary_photos (diary_id, photo_path, shared) values (v_diary, v_work || '/demo-estrutura.png', true);
+
+  -- Trabalho a mais por aprovar pela Ana.
+  perform set_config('app.internal', 'on', true);
+  insert into public.change_orders (work_id, description, photo_path, amount_cents, extra_days, chapter_key, status, sent_at, created_by, created_at)
+  values (v_work, 'Tomadas extra na cozinha', v_work || '/demo-cozinha.png', 48000, 2, 'electrical', 'sent',
+          now() - interval '1 day', v_paulo, now() - interval '1 day');
+  perform set_config('app.internal', 'off', true);
+  insert into public.notifications (user_id, kind, params, url, created_at)
+  values (v_ana, 'notif.changeOrderSent', '{"text":"Tomadas extra na cozinha","amount_cents":48000,"days":2}',
+          '/construir/familia/obra', now() - interval '1 day');
+
+  -- Plano Pro em teste (faltam 18 dias).
+  insert into public.builder_subscriptions (builder_id, plan, status, trial_used, trial_ends_at, simulated, created_at)
+  values (v_builder, 'pro', 'trial', true, now() + interval '18 days', true, now() - interval '12 days');
+
+  -- Obra externa (só Pro): remodelação na Marinha Grande.
+  insert into public.external_projects (builder_id, name, client_name, address, municipality, contract_value_cents,
+                                        starts_on, due_on, created_by, created_at)
+  values (v_builder, 'Remodelação de moradia, Marinha Grande', 'Henrique Lopes', 'Rua da Vidreira, 14',
+          'Marinha Grande', 3800000, current_date - 30, current_date + 45, v_paulo, now() - interval '30 days')
+  returning id into v_ext;
+  insert into public.external_project_stages (external_project_id, ord, name, pct, planned_end_on, status) values
+    (v_ext, 1, 'Demolições', 20, current_date - 20, 'done'),
+    (v_ext, 2, 'Canalização e eletricidade', 30, current_date + 5, 'in_progress'),
+    (v_ext, 3, 'Acabamentos', 40, current_date + 35, 'pending'),
+    (v_ext, 4, 'Limpeza e entrega', 10, current_date + 45, 'pending');
+  select id into v_ext_work from public.site_works where external_project_id = v_ext;
+  insert into public.expenses (work_id, chapter_key, kind, supplier, supplier_nif, spent_on, net_cents, vat_cents,
+                               total_cents, status, source, created_by) values
+    (v_ext_work, 'earthworks', 'subcontract', 'Demolições Silva', '511223344', current_date - 22, 95000, 21850, 116850, 'confirmed', 'manual', v_paulo),
+    (v_ext_work, 'plumbing_gas', 'material', 'Canalizações do Oeste', '509334455', current_date - 4, 132000, 30360, 162360, 'confirmed', 'manual', v_paulo);
+  insert into public.crew_assignments (crew_member_id, work_id) values (v_rui_m, v_ext_work);
+end $$;
+
+-- Construtor no plano Gratuito, já no limite de obras (fluxo 10): Nuno Pires, Porto Steel Homes (c7),
+-- com duas obras da Casa Garantida (famílias sem mediadora atribuída).
+do $$
+declare
+  v_nuno uuid := gen_random_uuid();
+  v_builder uuid := (select id from public.builders where code = 'c7');
+  v_fam uuid; v_proj uuid;
+  f record;
+begin
+  insert into auth.users (instance_id, id, aud, role, email, encrypted_password, email_confirmed_at,
+    raw_app_meta_data, raw_user_meta_data, created_at, updated_at,
+    confirmation_token, email_change, email_change_token_new, recovery_token)
+  values ('00000000-0000-0000-0000-000000000000', v_nuno, 'authenticated', 'authenticated', 'nuno@demo.easyhouse.pt',
+    extensions.crypt('Demo1234!', extensions.gen_salt('bf')), now(),
+    '{"provider":"email","providers":["email"]}', '{"name":"Nuno Pires"}', now(), now(), '', '', '', '');
+  insert into auth.identities (id, user_id, provider_id, identity_data, provider, last_sign_in_at, created_at, updated_at)
+  values (gen_random_uuid(), v_nuno, v_nuno::text,
+          jsonb_build_object('sub', v_nuno::text, 'email', 'nuno@demo.easyhouse.pt', 'email_verified', true),
+          'email', now(), now(), now());
+  insert into public.user_area_roles (user_id, area, role) values (v_nuno, 'build', 'builder');
+  insert into public.builder_members (builder_id, user_id) values (v_builder, v_nuno);
+  update public.builders set team_code = 'POR-3307' where id = v_builder;
+
+  for f in select * from (values
+    ('Marta e Luís Sousa', 'Maia', 'T3 LSF, 132 m²', 13200000, 18),
+    ('Pedro Antunes', 'Matosinhos', 'T2 LSF, 98 m²', 10100000, 9)
+  ) as t(name, mun, title, value, ago)
+  loop
+    insert into public.families (name, municipality, district, stage) values (f.name, f.mun, 'Porto', 4)
+    returning id into v_fam;
+    insert into public.projects (family_id, builder_id, title, municipality, district, contract_value_cents,
+                                 mediation_fee_pct, success_fee_pct, starts_on, due_on, created_at)
+    values (v_fam, v_builder, f.title, f.mun, 'Porto', f.value, 2, 1.5, current_date - f.ago, current_date + 150 - f.ago,
+            now() - make_interval(days => f.ago))
+    returning id into v_proj;
+    insert into public.project_stages (project_id, ord, name_key, pct, status, planned_end_on)
+    select v_proj, v.ord, v.name_key, v.pct, case when v.ord = 1 then 'in_progress' else 'pending' end,
+           current_date - f.ago + v.d
+    from (values (1, 'award_site', 10, 25), (2, 'foundations', 15, 50), (3, 'structure', 20, 75),
+                 (4, 'roof_envelope', 15, 95), (5, 'installations', 15, 115), (6, 'finishes', 15, 135),
+                 (7, 'completion', 10, 150)) as v(ord, name_key, pct, d);
+  end loop;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Push (só local): a BD acorda a rota /api/push/enviar do servidor de desenvolvimento.
+-- O segredo é um valor de demonstração (o mesmo que a rota aceita fora de produção sem PUSH_WEBHOOK_SECRET).
+-- Os avisos de demonstração contam como já enviados.
+-- ---------------------------------------------------------------------------
+update public.notifications set push_sent_at = now() where push_sent_at is null;
+insert into private.push_config (url, secret)
+values ('http://host.docker.internal:3000/api/push/enviar', 'local-push-secret-demo')
+on conflict (id) do update set url = excluded.url, secret = excluded.secret;

@@ -169,13 +169,15 @@ export async function getBuildMetrics(): Promise<BuildMetrics> {
 export async function buildAdminCounts(): Promise<Record<string, number>> {
   const supabase = await createClient();
   const head = { count: "exact" as const, head: true };
-  const [b, e, c, d] = await Promise.all([
+  const [b, e, c, d, w] = await Promise.all([
     supabase.from("builders").select("id", head).eq("status", "pending"),
     supabase.from("eco_offers").select("id", head).eq("status", "pending"),
     supabase.from("support_cases").select("id", head).eq("area", "build").eq("status", "open"),
     supabase.from("review_reports").select("id", head).eq("status", "open"),
+    supabase.rpc("admin_works_health"),
   ]);
-  return { verificacao: b.count ?? 0, eco: e.count ?? 0, casos: c.count ?? 0, moderacao: d.count ?? 0 };
+  const red = ((w.data ?? []) as { light: string }[]).filter((x) => x.light === "red").length;
+  return { verificacao: b.count ?? 0, eco: e.count ?? 0, casos: c.count ?? 0, moderacao: d.count ?? 0, obras: red };
 }
 
 export interface MediatorRevenue {
@@ -235,4 +237,46 @@ export async function getBuildRevenue(): Promise<BuildRevenueData> {
     byMediator: [...rows.values()].sort((a, b) => b.billedCents - a.billedCents || a.name.localeCompare(b.name)),
     billedCents: projects.reduce((a, p) => a + p.mediationBilledCents + p.successBilledCents, 0),
   };
+}
+
+export interface WorkHealth {
+  work_id: string;
+  project_id: string;
+  builder_id: string;
+  builder_name: string;
+  family_name: string;
+  title: string;
+  stage_ord: number | null;
+  stage_name_key: string | null;
+  progress_pct: number;
+  delay_days: number;
+  deviation_pct: number;
+  pending_change_orders: number;
+  open_problems: number;
+  light: "green" | "yellow" | "red";
+  risk: number;
+}
+
+/** Backoffice "Obras": indicadores das obras EasyHouse, já ordenados por risco. Sem faturas nem custos linha a linha. */
+export async function listWorksHealth(): Promise<WorkHealth[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("admin_works_health");
+  return ((data ?? []) as WorkHealth[]).map((w) => ({ ...w, deviation_pct: Number(w.deviation_pct) }));
+}
+
+export interface ProSummary {
+  pro_active: number;
+  pro_trial: number;
+  pro_past_due: number;
+  pro_canceled: number;
+  mrr_cents: number;
+  price_cents: number;
+}
+
+/** Direção: subscrições Pro e receita mensal recorrente (a função só responde à Direção). */
+export async function getProSummary(): Promise<ProSummary | null> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("pro_subscriptions_summary");
+  const row = (Array.isArray(data) ? data[0] : data) as ProSummary | undefined;
+  return row ? { ...row, mrr_cents: Number(row.mrr_cents) } : null;
 }

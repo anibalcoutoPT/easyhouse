@@ -1,12 +1,15 @@
 import Stripe from "stripe";
 import { NextResponse } from "next/server";
 import { createServiceClient } from "@/lib/supabase/server";
+import { handleProEvent } from "@/lib/site/plan";
 
 // Webhook do Stripe (só ativo quando há chaves no .env.local; sem chaves os pagamentos são simulados).
 // Teste local: stripe listen --forward-to localhost:3000/api/stripe/webhook
 //  * payment_intent.succeeded — o cliente pagou ao marcar: guarda o PaymentIntent na marcação e regista em audit_log.
 //    O dinheiro fica na plataforma; a transferência ao profissional acontece em "Confirmar e libertar pagamento".
 //  * account.updated — conta Connect do profissional (onboarding Express): guarda o id quando fica ativa.
+//  * Plano Pro (Stripe Billing): checkout.session.completed, invoice.paid, invoice.payment_failed,
+//    customer.subscription.updated/deleted → builder_subscriptions (lib/site/plan.ts).
 export async function POST(request: Request) {
   if (!process.env.STRIPE_SECRET_KEY || !process.env.STRIPE_WEBHOOK_SECRET) {
     return NextResponse.json({ error: "stripe não configurado" }, { status: 404 });
@@ -21,6 +24,8 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ error: "assinatura inválida" }, { status: 400 });
   }
+
+  if (await handleProEvent(event)) return NextResponse.json({ received: true });
 
   const admin = createServiceClient();
   switch (event.type) {

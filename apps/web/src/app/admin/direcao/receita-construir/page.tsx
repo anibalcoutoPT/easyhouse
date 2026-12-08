@@ -3,6 +3,7 @@ import { requireSuperadmin } from "@/lib/admin/guard";
 import { getBuildRevenue } from "@/lib/admin/build";
 import { eur } from "@/lib/build/labels";
 import { BuildRevenueView } from "./BuildRevenueView";
+import { ProBlock } from "./ProBlock";
 
 // V.casa_admin_receita — só Direção (verificado aqui, no layout de /admin/direcao e no RLS de settings).
 // Cenário anual com hipóteses editáveis, faturado por obra (taxas registadas na caução simulada, que sobem
@@ -16,6 +17,8 @@ export default async function Page() {
   return (
     <>
       <BuildRevenueView hypotheses={data.hypotheses} fees={data.fees} />
+
+      <ProBlock />
 
       <h2 data-testid="revenue-billed-total">{t("admin.buildRevenue.billedTitle", { amount: eur(data.billedCents, locale) })}</h2>
 

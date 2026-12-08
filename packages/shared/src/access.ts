@@ -4,7 +4,7 @@
 
 export type Area = "build" | "services";
 
-export const BUILD_ROLES = ["family", "mediator", "builder", "inspector", "admin"] as const;
+export const BUILD_ROLES = ["family", "mediator", "builder", "inspector", "admin", "site_worker"] as const;
 export const SERVICES_ROLES = ["client", "professional", "admin"] as const;
 
 export type BuildRole = (typeof BUILD_ROLES)[number];
