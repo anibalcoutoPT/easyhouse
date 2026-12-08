@@ -1,6 +1,7 @@
 import { getLocale, getT } from "@/lib/i18n";
 import { getProSummary } from "@/lib/admin/build";
 import { eur } from "@/lib/build/labels";
+import { ProPrice } from "./ProPrice";
 
 // Bloco "Plano Pro" da Receita Construir (só Direção): construtores Pro, em teste, em atraso, cancelados e MRR.
 export async function ProBlock() {
@@ -17,6 +18,7 @@ export async function ProBlock() {
         <div className="stat"><b data-testid="pro-mrr">{eur(s.mrr_cents, locale)}</b><span>{t("admin.pro.mrr")}</span></div>
       </div>
       <p className="note">{t("admin.pro.note", { price: eur(s.price_cents, locale) })}</p>
+      <ProPrice cents={s.price_cents} />
     </div>
   );
 }

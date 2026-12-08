@@ -123,3 +123,16 @@ export async function impersonate(userId: string): Promise<ActionResult> {
   revalidatePath("/", "layout");
   redirect("/");
 }
+
+/** Direção: preço mensal do Plano Pro (settings.plans.proMonthlyCents; o trigger settings_audit regista a mudança). */
+export async function saveProPrice(cents: number): Promise<ActionResult> {
+  if (!(await canActAsSuperadmin())) return { ok: false, error: "admin.err.forbidden" };
+  if (!Number.isInteger(cents) || cents < 100 || cents > 100_000) return { ok: false, error: "site.err.value" };
+  const supabase = await createClient();
+  const { data: row } = await supabase.from("settings").select("value").eq("key", "plans").single();
+  const value = { ...((row?.value as Record<string, unknown> | null) ?? {}), proMonthlyCents: cents };
+  const { data, error } = await supabase.from("settings").update({ value }).eq("key", "plans").select("key");
+  if (!error && !data?.length) return { ok: false, error: "admin.err.forbidden" };
+  revalidatePath("/admin/direcao/receita-construir");
+  return done(error);
+}

@@ -6,7 +6,7 @@ import { AREA_SLUG, preferredArea, roleIn, tabsFor, type Access, type Area, type
 const APP_TABS: Partial<Record<`${Area}.${Role}`, readonly string[]>> = {
   "build.family": ["inicio", "construtores", "simulador", "orcamentos", "obra", "documentos", "mediadora", "assistente"],
   "build.mediator": ["familias", "mensagens", "agenda", "obras"],
-  "build.builder": ["painel", "gestao"],
+  "build.builder": ["painel", "gestao", "plano"],
   "build.site_worker": ["hoje"],
   "build.inspector": ["vistorias", "relatorios", "obras"],
   "services.client": ["procurar", "urgencia", "servicos", "orcamentos", "manutencao"],

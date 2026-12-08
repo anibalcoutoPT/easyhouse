@@ -3,7 +3,7 @@
 -- Correr com: pnpm supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(114);
+select plan(116);
 
 create or replace function pg_temp.login_uid(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -289,6 +289,13 @@ select pg_temp.as_postgres();
 select has_trigger('public', 'notifications', 'notifications_push', 'Cada aviso novo acorda o remetente push');
 select is((select count(*)::int from cron.job where jobname in ('push-flush', 'change-orders-stale')), 2, 'Envio de 5 em 5 min e alerta diário à mediadora agendados');
 select ok(not has_function_privilege('authenticated', 'public.remind_stale_change_orders()', 'execute'), 'Só o servidor corre o alerta dos 3 dias');
+
+-- Stripe repete "trialing": aceite enquanto a subscrição está em teste, sem recomeçar os dias.
+select pg_temp.as_postgres();
+update public.builder_subscriptions set status = 'trial', trial_used = true, ends_at = null, trial_ends_at = now() + interval '10 days'
+  where builder_id = pg_temp.v('c7');
+select lives_ok($q$ select public.set_builder_subscription(pg_temp.v('c7'), 'trial') $q$, 'O mesmo estado de teste vindo outra vez do Stripe é aceite');
+select ok((select trial_ends_at < now() + interval '11 days' from public.builder_subscriptions where builder_id = pg_temp.v('c7')), '…sem recomeçar os dias de teste');
 
 select * from finish();
 rollback;

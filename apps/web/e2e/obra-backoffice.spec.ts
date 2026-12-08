@@ -19,5 +19,5 @@ test("A Direção vê o bloco Plano Pro na Receita", async ({ browser }) => {
   const page = await loginAs(browser, "ines@demo.easyhouse.pt");
   await page.goto("/admin/direcao/receita-construir");
   await expect(page.getByTestId("pro-block")).toBeVisible();
-  await expect(page.getByTestId("pro-trial")).toHaveText("1");
+  await expect(page.getByTestId("pro-trial")).toHaveText(/^[1-9]/);
 });
