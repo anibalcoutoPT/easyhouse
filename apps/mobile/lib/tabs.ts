@@ -5,10 +5,10 @@ import { AREA_SLUG, preferredArea, roleIn, tabsFor, type Access, type Area, type
 // O Assistente IA (Etapa 8) aparece com "Em breve".
 const APP_TABS: Partial<Record<`${Area}.${Role}`, readonly string[]>> = {
   "build.family": ["inicio", "construtores", "simulador", "orcamentos", "obra", "documentos", "mediadora", "assistente"],
-  "build.mediator": ["familias", "mensagens", "agenda"],
+  "build.mediator": ["familias", "mensagens", "agenda", "obras"],
   "build.builder": ["painel", "gestao"],
   "build.site_worker": ["hoje"],
-  "build.inspector": ["vistorias", "relatorios"],
+  "build.inspector": ["vistorias", "relatorios", "obras"],
   "services.client": ["procurar", "urgencia", "servicos", "orcamentos", "manutencao"],
   "services.professional": ["agenda", "pedidos", "perfil", "ganhos"],
 };

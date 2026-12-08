@@ -53,6 +53,7 @@ export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
     tab("build", "mediator", "familias", "users"),
     tab("build", "mediator", "mensagens", "inbox"),
     tab("build", "mediator", "agenda", "cal"),
+    tab("build", "mediator", "obras", "build"),
   ],
   "build.builder": [
     tab("build", "builder", "painel", "chart"),
@@ -67,6 +68,7 @@ export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
   "build.inspector": [
     tab("build", "inspector", "vistorias", "check"),
     tab("build", "inspector", "relatorios", "doc"),
+    tab("build", "inspector", "obras", "build"),
   ],
   "build.admin": [
     tab("build", "admin", "novas-contas", "users"),

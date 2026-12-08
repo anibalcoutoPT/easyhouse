@@ -285,3 +285,21 @@ export async function signedUrls(bucket: string, paths: (string | null | undefin
   for (const r of data ?? []) if (r.path && r.signedUrl) out[r.path] = r.signedUrl;
   return out;
 }
+
+export interface PartyWork {
+  work_id: string;
+  project_id: string;
+  title: string;
+  family_name: string;
+  builder_name: string;
+  pending_change_orders: number;
+  stale_change_orders: number;
+  last_shared_diary: string | null;
+}
+
+/** Família, mediadora e fiscal: as obras de que fazem parte (sem valores internos). */
+export async function getPartyWorks(): Promise<PartyWork[]> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("my_party_works");
+  return (data ?? []) as PartyWork[];
+}

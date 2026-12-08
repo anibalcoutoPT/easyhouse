@@ -3,7 +3,7 @@
 -- Correr com: pnpm supabase test db
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(104);
+select plan(110);
 
 create or replace function pg_temp.login_uid(p_uid uuid) returns void language plpgsql as $$
 begin
@@ -267,6 +267,20 @@ select throws_ok($$ with u as (insert into auth.users (id, email, aud, role)
                     values (gen_random_uuid(), 'w-x@equipa.easyhouse.invalid', 'authenticated', 'authenticated') returning id)
                     insert into public.crew_members (builder_id, user_id, name) select pg_temp.v('c7'), id, 'Quarta' from u $$,
   'plan.err.limitCrew', 'Gratuito: no máximo 3 pessoas na equipa');
+
+-- my_party_works: só quem faz parte da obra; nunca o construtor, a equipa ou a administração.
+select pg_temp.login_as('ana@demo.easyhouse.pt');
+select is((select count(*)::int from public.my_party_works()), 1, 'Família vê a sua obra em my_party_works');
+select ok(not exists (select 1 from information_schema.routines r join information_schema.parameters p on p.specific_name = r.specific_name where r.routine_name = 'my_party_works' and p.parameter_name ~ 'cents|spent|deviation'), '…sem nenhuma coluna de valores internos');
+select pg_temp.login_as('helena@demo.easyhouse.pt');
+select ok((select count(*) from public.my_party_works()) >= 1, 'A mediadora vê as obras das suas famílias');
+select pg_temp.login_as('paulo@demo.easyhouse.pt');
+select is((select count(*)::int from public.my_party_works()), 0, 'O construtor não usa my_party_works');
+select pg_temp.login_crew('Tiago Marques');
+select is((select count(*)::int from public.my_party_works()), 0, 'A equipa não vê dados da família');
+select pg_temp.login_as('joao@demo.easyhouse.pt');
+select is((select count(*)::int from public.my_party_works()), 0, 'A administração só vê indicadores (admin_works_health)');
+select pg_temp.as_postgres();
 
 select * from finish();
 rollback;

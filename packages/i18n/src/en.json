@@ -1582,5 +1582,20 @@
   "site.ext.defaultStage3": "Finishes",
   "site.ext.defaultStage4": "Cleaning and handover",
   "site.work.close": "Close site",
-  "site.work.reopen": "Reopen site"
+  "site.work.reopen": "Reopen site",
+  "tab.build.mediator.obras": "Sites",
+  "tab.build.inspector.obras": "Sites",
+  "site.party.title": "Sites",
+  "site.party.sub": "Extra works and the log shared by the builder. The builder's internal costs are not shown here.",
+  "site.party.none": "No sites under way yet.",
+  "site.party.lastDiary": "last log {day}",
+  "site.extra.familyLead": "The builder asked for work beyond the contract. If you approve, the contract and deadline update automatically.",
+  "site.extra.approve": "Approve",
+  "site.extra.refuse": "Refuse",
+  "site.extra.refuseReason": "Why? (optional)",
+  "site.extra.approvedToast": "Extra work approved: contract and deadline updated",
+  "site.extra.refusedToast": "Extra work refused",
+  "site.extra.stale": "{n} extra work(s) unanswered by the family for over 3 days. Talk to the family.",
+  "site.extra.staleBadge": "No answer for 3+ days",
+  "site.diary.familyTitle": "Site log"
 }

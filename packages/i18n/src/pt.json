@@ -1582,5 +1582,20 @@
   "site.ext.defaultStage3": "Acabamentos",
   "site.ext.defaultStage4": "Limpeza e entrega",
   "site.work.close": "Fechar obra",
-  "site.work.reopen": "Reabrir obra"
+  "site.work.reopen": "Reabrir obra",
+  "tab.build.mediator.obras": "Obras",
+  "tab.build.inspector.obras": "Obras",
+  "site.party.title": "Obras",
+  "site.party.sub": "Trabalhos a mais e diário partilhado pelo construtor. Os custos internos do construtor não aparecem aqui.",
+  "site.party.none": "Ainda sem obras em curso.",
+  "site.party.lastDiary": "último diário {day}",
+  "site.extra.familyLead": "O construtor pediu trabalho além do contrato. Se aprovar, o contrato e o prazo atualizam-se sozinhos.",
+  "site.extra.approve": "Aprovar",
+  "site.extra.refuse": "Recusar",
+  "site.extra.refuseReason": "Porquê? (opcional)",
+  "site.extra.approvedToast": "Trabalho a mais aprovado: contrato e prazo atualizados",
+  "site.extra.refusedToast": "Trabalho a mais recusado",
+  "site.extra.stale": "{n} trabalho(s) a mais sem resposta da família há mais de 3 dias. Fale com a família.",
+  "site.extra.staleBadge": "Sem resposta há 3+ dias",
+  "site.diary.familyTitle": "Diário da obra"
 }

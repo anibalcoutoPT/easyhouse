@@ -8,6 +8,8 @@ import { HouseSvg, stagesDone } from "@/components/drawings/HouseSvg";
 import { StageTrack } from "@/components/build/bits";
 import { SosButton } from "@/components/build/SosButton";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { getPartyWorks } from "@/lib/site/data";
+import { PartyWorkPanel } from "@/components/site/PartyWork";
 
 // /construir/familia/obra — V.casa_familia_obra
 export default async function Page() {
@@ -16,6 +18,7 @@ export default async function Page() {
   const data = await getFamilyProject(family.id);
   if (!data) return <EmptyState icon="build" title={t("build.works.none")} body={t("build.works.noneBody")} />;
   const { project, reports } = data;
+  const work = (await getPartyWorks()).find((w) => w.project_id === project.id);
   const paid = project.stages.filter((s) => s.status === "paid").length;
   const done = stagesDone(project.stages.map((s) => s.status));
   const money = projectMoney(project.contract_value_cents, project.stages);
@@ -61,6 +64,7 @@ export default async function Page() {
           <p className="note" style={{ marginTop: 10 }}>{t("build.works.sla")}</p>
         </div>
       </div>
+      {work && <PartyWorkPanel w={work} t={t} locale={locale} canDecide />}
     </>
   );
 }

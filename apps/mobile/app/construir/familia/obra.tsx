@@ -6,6 +6,8 @@ import { useLoad } from "@/lib/live";
 import { useColors } from "@/lib/theme";
 import { getMyFamily } from "@/lib/data/build";
 import { getFamilyProject } from "@/lib/data/casa";
+import { partyWorks } from "@/lib/data/site";
+import { PartyWorkPanels } from "@/components/site/PartyWork";
 import { eur, fdate } from "@/lib/data/build-labels";
 import { HouseSvg, stagesDone } from "@/components/drawings/HouseSvg";
 import { StageTrack } from "@/components/build/bits";
@@ -20,13 +22,16 @@ export default function Works() {
   const router = useRouter();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const family = await getMyFamily();
-    return family ? { family, project: await getFamilyProject(family.id) } : null;
+    if (!family) return null;
+    const [project, works] = await Promise.all([getFamilyProject(family.id), partyWorks()]);
+    return { family, project, works };
   });
   if (loading || error) return <Loading error={error} onRetry={reload} />;
   if (!data) return <Screen><Empty icon="home" title={t("build.noFamily")} body={t("build.noFamilyBody")} /></Screen>;
   if (!data.project) return <Screen><Empty icon="build" title={t("build.works.none")} body={t("build.works.noneBody")} /></Screen>;
 
   const { project, reports } = data.project;
+  const work = data.works.find((w) => w.project_id === project.id);
   const paid = project.stages.filter((s) => s.status === "paid").length;
   const done = stagesDone(project.stages.map((s) => s.status));
   const money = projectMoney(project.contract_value_cents, project.stages);
@@ -68,6 +73,7 @@ export default function Works() {
         </Row>
         <Note>{t("build.works.sla")}</Note>
       </Panel>
+      {work && <PartyWorkPanels w={work} canDecide onChanged={reload} />}
     </Screen>
   );
 }

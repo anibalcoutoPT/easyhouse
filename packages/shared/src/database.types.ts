@@ -1936,6 +1936,11 @@ isOneToOne: false
 "my_family_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
+"my_party_works":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "builder_name": string,"family_name": string,"last_shared_diary": string,"pending_change_orders": number,"project_id": string,"stale_change_orders": number,"title": string,"work_id": string
+            }[]
+                           },
 "my_plan":
 { Args: Record<PropertyKey, never>; Returns: {
               "active_works": number,"builder_id": string,"crew_count": number,"current_period_end": string,"ends_at": string,"free_max_crew": number,"free_max_works": number,"has_stripe": boolean,"is_pro": boolean,"plan": string,"price_cents": number,"status": string,"trial_days": number,"trial_ends_at": string,"trial_used": boolean

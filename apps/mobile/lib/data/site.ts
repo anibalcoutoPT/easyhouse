@@ -290,3 +290,49 @@ export function errKey(e: unknown): string {
   if (typeof e === "object" && e && "code" in e && (e as { code: string }).code === "42501") return "site.err.readOnly";
   return "site.err.generic";
 }
+
+// ---------------------------------------------------------------------------
+// Família, mediadora e fiscal: trabalhos a mais enviados e diário partilhado (sem valores internos)
+// ---------------------------------------------------------------------------
+export interface PartyWork {
+  work_id: string;
+  project_id: string;
+  title: string;
+  family_name: string;
+  builder_name: string;
+  pending_change_orders: number;
+  stale_change_orders: number;
+  last_shared_diary: string | null;
+}
+
+export async function partyWorks(): Promise<PartyWork[]> {
+  const { data, error } = await supabase.rpc("my_party_works");
+  if (error) throw error;
+  return (data ?? []) as PartyWork[];
+}
+
+export interface DiaryDay {
+  id: string;
+  day: string;
+  work_done: string | null;
+  who_present: string | null;
+  problems: string | null;
+  photos: string[];
+}
+
+/** O RLS só devolve à família os dias partilhados e as fotos escolhidas. */
+export async function sharedDiary(workId: string): Promise<DiaryDay[]> {
+  const { data, error } = await supabase.from("site_diary")
+    .select("id, day, work_done, who_present, problems, site_diary_photos(photo_path, shared)")
+    .eq("work_id", workId).eq("shared_with_family", true).order("day", { ascending: false }).limit(30);
+  if (error) throw error;
+  return (data ?? []).map((d) => ({
+    id: d.id, day: d.day, work_done: d.work_done, who_present: d.who_present, problems: d.problems,
+    photos: ((d.site_diary_photos ?? []) as { photo_path: string; shared: boolean }[]).filter((p) => p.shared).map((p) => p.photo_path),
+  }));
+}
+
+export async function decideChangeOrder(id: string, decision: "approved" | "refused", reason?: string) {
+  const { error } = await supabase.rpc("decide_change_order", { p_id: id, p_decision: decision, p_reason: reason?.slice(0, 500) ?? null });
+  if (error) throw error;
+}
