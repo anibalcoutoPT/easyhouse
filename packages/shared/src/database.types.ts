@@ -321,16 +321,36 @@ isOneToOne: true
       referencedColumns: ["id"]
     }
                   ]
-                },"builders": {
+                },"builder_subscriptions": {
                   Row: {
-                    "availability_updated_at": string,"code": string | null,"created_at": string,"district": string,"hourly_rate_cents": number,"id": string,"is_certified_guaranteed": boolean,"is_eco": boolean,"municipality": string,"next_start_date": string | null,"nif": string | null,"ongoing_works": number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views": number,"rating": number,"rejection_reason": string | null,"reliability_score": number,"response_rate_pct": number,"reviews_count": number,"solutions": (string)[],"status": string,"team_size": number,"trading_name": string,"updated_at": string,"verification_checks": (string)[],"verification_requested_at": string,"verified_at": string | null,"verified_by": string | null
+                    "builder_id": string,"created_at": string,"current_period_end": string | null,"ends_at": string | null,"id": string,"plan": string,"simulated": boolean,"status": string,"stripe_customer_id": string | null,"stripe_subscription_id": string | null,"trial_ends_at": string | null,"trial_used": boolean,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district": string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality": string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views"?: number,"rating"?: number,"rejection_reason"?: string | null,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_size"?: number,"trading_name": string,"updated_at"?: string,"verification_checks"?: (string)[],"verification_requested_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "builder_id": string,"created_at"?: string,"current_period_end"?: string | null,"ends_at"?: string | null,"id"?: string,"plan"?: string,"simulated"?: boolean,"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"trial_ends_at"?: string | null,"trial_used"?: boolean,"updated_at"?: string
                   }
                   Update: {
-                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district"?: string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality"?: string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents"?: number,"price_min_m2_cents"?: number,"profile_views"?: number,"rating"?: number,"rejection_reason"?: string | null,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_size"?: number,"trading_name"?: string,"updated_at"?: string,"verification_checks"?: (string)[],"verification_requested_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                    "builder_id"?: string,"created_at"?: string,"current_period_end"?: string | null,"ends_at"?: string | null,"id"?: string,"plan"?: string,"simulated"?: boolean,"status"?: string,"stripe_customer_id"?: string | null,"stripe_subscription_id"?: string | null,"trial_ends_at"?: string | null,"trial_used"?: boolean,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "builder_subscriptions_builder_id_fkey"
+      columns: ["builder_id"]
+isOneToOne: true
+      referencedRelation: "builders"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"builders": {
+                  Row: {
+                    "availability_updated_at": string,"code": string | null,"created_at": string,"district": string,"hourly_rate_cents": number,"id": string,"is_certified_guaranteed": boolean,"is_eco": boolean,"municipality": string,"next_start_date": string | null,"nif": string | null,"ongoing_works": number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views": number,"rating": number,"rejection_reason": string | null,"reliability_score": number,"response_rate_pct": number,"reviews_count": number,"solutions": (string)[],"status": string,"team_code": string | null,"team_size": number,"trading_name": string,"updated_at": string,"verification_checks": (string)[],"verification_requested_at": string,"verified_at": string | null,"verified_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district": string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality": string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents": number,"price_min_m2_cents": number,"profile_views"?: number,"rating"?: number,"rejection_reason"?: string | null,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_code"?: string | null,"team_size"?: number,"trading_name": string,"updated_at"?: string,"verification_checks"?: (string)[],"verification_requested_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
+                  }
+                  Update: {
+                    "availability_updated_at"?: string,"code"?: string | null,"created_at"?: string,"district"?: string,"hourly_rate_cents"?: number,"id"?: string,"is_certified_guaranteed"?: boolean,"is_eco"?: boolean,"municipality"?: string,"next_start_date"?: string | null,"nif"?: string | null,"ongoing_works"?: number,"price_max_m2_cents"?: number,"price_min_m2_cents"?: number,"profile_views"?: number,"rating"?: number,"rejection_reason"?: string | null,"reliability_score"?: number,"response_rate_pct"?: number,"reviews_count"?: number,"solutions"?: (string)[],"status"?: string,"team_code"?: string | null,"team_size"?: number,"trading_name"?: string,"updated_at"?: string,"verification_checks"?: (string)[],"verification_requested_at"?: string,"verified_at"?: string | null,"verified_by"?: string | null
                   }
                   Relationships: [
                     {
@@ -338,6 +358,44 @@ isOneToOne: true
       columns: ["verified_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"change_orders": {
+                  Row: {
+                    "amount_cents": number,"chapter_key": string,"created_at": string,"created_by": string | null,"decided_at": string | null,"decided_by": string | null,"description": string,"extra_days": number,"id": string,"photo_path": string | null,"refusal_reason": string | null,"reminded_at": string | null,"sent_at": string | null,"status": string,"updated_at": string,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "amount_cents": number,"chapter_key"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"description": string,"extra_days"?: number,"id"?: string,"photo_path"?: string | null,"refusal_reason"?: string | null,"reminded_at"?: string | null,"sent_at"?: string | null,"status"?: string,"updated_at"?: string,"work_id": string
+                  }
+                  Update: {
+                    "amount_cents"?: number,"chapter_key"?: string,"created_at"?: string,"created_by"?: string | null,"decided_at"?: string | null,"decided_by"?: string | null,"description"?: string,"extra_days"?: number,"id"?: string,"photo_path"?: string | null,"refusal_reason"?: string | null,"reminded_at"?: string | null,"sent_at"?: string | null,"status"?: string,"updated_at"?: string,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "change_orders_chapter_key_fkey"
+      columns: ["chapter_key"]
+isOneToOne: false
+      referencedRelation: "quote_chapters"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "change_orders_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "change_orders_decided_by_fkey"
+      columns: ["decided_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "change_orders_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
       referencedColumns: ["id"]
     }
                   ]
@@ -370,6 +428,144 @@ isOneToOne: false
       columns: ["resolved_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"cost_plan_lines": {
+                  Row: {
+                    "budget_cents": number,"chapter_key": string,"updated_at": string,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "budget_cents"?: number,"chapter_key": string,"updated_at"?: string,"work_id": string
+                  }
+                  Update: {
+                    "budget_cents"?: number,"chapter_key"?: string,"updated_at"?: string,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "cost_plan_lines_chapter_key_fkey"
+      columns: ["chapter_key"]
+isOneToOne: false
+      referencedRelation: "quote_chapters"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "cost_plan_lines_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"crew_assignments": {
+                  Row: {
+                    "created_at": string,"crew_member_id": string,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"crew_member_id": string,"work_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"crew_member_id"?: string,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crew_assignments_crew_member_id_fkey"
+      columns: ["crew_member_id"]
+isOneToOne: false
+      referencedRelation: "crew_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_assignments_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"crew_credentials": {
+                  Row: {
+                    "builder_id": string,"crew_member_id": string,"pin_hash": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "builder_id": string,"crew_member_id": string,"pin_hash": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "builder_id"?: string,"crew_member_id"?: string,"pin_hash"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crew_credentials_builder_id_fkey"
+      columns: ["builder_id"]
+isOneToOne: false
+      referencedRelation: "builders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_credentials_crew_member_id_fkey"
+      columns: ["crew_member_id"]
+isOneToOne: true
+      referencedRelation: "crew_members"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"crew_login_attempts": {
+                  Row: {
+                    "created_at": string,"id": number,"key": string,"success": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: never,"key": string,"success": boolean
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: never,"key"?: string,"success"?: boolean
+                  }
+                  Relationships: [
+                    
+                  ]
+                },"crew_members": {
+                  Row: {
+                    "active": boolean,"builder_id": string,"created_at": string,"id": string,"lead": boolean,"name": string,"updated_at": string,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"builder_id": string,"created_at"?: string,"id"?: string,"lead"?: boolean,"name": string,"updated_at"?: string,"user_id": string
+                  }
+                  Update: {
+                    "active"?: boolean,"builder_id"?: string,"created_at"?: string,"id"?: string,"lead"?: boolean,"name"?: string,"updated_at"?: string,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crew_members_builder_id_fkey"
+      columns: ["builder_id"]
+isOneToOne: false
+      referencedRelation: "builders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "crew_members_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: true
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"crew_rates": {
+                  Row: {
+                    "crew_member_id": string,"hourly_cost_cents": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "crew_member_id": string,"hourly_cost_cents"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "crew_member_id"?: string,"hourly_cost_cents"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "crew_rates_crew_member_id_fkey"
+      columns: ["crew_member_id"]
+isOneToOne: true
+      referencedRelation: "crew_members"
       referencedColumns: ["id"]
     }
                   ]
@@ -454,6 +650,84 @@ isOneToOne: false
       columns: ["stage_id"]
 isOneToOne: false
       referencedRelation: "project_stages"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"expenses": {
+                  Row: {
+                    "chapter_key": string,"client_ref": string | null,"created_at": string,"created_by": string | null,"id": string,"kind": string,"net_cents": number | null,"receipt_path": string | null,"source": string,"spent_on": string,"status": string,"supplier": string | null,"supplier_nif": string | null,"total_cents": number,"updated_at": string,"vat_cents": number | null,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_key": string,"client_ref"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"net_cents"?: number | null,"receipt_path"?: string | null,"source"?: string,"spent_on"?: string,"status"?: string,"supplier"?: string | null,"supplier_nif"?: string | null,"total_cents": number,"updated_at"?: string,"vat_cents"?: number | null,"work_id": string
+                  }
+                  Update: {
+                    "chapter_key"?: string,"client_ref"?: string | null,"created_at"?: string,"created_by"?: string | null,"id"?: string,"kind"?: string,"net_cents"?: number | null,"receipt_path"?: string | null,"source"?: string,"spent_on"?: string,"status"?: string,"supplier"?: string | null,"supplier_nif"?: string | null,"total_cents"?: number,"updated_at"?: string,"vat_cents"?: number | null,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "expenses_chapter_key_fkey"
+      columns: ["chapter_key"]
+isOneToOne: false
+      referencedRelation: "quote_chapters"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "expenses_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "expenses_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"external_project_stages": {
+                  Row: {
+                    "external_project_id": string,"id": string,"name": string,"ord": number,"pct": number,"planned_end_on": string | null,"status": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "external_project_id": string,"id"?: string,"name": string,"ord": number,"pct": number,"planned_end_on"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Update: {
+                    "external_project_id"?: string,"id"?: string,"name"?: string,"ord"?: number,"pct"?: number,"planned_end_on"?: string | null,"status"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "external_project_stages_external_project_id_fkey"
+      columns: ["external_project_id"]
+isOneToOne: false
+      referencedRelation: "external_projects"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"external_projects": {
+                  Row: {
+                    "address": string | null,"builder_id": string,"client_name": string | null,"contract_value_cents": number,"created_at": string,"created_by": string | null,"due_on": string | null,"id": string,"municipality": string | null,"name": string,"starts_on": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "address"?: string | null,"builder_id": string,"client_name"?: string | null,"contract_value_cents": number,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"id"?: string,"municipality"?: string | null,"name": string,"starts_on"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "address"?: string | null,"builder_id"?: string,"client_name"?: string | null,"contract_value_cents"?: number,"created_at"?: string,"created_by"?: string | null,"due_on"?: string | null,"id"?: string,"municipality"?: string | null,"name"?: string,"starts_on"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "external_projects_builder_id_fkey"
+      columns: ["builder_id"]
+isOneToOne: false
+      referencedRelation: "builders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "external_projects_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
       referencedColumns: ["id"]
     }
                   ]
@@ -645,6 +919,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"notifications": {
+                  Row: {
+                    "created_at": string,"id": string,"kind": string,"params": NonNullable<Json>,"push_sent_at": string | null,"read_at": string | null,"url": string | null,"user_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"id"?: string,"kind": string,"params"?: NonNullable<Json>,"push_sent_at"?: string | null,"read_at"?: string | null,"url"?: string | null,"user_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"id"?: string,"kind"?: string,"params"?: NonNullable<Json>,"push_sent_at"?: string | null,"read_at"?: string | null,"url"?: string | null,"user_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "notifications_user_id_fkey"
+      columns: ["user_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"portfolio_works": {
                   Row: {
                     "actual_months": number,"area_m2": number,"builder_id": string,"created_at": string,"energy_class": string | null,"final_price_m2_cents": number,"id": string,"municipality": string | null,"photos": (string)[],"planned_months": number,"solution": string,"typology": string,"verified": boolean,"year": number
@@ -753,14 +1047,14 @@ isOneToOne: false
                   ]
                 },"project_stages": {
                   Row: {
-                    "id": string,"name_key": string,"ord": number,"pct": number,"project_id": string,"status": string,"updated_at": string
+                    "id": string,"name_key": string,"ord": number,"pct": number,"planned_end_on": string | null,"project_id": string,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "id"?: string,"name_key": string,"ord": number,"pct": number,"project_id": string,"status"?: string,"updated_at"?: string
+                    "id"?: string,"name_key": string,"ord": number,"pct": number,"planned_end_on"?: string | null,"project_id": string,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "id"?: string,"name_key"?: string,"ord"?: number,"pct"?: number,"project_id"?: string,"status"?: string,"updated_at"?: string
+                    "id"?: string,"name_key"?: string,"ord"?: number,"pct"?: number,"planned_end_on"?: string | null,"project_id"?: string,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -773,14 +1067,14 @@ isOneToOne: false
                   ]
                 },"projects": {
                   Row: {
-                    "builder_id": string,"contract_value_cents": number,"created_at": string,"district": string,"escrow_ref": string | null,"family_id": string,"guarantee_policy_ref": string | null,"id": string,"inspector_id": string | null,"mediation_fee_pct": number,"municipality": string,"success_fee_pct": number,"title": string,"updated_at": string
+                    "builder_id": string,"contract_value_cents": number,"created_at": string,"district": string,"due_on": string | null,"escrow_ref": string | null,"family_id": string,"guarantee_policy_ref": string | null,"id": string,"inspector_id": string | null,"mediation_fee_pct": number,"municipality": string,"quote_id": string | null,"starts_on": string | null,"success_fee_pct": number,"title": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "builder_id": string,"contract_value_cents": number,"created_at"?: string,"district": string,"escrow_ref"?: string | null,"family_id": string,"guarantee_policy_ref"?: string | null,"id"?: string,"inspector_id"?: string | null,"mediation_fee_pct": number,"municipality": string,"success_fee_pct": number,"title": string,"updated_at"?: string
+                    "builder_id": string,"contract_value_cents": number,"created_at"?: string,"district": string,"due_on"?: string | null,"escrow_ref"?: string | null,"family_id": string,"guarantee_policy_ref"?: string | null,"id"?: string,"inspector_id"?: string | null,"mediation_fee_pct": number,"municipality": string,"quote_id"?: string | null,"starts_on"?: string | null,"success_fee_pct": number,"title": string,"updated_at"?: string
                   }
                   Update: {
-                    "builder_id"?: string,"contract_value_cents"?: number,"created_at"?: string,"district"?: string,"escrow_ref"?: string | null,"family_id"?: string,"guarantee_policy_ref"?: string | null,"id"?: string,"inspector_id"?: string | null,"mediation_fee_pct"?: number,"municipality"?: string,"success_fee_pct"?: number,"title"?: string,"updated_at"?: string
+                    "builder_id"?: string,"contract_value_cents"?: number,"created_at"?: string,"district"?: string,"due_on"?: string | null,"escrow_ref"?: string | null,"family_id"?: string,"guarantee_policy_ref"?: string | null,"id"?: string,"inspector_id"?: string | null,"mediation_fee_pct"?: number,"municipality"?: string,"quote_id"?: string | null,"starts_on"?: string | null,"success_fee_pct"?: number,"title"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -800,6 +1094,12 @@ isOneToOne: false
       columns: ["inspector_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "projects_quote_id_fkey"
+      columns: ["quote_id"]
+isOneToOne: false
+      referencedRelation: "quotes"
       referencedColumns: ["id"]
     }
                   ]
@@ -1183,6 +1483,116 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"site_diary": {
+                  Row: {
+                    "created_at": string,"created_by": string | null,"day": string,"id": string,"problems": string | null,"shared_with_family": boolean,"updated_at": string,"who_present": string | null,"work_done": string | null,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"created_by"?: string | null,"day": string,"id"?: string,"problems"?: string | null,"shared_with_family"?: boolean,"updated_at"?: string,"who_present"?: string | null,"work_done"?: string | null,"work_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"created_by"?: string | null,"day"?: string,"id"?: string,"problems"?: string | null,"shared_with_family"?: boolean,"updated_at"?: string,"who_present"?: string | null,"work_done"?: string | null,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_diary_created_by_fkey"
+      columns: ["created_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_diary_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_diary_photos": {
+                  Row: {
+                    "diary_id": string,"id": string,"photo_path": string,"shared": boolean
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "diary_id": string,"id"?: string,"photo_path": string,"shared"?: boolean
+                  }
+                  Update: {
+                    "diary_id"?: string,"id"?: string,"photo_path"?: string,"shared"?: boolean
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_diary_photos_diary_id_fkey"
+      columns: ["diary_id"]
+isOneToOne: false
+      referencedRelation: "site_diary"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_entries": {
+                  Row: {
+                    "author_id": string,"body": string | null,"client_ref": string | null,"created_at": string,"happened_at": string,"id": string,"kind": string,"photo_path": string | null,"status": string,"updated_at": string,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "author_id"?: string,"body"?: string | null,"client_ref"?: string | null,"created_at"?: string,"happened_at"?: string,"id"?: string,"kind": string,"photo_path"?: string | null,"status"?: string,"updated_at"?: string,"work_id": string
+                  }
+                  Update: {
+                    "author_id"?: string,"body"?: string | null,"client_ref"?: string | null,"created_at"?: string,"happened_at"?: string,"id"?: string,"kind"?: string,"photo_path"?: string | null,"status"?: string,"updated_at"?: string,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_entries_author_id_fkey"
+      columns: ["author_id"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_entries_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"site_works": {
+                  Row: {
+                    "active": boolean,"builder_id": string,"created_at": string,"external_project_id": string | null,"id": string,"labour_chapter_key": string,"project_id": string | null,"today_task": string | null,"today_task_on": string | null,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"builder_id": string,"created_at"?: string,"external_project_id"?: string | null,"id"?: string,"labour_chapter_key"?: string,"project_id"?: string | null,"today_task"?: string | null,"today_task_on"?: string | null,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"builder_id"?: string,"created_at"?: string,"external_project_id"?: string | null,"id"?: string,"labour_chapter_key"?: string,"project_id"?: string | null,"today_task"?: string | null,"today_task_on"?: string | null,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "site_works_builder_id_fkey"
+      columns: ["builder_id"]
+isOneToOne: false
+      referencedRelation: "builders"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_works_external_project_id_fkey"
+      columns: ["external_project_id"]
+isOneToOne: true
+      referencedRelation: "external_projects"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "site_works_labour_chapter_key_fkey"
+      columns: ["labour_chapter_key"]
+isOneToOne: false
+      referencedRelation: "quote_chapters"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "site_works_project_id_fkey"
+      columns: ["project_id"]
+isOneToOne: true
+      referencedRelation: "projects"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"support_cases": {
                   Row: {
                     "area": string,"body": string,"contact_due_at": string | null,"created_at": string,"family_id": string | null,"id": string,"origin": string,"project_id": string | null,"ref": string,"resolution_due_at": string | null,"resolved_at": string | null,"resolved_by": string | null,"status": string,"updated_at": string,"user_id": string | null
@@ -1218,6 +1628,38 @@ isOneToOne: false
       columns: ["user_id"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"time_entries": {
+                  Row: {
+                    "chapter_key": string,"client_ref": string | null,"created_at": string,"crew_member_id": string,"day": string,"ended_at": string | null,"id": string,"started_at": string,"updated_at": string,"work_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "chapter_key": string,"client_ref"?: string | null,"created_at"?: string,"crew_member_id": string,"day": string,"ended_at"?: string | null,"id"?: string,"started_at": string,"updated_at"?: string,"work_id": string
+                  }
+                  Update: {
+                    "chapter_key"?: string,"client_ref"?: string | null,"created_at"?: string,"crew_member_id"?: string,"day"?: string,"ended_at"?: string | null,"id"?: string,"started_at"?: string,"updated_at"?: string,"work_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "time_entries_chapter_key_fkey"
+      columns: ["chapter_key"]
+isOneToOne: false
+      referencedRelation: "quote_chapters"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "time_entries_crew_member_id_fkey"
+      columns: ["crew_member_id"]
+isOneToOne: false
+      referencedRelation: "crew_members"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "time_entries_work_id_fkey"
+      columns: ["work_id"]
+isOneToOne: false
+      referencedRelation: "site_works"
       referencedColumns: ["id"]
     }
                   ]
@@ -1281,6 +1723,11 @@ isOneToOne: false
               "build_role": string,"email": string,"id": string,"is_superadmin": boolean,"name": string,"services_role": string
             }[]
                            },
+"admin_works_health":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "builder_id": string,"builder_name": string,"delay_days": number,"deviation_pct": number,"family_name": string,"light": string,"open_problems": number,"pending_change_orders": number,"progress_pct": number,"project_id": string,"risk": number,"stage_name_key": string,"stage_ord": number,"title": string,"work_id": string
+            }[]
+                           },
 "advance_family_stage":
 { Args: { "p_family_id": string }; Returns: number
                            },
@@ -1317,6 +1764,9 @@ isOneToOne: false
 "can_upload_inspection_photo":
 { Args: { "p_inspection": string,"p_project": string }; Returns: boolean
                            },
+"can_write_work_folder":
+{ Args: { "p_folder": string }; Returns: boolean
+                           },
 "choose_proposal":
 { Args: { "p_proposal_id": string }; Returns: string
                            },
@@ -1352,11 +1802,30 @@ isOneToOne: false
 "create_build_quote_request":
 { Args: { "p_area_m2": number,"p_budget_max_cents": number,"p_budget_min_cents": number,"p_builder_id": string,"p_solution": string,"p_typology": string }; Returns: Json
                            },
+"create_external_project":
+{ Args: { "p_address": string,"p_client_name": string,"p_due_on": string,"p_municipality": string,"p_name": string,"p_stages": Json,"p_starts_on": string,"p_value_cents": number }; Returns: string
+                           },
 "create_family_task":
 { Args: { "p_due": string,"p_family_id": string,"p_owner": string,"p_title": string }; Returns: string
                            },
 "create_quote_request":
 { Args: { "p_category_key": string,"p_description": string,"p_title": string }; Returns: Json
+                           },
+"crew_clock":
+{ Args: { "p_at": string,"p_client_ref": string,"p_kind": string,"p_work_id": string }; Returns: undefined
+                           },
+"crew_find_by_pin":
+{ Args: { "p_pin": string,"p_team_code": string }; Returns: {
+              "crew_member_id": string,"email": string,"user_id": string
+            }[]
+                           },
+"crew_set_pin":
+{ Args: { "p_crew_member_id": string,"p_pin": string }; Returns: boolean
+                           },
+"crew_today":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "builder_name": string,"checked_in_at": string,"crew_member_id": string,"is_lead": boolean,"member_name": string,"municipality": string,"title": string,"today_task": string,"work_id": string
+            }[]
                            },
 "current_actor":
 { Args: Record<PropertyKey, never>; Returns: string
@@ -1366,6 +1835,9 @@ isOneToOne: false
                            },
 "decide_area_access_request":
 { Args: { "p_decision": string,"p_request_id": string,"p_role"?: string }; Returns: undefined
+                           },
+"decide_change_order":
+{ Args: { "p_decision": string,"p_id": string,"p_reason"?: string }; Returns: undefined
                            },
 "decide_eco_offer":
 { Args: { "p_decision": string,"p_offer_id": string,"p_reason"?: string }; Returns: undefined
@@ -1392,7 +1864,13 @@ isOneToOne: false
 "is_area_admin":
 { Args: { "p_area": string }; Returns: boolean
                            },
+"is_builder_manager":
+{ Args: { "p_builder_id": string }; Returns: boolean
+                           },
 "is_builder_member":
+{ Args: { "p_builder_id": string }; Returns: boolean
+                           },
+"is_builder_pro":
 { Args: { "p_builder_id": string }; Returns: boolean
                            },
 "is_family_mediator":
@@ -1407,11 +1885,32 @@ isOneToOne: false
 "is_project_inspector":
 { Args: { "p_project_id": string }; Returns: boolean
                            },
+"is_project_party":
+{ Args: { "p_project_id": string }; Returns: boolean
+                           },
 "is_quote_target":
 { Args: { "p_request_id": string }; Returns: boolean
                            },
+"is_shared_work_photo":
+{ Args: { "p_path": string }; Returns: boolean
+                           },
 "is_superadmin":
 { Args: Record<PropertyKey, never>; Returns: boolean
+                           },
+"is_work_crew":
+{ Args: { "p_work_id": string }; Returns: boolean
+                           },
+"is_work_manager":
+{ Args: { "p_work_id": string }; Returns: boolean
+                           },
+"is_work_manager_folder":
+{ Args: { "p_folder": string }; Returns: boolean
+                           },
+"is_work_party":
+{ Args: { "p_work_id": string }; Returns: boolean
+                           },
+"is_work_writable":
+{ Args: { "p_work_id": string }; Returns: boolean
                            },
 "log_impersonation":
 { Args: { "p_target_id": string }; Returns: string
@@ -1425,11 +1924,36 @@ isOneToOne: false
 "mark_mediator_messages_read":
 { Args: { "p_family_id": string }; Returns: undefined
                            },
+"mark_notifications_read":
+{ Args: { "p_ids"?: (string)[] }; Returns: undefined
+                           },
 "my_builder_id":
+{ Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_crew_member_id":
 { Args: Record<PropertyKey, never>; Returns: string
                            },
 "my_family_id":
 { Args: Record<PropertyKey, never>; Returns: string
+                           },
+"my_plan":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active_works": number,"builder_id": string,"crew_count": number,"current_period_end": string,"ends_at": string,"free_max_crew": number,"free_max_works": number,"has_stripe": boolean,"is_pro": boolean,"plan": string,"price_cents": number,"status": string,"trial_days": number,"trial_ends_at": string,"trial_used": boolean
+            }[]
+                           },
+"my_works":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "active": boolean,"contract_cents": number,"delay_days": number,"deviation_pct": number,"external_project_id": string,"kind": string,"light": string,"municipality": string,"open_entries": number,"pending_change_orders": number,"progress_pct": number,"project_id": string,"received_cents": number,"spent_cents": number,"title": string,"to_receive_cents": number,"today_task": string,"work_id": string,"worst_chapter_key": string,"worst_chapter_pct": number,"writable": boolean
+            }[]
+                           },
+"new_team_code":
+{ Args: { "p_name": string }; Returns: string
+                           },
+"notify":
+{ Args: { "p_kind": string,"p_params": Json,"p_url": string,"p_user_id": string }; Returns: undefined
+                           },
+"notify_builder_managers":
+{ Args: { "p_builder_id": string,"p_kind": string,"p_params": Json,"p_url": string }; Returns: undefined
                            },
 "open_sos_case":
 { Args: { "p_body": string }; Returns: string
@@ -1439,6 +1963,14 @@ isOneToOne: false
                            },
 "pay_booking_simulated":
 { Args: { "p_booking_id": string }; Returns: undefined
+                           },
+"plan_settings":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"pro_subscriptions_summary":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "mrr_cents": number,"price_cents": number,"pro_active": number,"pro_canceled": number,"pro_past_due": number,"pro_trial": number
+            }[]
                            },
 "professional_auto_confirms":
 { Args: { "p_professional_id": string }; Returns: boolean
@@ -1454,6 +1986,9 @@ isOneToOne: false
                            },
 "reject_builder":
 { Args: { "p_builder_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"remind_stale_change_orders":
+{ Args: Record<PropertyKey, never>; Returns: number
                            },
 "report_booking_problem":
 { Args: { "p_body": string,"p_booking_id": string,"p_type": string }; Returns: string
@@ -1473,6 +2008,12 @@ isOneToOne: false
 "resolve_support_case":
 { Args: { "p_case_id": string }; Returns: undefined
                            },
+"seed_cost_plan":
+{ Args: { "p_work_id": string }; Returns: undefined
+                           },
+"send_change_order":
+{ Args: { "p_id": string }; Returns: undefined
+                           },
 "send_family_message":
 { Args: { "p_body": string }; Returns: string
                            },
@@ -1485,11 +2026,17 @@ isOneToOne: false
 "set_area_role":
 { Args: { "p_area": string,"p_role": string,"p_user_id": string }; Returns: undefined
                            },
+"set_builder_subscription":
+{ Args: { "p_actor"?: string,"p_builder_id": string,"p_customer"?: string,"p_ends_at"?: string,"p_period_end"?: string,"p_simulated"?: boolean,"p_status": string,"p_subscription"?: string }; Returns: undefined
+                           },
 "set_family_task_done":
 { Args: { "p_done": boolean,"p_task_id": string }; Returns: undefined
                            },
 "stage_checklist_size":
 { Args: { "p_ord": number }; Returns: number
+                           },
+"stage_gross_cents":
+{ Args: { "p_stage_id": string }; Returns: number
                            },
 "submit_build_quote":
 { Args: { "p_lines": Json,"p_request_id": string,"p_weeks": number }; Returns: string
@@ -1502,6 +2049,38 @@ isOneToOne: false
                            },
 "verify_professional":
 { Args: { "p_checks": (string)[],"p_professional_id": string }; Returns: undefined
+                           },
+"work_actual_by_chapter":
+{ Args: { "p_work_id": string }; Returns: {
+              "actual_cents": number,"chapter_key": string
+            }[]
+                           },
+"work_budget_vs_actual":
+{ Args: { "p_work_id": string }; Returns: {
+              "actual_cents": number,"budget_cents": number,"chapter_key": string,"deviation_pct": number
+            }[]
+                           },
+"work_delay_days":
+{ Args: { "p_work_id": string }; Returns: number
+                           },
+"work_deviation_pct":
+{ Args: { "p_work_id": string }; Returns: number
+                           },
+"work_light":
+{ Args: { "p_delay_days": number,"p_deviation_pct": number }; Returns: string
+                           },
+"work_money":
+{ Args: { "p_work_id": string }; Returns: {
+              "contract_cents": number,"received_cents": number,"spent_cents": number,"to_receive_cents": number
+            }[]
+                           },
+"work_money_internal":
+{ Args: { "p_work_id": string }; Returns: {
+              "contract_cents": number,"received_cents": number,"spent_cents": number,"to_receive_cents": number
+            }[]
+                           },
+"work_progress_pct":
+{ Args: { "p_work_id": string }; Returns: number
                            }
           }
           Enums: {

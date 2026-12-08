@@ -21,7 +21,7 @@ export const AREA_SLUG: Record<Area, string> = { build: "construir", services: "
 
 /** Segmento da rota de cada papel (o admin vive em /admin/<area>). */
 export const ROLE_SLUG: Record<Area, Partial<Record<Role, string>>> = {
-  build: { family: "familia", mediator: "mediadora", builder: "construtor", inspector: "fiscal" },
+  build: { family: "familia", mediator: "mediadora", builder: "construtor", inspector: "fiscal", site_worker: "equipa" },
   services: { client: "cliente", professional: "profissional" },
 };
 
@@ -56,10 +56,14 @@ export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
   ],
   "build.builder": [
     tab("build", "builder", "painel", "chart"),
+    tab("build", "builder", "gestao", "build"),
     tab("build", "builder", "pedidos", "inbox"),
     tab("build", "builder", "perfil", "user"),
     tab("build", "builder", "ofertas-eco", "leaf"),
+    tab("build", "builder", "plano", "star"),
   ],
+  // Equipa de obra: um só ecrã (a obra de hoje).
+  "build.site_worker": [tab("build", "site_worker", "hoje", "build")],
   "build.inspector": [
     tab("build", "inspector", "vistorias", "check"),
     tab("build", "inspector", "relatorios", "doc"),
