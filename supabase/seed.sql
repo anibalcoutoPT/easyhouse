@@ -153,15 +153,15 @@ select s.id, p.id from pro_seed s, public.profiles p
 where s.code = 'p1' and p.email = 'miguel@demo.easyhouse.pt';
 
 -- Avaliações (as do protótipo; sem marcação associada)
-insert into public.service_reviews (professional_id, author_label, punctuality, quality, fair_price, cleanliness, body, created_at)
-select s.id, v.author, 5, 5, 5, 5, v.body, now() - v.ago::interval
+insert into public.service_reviews (professional_id, author_label, scores, body, created_at)
+select s.id, v.author, '{"punctuality":5,"quality":5,"fair_price":5,"cleanliness":5}'::jsonb, v.body, now() - v.ago::interval
 from (values
   ('p1', 'Ana C.',   'Resolveu a fuga em meia hora e explicou o que tinha acontecido.', '12 days'),
   ('p1', 'Luísa P.', 'Muito profissional e preço justo.', '25 days')
 ) as v(code, author, body, ago)
 join pro_seed s on s.code = v.code;
-insert into public.service_reviews (professional_id, author_label, punctuality, quality, fair_price, cleanliness, body, created_at)
-select s.id, null, 5, 5, 5, 5, 'Pontual, explicou tudo e deixou a casa limpa.', now() - interval '20 days'
+insert into public.service_reviews (professional_id, author_label, scores, body, created_at)
+select s.id, null, '{"punctuality":5,"quality":5,"fair_price":5,"cleanliness":5}'::jsonb, 'Pontual, explicou tudo e deixou a casa limpa.', now() - interval '20 days'
 from pro_seed s where s.code not in ('p1', 'p17');
 
 -- Marcações do protótipo (R-301, R-288, R-305, R-299)
@@ -300,11 +300,11 @@ select s.id, p.id from bld_seed s, public.profiles p where s.code = 'c1' and p.e
 
 -- Documentos: alvará IMPIC de todos os ativos; seguro da Ribeiro & Filhos expira em 24 dias (painel).
 insert into public.builder_documents (builder_id, type, number, classes, valid_until, verification_status)
-select b.id, 'licence', 'IMPIC ' || (60000 + row_number() over (order by b.code) * 137), case when b.code = 'c1' then '4' else '3' end,
+select b.id, 'impic_licence', 'IMPIC ' || (60000 + row_number() over (order by b.code) * 137), case when b.code = 'c1' then '4' else '3' end,
        current_date + 400, case when b.status = 'active' then 'valid' else 'pending' end
 from public.builders b;
 insert into public.builder_documents (builder_id, type, number, valid_until, verification_status)
-select b.id, 'insurance', 'RC-' || b.nif, current_date + case when b.code = 'c1' then 24 else 200 end,
+select b.id, 'liability_insurance', 'RC-' || b.nif, current_date + case when b.code = 'c1' then 24 else 200 end,
        case when b.status = 'active' then 'valid' else 'pending' end
 from public.builders b;
 
@@ -319,8 +319,8 @@ cross join (values ('t3', 150, 2025, 1.0, 6, 6), ('t2', 105, 2024, 1.04, 8, 9)) 
 where b.status = 'active';
 
 -- Avaliações publicadas (aval)
-insert into public.builder_reviews (builder_id, author_label, quality, schedule, price, communication, body, created_at)
-select s.id, v.author, v.n, v.n, v.n, v.n, v.body, now() - v.ago * interval '1 day'
+insert into public.builder_reviews (builder_id, author_label, scores, body, created_at)
+select s.id, v.author, jsonb_build_object('quality', v.n, 'schedule', v.n, 'price', v.n, 'communication', v.n), v.body, now() - v.ago * interval '1 day'
 from (values
   ('c1', 'Marta S.', 5, 'Cumpriram o prazo ao dia e explicaram cada fase da obra.', 40),
   ('c1', 'João P.',  4, 'Bom acabamento, pequeno atraso na caixilharia.', 95),
@@ -522,8 +522,8 @@ from public.profiles p where p.email = 'carla@demo.easyhouse.pt';
 
 -- Denúncia D-7: avaliação de 2 estrelas à Atlântico Obras (já contada na nota 4,2 e nas 61 avaliações)
 with r as (
-  insert into public.builder_reviews (builder_id, author_label, quality, schedule, price, communication, body, created_at)
-  select b.id, 'Carlos D.', 2, 2, 2, 2, 'Prometeram começar em março e nunca apareceram.', now() - interval '4 days'
+  insert into public.builder_reviews (builder_id, author_label, scores, body, created_at)
+  select b.id, 'Carlos D.', '{"quality":2,"schedule":2,"price":2,"communication":2}'::jsonb, 'Prometeram começar em março e nunca apareceram.', now() - interval '4 days'
   from public.builders b where b.code = 'c4'
   returning id
 )

@@ -1,0 +1,314 @@
+# Concelhos de Portugal (308) — fonte oficial: CAOP2025, Direção-Geral do Território (DGT)
+# Ficheiro de origem: Areas_Freg_Mun_Dist_Pais_CAOP2025.zip (Areas_Municipio_CAOP2025.csv)
+# https://www.dgterritorio.gov.pt/cartografia/cartografia-tematica/caop
+# CAOP2025 aprovada por despacho de 28-01-2026; Aviso n.º 3502/2026/2, DR 2.ª série n.º 34, 18-02-2026. Descarregado em 2026-12-28.
+# codigo = DICO (dtmn). Regiões autónomas: codigo_distrito 20 (Açores, NUTS I 2) e 30 (Madeira, NUTS I 3); ilha = distrito/ilha da CAOP.
+codigo;codigo_distrito;distrito;concelho;ilha
+0101;01;Aveiro;Águeda;
+0102;01;Aveiro;Albergaria-a-Velha;
+0103;01;Aveiro;Anadia;
+0104;01;Aveiro;Arouca;
+0105;01;Aveiro;Aveiro;
+0106;01;Aveiro;Castelo de Paiva;
+0107;01;Aveiro;Espinho;
+0108;01;Aveiro;Estarreja;
+0109;01;Aveiro;Santa Maria da Feira;
+0110;01;Aveiro;Ílhavo;
+0111;01;Aveiro;Mealhada;
+0112;01;Aveiro;Murtosa;
+0113;01;Aveiro;Oliveira de Azeméis;
+0114;01;Aveiro;Oliveira do Bairro;
+0115;01;Aveiro;Ovar;
+0116;01;Aveiro;São João da Madeira;
+0117;01;Aveiro;Sever do Vouga;
+0118;01;Aveiro;Vagos;
+0119;01;Aveiro;Vale de Cambra;
+0201;02;Beja;Aljustrel;
+0202;02;Beja;Almodôvar;
+0203;02;Beja;Alvito;
+0204;02;Beja;Barrancos;
+0205;02;Beja;Beja;
+0206;02;Beja;Castro Verde;
+0207;02;Beja;Cuba;
+0208;02;Beja;Ferreira do Alentejo;
+0209;02;Beja;Mértola;
+0210;02;Beja;Moura;
+0211;02;Beja;Odemira;
+0212;02;Beja;Ourique;
+0213;02;Beja;Serpa;
+0214;02;Beja;Vidigueira;
+0301;03;Braga;Amares;
+0302;03;Braga;Barcelos;
+0303;03;Braga;Braga;
+0304;03;Braga;Cabeceiras de Basto;
+0305;03;Braga;Celorico de Basto;
+0306;03;Braga;Esposende;
+0307;03;Braga;Fafe;
+0308;03;Braga;Guimarães;
+0309;03;Braga;Póvoa de Lanhoso;
+0310;03;Braga;Terras de Bouro;
+0311;03;Braga;Vieira do Minho;
+0312;03;Braga;Vila Nova de Famalicão;
+0313;03;Braga;Vila Verde;
+0314;03;Braga;Vizela;
+0401;04;Bragança;Alfândega da Fé;
+0402;04;Bragança;Bragança;
+0403;04;Bragança;Carrazeda de Ansiães;
+0404;04;Bragança;Freixo de Espada à Cinta;
+0405;04;Bragança;Macedo de Cavaleiros;
+0406;04;Bragança;Miranda do Douro;
+0407;04;Bragança;Mirandela;
+0408;04;Bragança;Mogadouro;
+0409;04;Bragança;Torre de Moncorvo;
+0410;04;Bragança;Vila Flor;
+0411;04;Bragança;Vimioso;
+0412;04;Bragança;Vinhais;
+0501;05;Castelo Branco;Belmonte;
+0502;05;Castelo Branco;Castelo Branco;
+0503;05;Castelo Branco;Covilhã;
+0504;05;Castelo Branco;Fundão;
+0505;05;Castelo Branco;Idanha-a-Nova;
+0506;05;Castelo Branco;Oleiros;
+0507;05;Castelo Branco;Penamacor;
+0508;05;Castelo Branco;Proença-a-Nova;
+0509;05;Castelo Branco;Sertã;
+0510;05;Castelo Branco;Vila de Rei;
+0511;05;Castelo Branco;Vila Velha de Ródão;
+0601;06;Coimbra;Arganil;
+0602;06;Coimbra;Cantanhede;
+0603;06;Coimbra;Coimbra;
+0604;06;Coimbra;Condeixa-a-Nova;
+0605;06;Coimbra;Figueira da Foz;
+0606;06;Coimbra;Góis;
+0607;06;Coimbra;Lousã;
+0608;06;Coimbra;Mira;
+0609;06;Coimbra;Miranda do Corvo;
+0610;06;Coimbra;Montemor-o-Velho;
+0611;06;Coimbra;Oliveira do Hospital;
+0612;06;Coimbra;Pampilhosa da Serra;
+0613;06;Coimbra;Penacova;
+0614;06;Coimbra;Penela;
+0615;06;Coimbra;Soure;
+0616;06;Coimbra;Tábua;
+0617;06;Coimbra;Vila Nova de Poiares;
+0701;07;Évora;Alandroal;
+0702;07;Évora;Arraiolos;
+0703;07;Évora;Borba;
+0704;07;Évora;Estremoz;
+0705;07;Évora;Évora;
+0706;07;Évora;Montemor-o-Novo;
+0707;07;Évora;Mora;
+0708;07;Évora;Mourão;
+0709;07;Évora;Portel;
+0710;07;Évora;Redondo;
+0711;07;Évora;Reguengos de Monsaraz;
+0712;07;Évora;Vendas Novas;
+0713;07;Évora;Viana do Alentejo;
+0714;07;Évora;Vila Viçosa;
+0801;08;Faro;Albufeira;
+0802;08;Faro;Alcoutim;
+0803;08;Faro;Aljezur;
+0804;08;Faro;Castro Marim;
+0805;08;Faro;Faro;
+0806;08;Faro;Lagoa;
+0807;08;Faro;Lagos;
+0808;08;Faro;Loulé;
+0809;08;Faro;Monchique;
+0810;08;Faro;Olhão;
+0811;08;Faro;Portimão;
+0812;08;Faro;São Brás de Alportel;
+0813;08;Faro;Silves;
+0814;08;Faro;Tavira;
+0815;08;Faro;Vila do Bispo;
+0816;08;Faro;Vila Real de Santo António;
+0901;09;Guarda;Aguiar da Beira;
+0902;09;Guarda;Almeida;
+0903;09;Guarda;Celorico da Beira;
+0904;09;Guarda;Figueira de Castelo Rodrigo;
+0905;09;Guarda;Fornos de Algodres;
+0906;09;Guarda;Gouveia;
+0907;09;Guarda;Guarda;
+0908;09;Guarda;Manteigas;
+0909;09;Guarda;Mêda;
+0910;09;Guarda;Pinhel;
+0911;09;Guarda;Sabugal;
+0912;09;Guarda;Seia;
+0913;09;Guarda;Trancoso;
+0914;09;Guarda;Vila Nova de Foz Côa;
+1001;10;Leiria;Alcobaça;
+1002;10;Leiria;Alvaiázere;
+1003;10;Leiria;Ansião;
+1004;10;Leiria;Batalha;
+1005;10;Leiria;Bombarral;
+1006;10;Leiria;Caldas da Rainha;
+1007;10;Leiria;Castanheira de Pêra;
+1008;10;Leiria;Figueiró dos Vinhos;
+1009;10;Leiria;Leiria;
+1010;10;Leiria;Marinha Grande;
+1011;10;Leiria;Nazaré;
+1012;10;Leiria;Óbidos;
+1013;10;Leiria;Pedrógão Grande;
+1014;10;Leiria;Peniche;
+1015;10;Leiria;Pombal;
+1016;10;Leiria;Porto de Mós;
+1101;11;Lisboa;Alenquer;
+1102;11;Lisboa;Arruda dos Vinhos;
+1103;11;Lisboa;Azambuja;
+1104;11;Lisboa;Cadaval;
+1105;11;Lisboa;Cascais;
+1106;11;Lisboa;Lisboa;
+1107;11;Lisboa;Loures;
+1108;11;Lisboa;Lourinhã;
+1109;11;Lisboa;Mafra;
+1110;11;Lisboa;Oeiras;
+1111;11;Lisboa;Sintra;
+1112;11;Lisboa;Sobral de Monte Agraço;
+1113;11;Lisboa;Torres Vedras;
+1114;11;Lisboa;Vila Franca de Xira;
+1115;11;Lisboa;Amadora;
+1116;11;Lisboa;Odivelas;
+1201;12;Portalegre;Alter do Chão;
+1202;12;Portalegre;Arronches;
+1203;12;Portalegre;Avis;
+1204;12;Portalegre;Campo Maior;
+1205;12;Portalegre;Castelo de Vide;
+1206;12;Portalegre;Crato;
+1207;12;Portalegre;Elvas;
+1208;12;Portalegre;Fronteira;
+1209;12;Portalegre;Gavião;
+1210;12;Portalegre;Marvão;
+1211;12;Portalegre;Monforte;
+1212;12;Portalegre;Nisa;
+1213;12;Portalegre;Ponte de Sor;
+1214;12;Portalegre;Portalegre;
+1215;12;Portalegre;Sousel;
+1301;13;Porto;Amarante;
+1302;13;Porto;Baião;
+1303;13;Porto;Felgueiras;
+1304;13;Porto;Gondomar;
+1305;13;Porto;Lousada;
+1306;13;Porto;Maia;
+1307;13;Porto;Marco de Canaveses;
+1308;13;Porto;Matosinhos;
+1309;13;Porto;Paços de Ferreira;
+1310;13;Porto;Paredes;
+1311;13;Porto;Penafiel;
+1312;13;Porto;Porto;
+1313;13;Porto;Póvoa de Varzim;
+1314;13;Porto;Santo Tirso;
+1315;13;Porto;Valongo;
+1316;13;Porto;Vila do Conde;
+1317;13;Porto;Vila Nova de Gaia;
+1318;13;Porto;Trofa;
+1401;14;Santarém;Abrantes;
+1402;14;Santarém;Alcanena;
+1403;14;Santarém;Almeirim;
+1404;14;Santarém;Alpiarça;
+1405;14;Santarém;Benavente;
+1406;14;Santarém;Cartaxo;
+1407;14;Santarém;Chamusca;
+1408;14;Santarém;Constância;
+1409;14;Santarém;Coruche;
+1410;14;Santarém;Entroncamento;
+1411;14;Santarém;Ferreira do Zêzere;
+1412;14;Santarém;Golegã;
+1413;14;Santarém;Mação;
+1414;14;Santarém;Rio Maior;
+1415;14;Santarém;Salvaterra de Magos;
+1416;14;Santarém;Santarém;
+1417;14;Santarém;Sardoal;
+1418;14;Santarém;Tomar;
+1419;14;Santarém;Torres Novas;
+1420;14;Santarém;Vila Nova da Barquinha;
+1421;14;Santarém;Ourém;
+1501;15;Setúbal;Alcácer do Sal;
+1502;15;Setúbal;Alcochete;
+1503;15;Setúbal;Almada;
+1504;15;Setúbal;Barreiro;
+1505;15;Setúbal;Grândola;
+1506;15;Setúbal;Moita;
+1507;15;Setúbal;Montijo;
+1508;15;Setúbal;Palmela;
+1509;15;Setúbal;Santiago do Cacém;
+1510;15;Setúbal;Seixal;
+1511;15;Setúbal;Sesimbra;
+1512;15;Setúbal;Setúbal;
+1513;15;Setúbal;Sines;
+1601;16;Viana do Castelo;Arcos de Valdevez;
+1602;16;Viana do Castelo;Caminha;
+1603;16;Viana do Castelo;Melgaço;
+1604;16;Viana do Castelo;Monção;
+1605;16;Viana do Castelo;Paredes de Coura;
+1606;16;Viana do Castelo;Ponte da Barca;
+1607;16;Viana do Castelo;Ponte de Lima;
+1608;16;Viana do Castelo;Valença;
+1609;16;Viana do Castelo;Viana do Castelo;
+1610;16;Viana do Castelo;Vila Nova de Cerveira;
+1701;17;Vila Real;Alijó;
+1702;17;Vila Real;Boticas;
+1703;17;Vila Real;Chaves;
+1704;17;Vila Real;Mesão Frio;
+1705;17;Vila Real;Mondim de Basto;
+1706;17;Vila Real;Montalegre;
+1707;17;Vila Real;Murça;
+1708;17;Vila Real;Peso da Régua;
+1709;17;Vila Real;Ribeira de Pena;
+1710;17;Vila Real;Sabrosa;
+1711;17;Vila Real;Santa Marta de Penaguião;
+1712;17;Vila Real;Valpaços;
+1713;17;Vila Real;Vila Pouca de Aguiar;
+1714;17;Vila Real;Vila Real;
+1801;18;Viseu;Armamar;
+1802;18;Viseu;Carregal do Sal;
+1803;18;Viseu;Castro Daire;
+1804;18;Viseu;Cinfães;
+1805;18;Viseu;Lamego;
+1806;18;Viseu;Mangualde;
+1807;18;Viseu;Moimenta da Beira;
+1808;18;Viseu;Mortágua;
+1809;18;Viseu;Nelas;
+1810;18;Viseu;Oliveira de Frades;
+1811;18;Viseu;Penalva do Castelo;
+1812;18;Viseu;Penedono;
+1813;18;Viseu;Resende;
+1814;18;Viseu;Santa Comba Dão;
+1815;18;Viseu;São João da Pesqueira;
+1816;18;Viseu;São Pedro do Sul;
+1817;18;Viseu;Sátão;
+1818;18;Viseu;Sernancelhe;
+1819;18;Viseu;Tabuaço;
+1820;18;Viseu;Tarouca;
+1821;18;Viseu;Tondela;
+1822;18;Viseu;Vila Nova de Paiva;
+1823;18;Viseu;Viseu;
+1824;18;Viseu;Vouzela;
+3101;30;Madeira;Calheta;Ilha da Madeira
+3102;30;Madeira;Câmara de Lobos;Ilha da Madeira
+3103;30;Madeira;Funchal;Ilha da Madeira
+3104;30;Madeira;Machico;Ilha da Madeira
+3105;30;Madeira;Ponta do Sol;Ilha da Madeira
+3106;30;Madeira;Porto Moniz;Ilha da Madeira
+3107;30;Madeira;Ribeira Brava;Ilha da Madeira
+3108;30;Madeira;Santa Cruz;Ilha da Madeira
+3109;30;Madeira;Santana;Ilha da Madeira
+3110;30;Madeira;São Vicente;Ilha da Madeira
+3201;30;Madeira;Porto Santo;Ilha de Porto Santo
+4101;20;Açores;Vila do Porto;Ilha de Santa Maria
+4201;20;Açores;Lagoa;Ilha de São Miguel
+4202;20;Açores;Nordeste;Ilha de São Miguel
+4203;20;Açores;Ponta Delgada;Ilha de São Miguel
+4204;20;Açores;Povoação;Ilha de São Miguel
+4205;20;Açores;Ribeira Grande;Ilha de São Miguel
+4206;20;Açores;Vila Franca do Campo;Ilha de São Miguel
+4301;20;Açores;Angra do Heroísmo;Ilha Terceira
+4302;20;Açores;Praia da Vitória;Ilha Terceira
+4401;20;Açores;Santa Cruz da Graciosa;Ilha da Graciosa
+4501;20;Açores;Calheta de São Jorge;Ilha de São Jorge
+4502;20;Açores;Velas;Ilha de São Jorge
+4601;20;Açores;Lajes do Pico;Ilha do Pico
+4602;20;Açores;Madalena;Ilha do Pico
+4603;20;Açores;São Roque do Pico;Ilha do Pico
+4701;20;Açores;Horta;Ilha do Faial
+4801;20;Açores;Lajes das Flores;Ilha das Flores
+4802;20;Açores;Santa Cruz das Flores;Ilha das Flores
+4901;20;Açores;Corvo;Ilha do Corvo

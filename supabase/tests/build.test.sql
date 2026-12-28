@@ -241,18 +241,18 @@ select lives_ok($$ select public.accept_build_quote(pg_temp.v('new_req')) $$, 'F
 -- ---------------------------------------------------------------------------
 -- Avaliações
 -- ---------------------------------------------------------------------------
-select lives_ok($$ insert into public.builder_reviews (builder_id, quote_request_id, author_label, quality, schedule, price, communication, body)
-  values (pg_temp.v('c2'), pg_temp.v('new_req'), 'Falso', 5, 4, 5, 4, 'Obra bem executada.') $$, 'Família avalia o construtor do orçamento aceite');
+select lives_ok($$ insert into public.builder_reviews (builder_id, quote_request_id, author_label, scores, body)
+  values (pg_temp.v('c2'), pg_temp.v('new_req'), 'Falso', '{"quality":5,"schedule":4,"price":5,"communication":4}', 'Obra bem executada.') $$, 'Família avalia o construtor do orçamento aceite');
 select is((select builder_id from public.builder_reviews where quote_request_id = pg_temp.v('new_req')), pg_temp.v('c1'),
   'Avaliação fica no construtor do pedido, não no que o browser envia');
-select throws_ok($$ insert into public.builder_reviews (builder_id, quote_request_id, author_label, quality, schedule, price, communication)
-  values (pg_temp.v('c3'), pg_temp.v('p1042'), 'x', 5, 5, 5, 5) $$, 'build.err.reviewNotAllowed', 'Só avalia orçamentos aceites');
+select throws_ok($$ insert into public.builder_reviews (builder_id, quote_request_id, author_label, scores)
+  values (pg_temp.v('c3'), pg_temp.v('p1042'), 'x', '{"quality":5,"schedule":5,"price":5,"communication":5}') $$, 'build.err.reviewNotAllowed', 'Só avalia orçamentos aceites');
 
 select pg_temp.login_as('paulo@demo.easyhouse.pt');
 select is((select reviews_count from public.builders where code = 'c1'), 39, 'Média e número de avaliações atualizados');
 select is(pg_temp.affected($$ update public.builder_reviews set reply = 'Obrigado!' where quote_request_id = pg_temp.v('new_req') $$), 1,
   'Construtor responde à avaliação');
-select throws_ok($$ update public.builder_reviews set quality = 1 where quote_request_id = pg_temp.v('new_req') $$,
+select throws_ok($$ update public.builder_reviews set scores = '{"quality":1,"schedule":1,"price":1,"communication":1}' where quote_request_id = pg_temp.v('new_req') $$,
   'build.err.forbiddenField', 'Construtor só responde, não altera a avaliação');
 
 -- ---------------------------------------------------------------------------

@@ -219,14 +219,14 @@ isOneToOne: false
                   ]
                 },"build_solutions": {
                   Row: {
-                    "energy_class": string,"key": string,"kwh_m2_year": number,"months": number,"price_m2_cents": number,"sort": number
+                    "active": boolean,"energy_class": string,"key": string,"kwh_m2_year": number,"months": number,"price_m2_cents": number,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "energy_class": string,"key": string,"kwh_m2_year": number,"months": number,"price_m2_cents": number,"sort"?: number
+                    "active"?: boolean,"energy_class": string,"key": string,"kwh_m2_year": number,"months": number,"price_m2_cents": number,"sort"?: number
                   }
                   Update: {
-                    "energy_class"?: string,"key"?: string,"kwh_m2_year"?: number,"months"?: number,"price_m2_cents"?: number,"sort"?: number
+                    "active"?: boolean,"energy_class"?: string,"key"?: string,"kwh_m2_year"?: number,"months"?: number,"price_m2_cents"?: number,"sort"?: number
                   }
                   Relationships: [
                     
@@ -285,14 +285,14 @@ isOneToOne: true
                   ]
                 },"builder_reviews": {
                   Row: {
-                    "author_id": string | null,"author_label": string | null,"body": string | null,"builder_id": string,"communication": number,"created_at": string,"family_id": string | null,"id": string,"price": number,"quality": number,"quote_request_id": string | null,"reply": string | null,"schedule": number,"status": string,"updated_at": string
+                    "author_id": string | null,"author_label": string | null,"body": string | null,"builder_id": string,"created_at": string,"family_id": string | null,"id": string,"quote_request_id": string | null,"reply": string | null,"scores": NonNullable<Json>,"stars": number | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_id"?: string | null,"author_label"?: string | null,"body"?: string | null,"builder_id": string,"communication": number,"created_at"?: string,"family_id"?: string | null,"id"?: string,"price": number,"quality": number,"quote_request_id"?: string | null,"reply"?: string | null,"schedule": number,"status"?: string,"updated_at"?: string
+                    "author_id"?: string | null,"author_label"?: string | null,"body"?: string | null,"builder_id": string,"created_at"?: string,"family_id"?: string | null,"id"?: string,"quote_request_id"?: string | null,"reply"?: string | null,"scores"?: NonNullable<Json>,"stars"?: never,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "author_id"?: string | null,"author_label"?: string | null,"body"?: string | null,"builder_id"?: string,"communication"?: number,"created_at"?: string,"family_id"?: string | null,"id"?: string,"price"?: number,"quality"?: number,"quote_request_id"?: string | null,"reply"?: string | null,"schedule"?: number,"status"?: string,"updated_at"?: string
+                    "author_id"?: string | null,"author_label"?: string | null,"body"?: string | null,"builder_id"?: string,"created_at"?: string,"family_id"?: string | null,"id"?: string,"quote_request_id"?: string | null,"reply"?: string | null,"scores"?: NonNullable<Json>,"stars"?: never,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -358,6 +358,90 @@ isOneToOne: true
       columns: ["verified_by"]
 isOneToOne: false
       referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"catalog_items": {
+                  Row: {
+                    "active": boolean,"created_at": string,"extra": NonNullable<Json>,"id": string,"key": string,"labels": NonNullable<Json>,"list_key": string,"parent_id": string | null,"sort_order": number,"synonyms": (string)[],"updated_at": string,"updated_by": string | null
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"created_at"?: string,"extra"?: NonNullable<Json>,"id"?: string,"key": string,"labels": NonNullable<Json>,"list_key": string,"parent_id"?: string | null,"sort_order"?: number,"synonyms"?: (string)[],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Update: {
+                    "active"?: boolean,"created_at"?: string,"extra"?: NonNullable<Json>,"id"?: string,"key"?: string,"labels"?: NonNullable<Json>,"list_key"?: string,"parent_id"?: string | null,"sort_order"?: number,"synonyms"?: (string)[],"updated_at"?: string,"updated_by"?: string | null
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "catalog_items_list_key_fkey"
+      columns: ["list_key"]
+isOneToOne: false
+      referencedRelation: "catalog_lists"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "catalog_items_parent_id_fkey"
+      columns: ["parent_id"]
+isOneToOne: false
+      referencedRelation: "catalog_items"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "catalog_items_updated_by_fkey"
+      columns: ["updated_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"catalog_lists": {
+                  Row: {
+                    "allow_suggestions": boolean,"allow_synonyms": boolean,"area": string,"created_at": string,"description_pt": string,"extra_fields": NonNullable<Json>,"key": string,"kind": string,"name_pt": string,"owner_role": string,"parent_list_key": string | null,"sort_order": number,"sum_rule": Json | null,"updated_at": string,"used_by": (string)[]
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "allow_suggestions"?: boolean,"allow_synonyms"?: boolean,"area": string,"created_at"?: string,"description_pt"?: string,"extra_fields"?: NonNullable<Json>,"key": string,"kind": string,"name_pt": string,"owner_role": string,"parent_list_key"?: string | null,"sort_order"?: number,"sum_rule"?: Json | null,"updated_at"?: string,"used_by"?: (string)[]
+                  }
+                  Update: {
+                    "allow_suggestions"?: boolean,"allow_synonyms"?: boolean,"area"?: string,"created_at"?: string,"description_pt"?: string,"extra_fields"?: NonNullable<Json>,"key"?: string,"kind"?: string,"name_pt"?: string,"owner_role"?: string,"parent_list_key"?: string | null,"sort_order"?: number,"sum_rule"?: Json | null,"updated_at"?: string,"used_by"?: (string)[]
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "catalog_lists_parent_list_key_fkey"
+      columns: ["parent_list_key"]
+isOneToOne: false
+      referencedRelation: "catalog_lists"
+      referencedColumns: ["key"]
+    }
+                  ]
+                },"catalog_suggestions": {
+                  Row: {
+                    "created_at": string,"handled_at": string | null,"handled_by": string | null,"id": string,"lang": string,"last_requested_at": string,"list_key": string,"merged_into": string | null,"normalized": string,"status": string,"text": string,"times_requested": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"lang"?: string,"last_requested_at"?: string,"list_key": string,"merged_into"?: string | null,"normalized": string,"status"?: string,"text": string,"times_requested"?: number
+                  }
+                  Update: {
+                    "created_at"?: string,"handled_at"?: string | null,"handled_by"?: string | null,"id"?: string,"lang"?: string,"last_requested_at"?: string,"list_key"?: string,"merged_into"?: string | null,"normalized"?: string,"status"?: string,"text"?: string,"times_requested"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "catalog_suggestions_handled_by_fkey"
+      columns: ["handled_by"]
+isOneToOne: false
+      referencedRelation: "profiles"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "catalog_suggestions_list_key_fkey"
+      columns: ["list_key"]
+isOneToOne: false
+      referencedRelation: "catalog_lists"
+      referencedColumns: ["key"]
+    },{
+      foreignKeyName: "catalog_suggestions_merged_into_fkey"
+      columns: ["merged_into"]
+isOneToOne: false
+      referencedRelation: "catalog_items"
       referencedColumns: ["id"]
     }
                   ]
@@ -568,6 +652,20 @@ isOneToOne: true
       referencedRelation: "crew_members"
       referencedColumns: ["id"]
     }
+                  ]
+                },"districts": {
+                  Row: {
+                    "active": boolean,"code": string,"name": string,"sort_order": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"name": string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"name"?: string,"sort_order"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    
                   ]
                 },"eco_offers": {
                   Row: {
@@ -857,14 +955,14 @@ isOneToOne: false
                   ]
                 },"inspections": {
                   Row: {
-                    "assessment": string | null,"checklist": NonNullable<Json>,"created_at": string,"decided_at": string | null,"id": string,"inspector_id": string | null,"photos": (string)[],"project_id": string,"requested_at": string,"requested_by": string | null,"stage_id": string,"status": string,"updated_at": string,"visit_due_at": string
+                    "assessment": string | null,"checklist": NonNullable<Json>,"checklist_keys": (string)[],"created_at": string,"decided_at": string | null,"id": string,"inspector_id": string | null,"photos": (string)[],"project_id": string,"requested_at": string,"requested_by": string | null,"stage_id": string,"status": string,"updated_at": string,"visit_due_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "assessment"?: string | null,"checklist"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"id"?: string,"inspector_id"?: string | null,"photos"?: (string)[],"project_id": string,"requested_at"?: string,"requested_by"?: string | null,"stage_id": string,"status"?: string,"updated_at"?: string,"visit_due_at": string
+                    "assessment"?: string | null,"checklist"?: NonNullable<Json>,"checklist_keys"?: (string)[],"created_at"?: string,"decided_at"?: string | null,"id"?: string,"inspector_id"?: string | null,"photos"?: (string)[],"project_id": string,"requested_at"?: string,"requested_by"?: string | null,"stage_id": string,"status"?: string,"updated_at"?: string,"visit_due_at": string
                   }
                   Update: {
-                    "assessment"?: string | null,"checklist"?: NonNullable<Json>,"created_at"?: string,"decided_at"?: string | null,"id"?: string,"inspector_id"?: string | null,"photos"?: (string)[],"project_id"?: string,"requested_at"?: string,"requested_by"?: string | null,"stage_id"?: string,"status"?: string,"updated_at"?: string,"visit_due_at"?: string
+                    "assessment"?: string | null,"checklist"?: NonNullable<Json>,"checklist_keys"?: (string)[],"created_at"?: string,"decided_at"?: string | null,"id"?: string,"inspector_id"?: string | null,"photos"?: (string)[],"project_id"?: string,"requested_at"?: string,"requested_by"?: string | null,"stage_id"?: string,"status"?: string,"updated_at"?: string,"visit_due_at"?: string
                   }
                   Relationships: [
                     {
@@ -917,6 +1015,26 @@ isOneToOne: false
 isOneToOne: false
       referencedRelation: "profiles"
       referencedColumns: ["id"]
+    }
+                  ]
+                },"municipalities": {
+                  Row: {
+                    "active": boolean,"code": string,"district_code": string,"island": string | null,"name": string,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "active"?: boolean,"code": string,"district_code": string,"island"?: string | null,"name": string,"updated_at"?: string
+                  }
+                  Update: {
+                    "active"?: boolean,"code"?: string,"district_code"?: string,"island"?: string | null,"name"?: string,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "municipalities_district_code_fkey"
+      columns: ["district_code"]
+isOneToOne: false
+      referencedRelation: "districts"
+      referencedColumns: ["code"]
     }
                   ]
                 },"notifications": {
@@ -1119,14 +1237,14 @@ isOneToOne: false
                   ]
                 },"quote_chapters": {
                   Row: {
-                    "key": string,"share": number,"sort": number
+                    "active": boolean,"key": string,"share": number,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "key": string,"share": number,"sort": number
+                    "active"?: boolean,"key": string,"share": number,"sort": number
                   }
                   Update: {
-                    "key"?: string,"share"?: number,"sort"?: number
+                    "active"?: boolean,"key"?: string,"share"?: number,"sort"?: number
                   }
                   Relationships: [
                     
@@ -1261,14 +1379,14 @@ isOneToOne: false
                   ]
                 },"room_problems": {
                   Row: {
-                    "category_key": string,"key": string,"room_key": string,"sort": number
+                    "active": boolean,"category_key": string,"key": string,"room_key": string,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_key": string,"key": string,"room_key": string,"sort": number
+                    "active"?: boolean,"category_key": string,"key": string,"room_key": string,"sort": number
                   }
                   Update: {
-                    "category_key"?: string,"key"?: string,"room_key"?: string,"sort"?: number
+                    "active"?: boolean,"category_key"?: string,"key"?: string,"room_key"?: string,"sort"?: number
                   }
                   Relationships: [
                     {
@@ -1301,14 +1419,14 @@ isOneToOne: false
                   ]
                 },"service_catalog": {
                   Row: {
-                    "category_key": string,"key": string,"ref_price_cents": number,"sort": number
+                    "active": boolean,"category_key": string,"key": string,"ref_price_cents": number,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_key": string,"key": string,"ref_price_cents": number,"sort": number
+                    "active"?: boolean,"category_key": string,"key": string,"ref_price_cents": number,"sort": number
                   }
                   Update: {
-                    "category_key"?: string,"key"?: string,"ref_price_cents"?: number,"sort"?: number
+                    "active"?: boolean,"category_key"?: string,"key"?: string,"ref_price_cents"?: number,"sort"?: number
                   }
                   Relationships: [
                     {
@@ -1321,14 +1439,14 @@ isOneToOne: false
                   ]
                 },"service_categories": {
                   Row: {
-                    "key": string,"sort": number
+                    "active": boolean,"key": string,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "key": string,"sort": number
+                    "active"?: boolean,"key": string,"sort": number
                   }
                   Update: {
-                    "key"?: string,"sort"?: number
+                    "active"?: boolean,"key"?: string,"sort"?: number
                   }
                   Relationships: [
                     
@@ -1439,14 +1557,14 @@ isOneToOne: false
                   ]
                 },"service_reviews": {
                   Row: {
-                    "author_label": string | null,"body": string,"booking_id": string | null,"cleanliness": number,"client_id": string | null,"created_at": string,"fair_price": number,"id": string,"professional_id": string,"punctuality": number,"quality": number,"reply": string | null,"status": string,"updated_at": string
+                    "author_label": string | null,"body": string,"booking_id": string | null,"client_id": string | null,"created_at": string,"id": string,"professional_id": string,"reply": string | null,"scores": NonNullable<Json>,"stars": number | null,"status": string,"updated_at": string
                   }
                   ComputedFields: never
                   Insert: {
-                    "author_label"?: string | null,"body"?: string,"booking_id"?: string | null,"cleanliness": number,"client_id"?: string | null,"created_at"?: string,"fair_price": number,"id"?: string,"professional_id": string,"punctuality": number,"quality": number,"reply"?: string | null,"status"?: string,"updated_at"?: string
+                    "author_label"?: string | null,"body"?: string,"booking_id"?: string | null,"client_id"?: string | null,"created_at"?: string,"id"?: string,"professional_id": string,"reply"?: string | null,"scores"?: NonNullable<Json>,"stars"?: never,"status"?: string,"updated_at"?: string
                   }
                   Update: {
-                    "author_label"?: string | null,"body"?: string,"booking_id"?: string | null,"cleanliness"?: number,"client_id"?: string | null,"created_at"?: string,"fair_price"?: number,"id"?: string,"professional_id"?: string,"punctuality"?: number,"quality"?: number,"reply"?: string | null,"status"?: string,"updated_at"?: string
+                    "author_label"?: string | null,"body"?: string,"booking_id"?: string | null,"client_id"?: string | null,"created_at"?: string,"id"?: string,"professional_id"?: string,"reply"?: string | null,"scores"?: NonNullable<Json>,"stars"?: never,"status"?: string,"updated_at"?: string
                   }
                   Relationships: [
                     {
@@ -1665,14 +1783,14 @@ isOneToOne: false
                   ]
                 },"urgency_types": {
                   Row: {
-                    "category_key": string,"key": string,"sort": number
+                    "active": boolean,"category_key": string,"key": string,"sort": number
                   }
                   ComputedFields: never
                   Insert: {
-                    "category_key": string,"key": string,"sort": number
+                    "active"?: boolean,"category_key": string,"key": string,"sort": number
                   }
                   Update: {
-                    "category_key"?: string,"key"?: string,"sort"?: number
+                    "active"?: boolean,"category_key"?: string,"key"?: string,"sort"?: number
                   }
                   Relationships: [
                     {
@@ -1746,6 +1864,9 @@ isOneToOne: false
 "booking_transition":
 { Args: { "p_booking_id": string,"p_to": string }; Returns: undefined
                            },
+"can_manage_list":
+{ Args: { "p_list_key": string }; Returns: boolean
+                           },
 "can_see_family":
 { Args: { "p_family_id": string }; Returns: boolean
                            },
@@ -1767,6 +1888,57 @@ isOneToOne: false
 "can_write_work_folder":
 { Args: { "p_folder": string }; Returns: boolean
                            },
+"catalog_count_uses":
+{ Args: { "p_list_key": string }; Returns: {
+              "key": string,"uses": number
+            }[]
+                           },
+"catalog_delete_item":
+{ Args: { "p_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"catalog_extra_error":
+{ Args: { "p_extra": Json,"p_fields": Json }; Returns: string
+                           },
+"catalog_handle_suggestion":
+{ Args: { "p_action": string,"p_id": string,"p_item_id"?: string,"p_labels"?: Json }; Returns: string
+                           },
+"catalog_label":
+{ Args: { "p_item_id": string,"p_lang": string }; Returns: string
+                           },
+"catalog_list":
+{ Args: { "p_lang"?: string,"p_list_key": string }; Returns: {
+              "extra": Json,"id": string,"key": string,"label": string,"parent_key": string,"sort_order": number,"synonyms": (string)[]
+            }[]
+                           },
+"catalog_move_item":
+{ Args: { "p_direction": number,"p_id": string,"p_reason"?: string }; Returns: undefined
+                           },
+"catalog_normalize":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"catalog_save_item":
+{ Args: { "p_active"?: boolean,"p_extra"?: Json,"p_id": string,"p_labels": Json,"p_list_key": string,"p_parent_id"?: string,"p_reason"?: string,"p_synonyms"?: (string)[] }; Returns: string
+                           },
+"catalog_set_reason":
+{ Args: { "p_reason": string }; Returns: undefined
+                           },
+"catalog_slug":
+{ Args: { "p_text": string }; Returns: string
+                           },
+"catalog_snapshot":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"catalog_suggest":
+{ Args: { "p_lang"?: string,"p_list_key": string,"p_text": string }; Returns: Json
+                           },
+"catalog_update_extras":
+{ Args: { "p_changes": Json,"p_list_key": string,"p_reason"?: string }; Returns: number
+                           },
+"catalog_usage":
+{ Args: { "p_list_key": string }; Returns: {
+              "item_id": string,"key": string,"uses": number
+            }[]
+                           },
 "choose_proposal":
 { Args: { "p_proposal_id": string }; Returns: string
                            },
@@ -1777,6 +1949,7 @@ isOneToOne: false
 { Args: { "p_assessment": string,"p_checklist": Json,"p_inspection_id": string,"p_photos": (string)[],"p_status": string }; Returns: {
               "assessment": string | null,
 "checklist": NonNullable<Json>,
+"checklist_keys": (string)[],
 "created_at": string,
 "decided_at": string | null,
 "id": string,
@@ -1807,6 +1980,9 @@ isOneToOne: false
                            },
 "create_family_task":
 { Args: { "p_due": string,"p_family_id": string,"p_owner": string,"p_title": string }; Returns: string
+                           },
+"create_project_stages":
+{ Args: { "p_project_id": string }; Returns: number
                            },
 "create_quote_request":
 { Args: { "p_category_key": string,"p_description": string,"p_title": string }; Returns: Json
@@ -1855,6 +2031,9 @@ isOneToOne: false
                            },
 "has_role":
 { Args: { "p_area": string,"p_roles": (string)[] }; Returns: boolean
+                           },
+"import_territory":
+{ Args: { "p_rows": Json }; Returns: Json
                            },
 "inspection_reports":
 { Args: { "p_project_id"?: string }; Returns: {
@@ -2012,6 +2191,9 @@ isOneToOne: false
                            },
 "resolve_support_case":
 { Args: { "p_case_id": string }; Returns: undefined
+                           },
+"review_stars":
+{ Args: { "p_scores": Json }; Returns: number
                            },
 "seed_cost_plan":
 { Args: { "p_work_id": string }; Returns: undefined
