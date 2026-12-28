@@ -1,7 +1,7 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { PRICE_FACTORS, type BookingStatus } from "@easyhouse/shared";
+import { PRICE_FACTORS, reviewScoresSchema, type BookingStatus } from "@easyhouse/shared";
 import { createClient } from "@/lib/supabase/server";
 import { getAccess } from "@/lib/access";
 import { getMyProfessional } from "@/lib/services/data";
@@ -96,10 +96,7 @@ export async function reportProblem(bookingId: string, type: "contact" | "guaran
 
 const reviewSchema = z.object({
   bookingId: z.string().uuid(),
-  punctuality: z.number().int().min(1).max(5),
-  quality: z.number().int().min(1).max(5),
-  fairPrice: z.number().int().min(1).max(5),
-  cleanliness: z.number().int().min(1).max(5),
+  scores: reviewScoresSchema, // critérios da lista "Critérios de avaliação" (Serviços)
   body: z.string().max(2000),
 });
 
@@ -116,10 +113,7 @@ export async function submitReview(input: z.input<typeof reviewSchema>): Promise
     booking_id: v.bookingId,
     client_id: me.userId,
     professional_id: b.professional_id,
-    punctuality: v.punctuality,
-    quality: v.quality,
-    fair_price: v.fairPrice,
-    cleanliness: v.cleanliness,
+    scores: v.scores,
     body: v.body.trim(),
   });
   if (error) return { ok: false, error: errKey(error) };

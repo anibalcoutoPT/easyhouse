@@ -1,11 +1,11 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { getLocales } from "expo-localization";
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { DEFAULT_LOCALE, isLocale, t as translate, type Locale, type MessageKey } from "@easyhouse/i18n";
+import { DEFAULT_LOCALE, toLocale, t as translate, type Locale, type MessageKey } from "@easyhouse/i18n";
 
 const KEY = "easyhouse-lang";
-const deviceLocale = getLocales()[0]?.languageCode;
-const initial: Locale = isLocale(deviceLocale) ? deviceLocale : DEFAULT_LOCALE;
+const device = getLocales()[0];
+const initial: Locale = toLocale(device?.languageTag) ?? toLocale(device?.languageCode) ?? DEFAULT_LOCALE;
 
 const I18nContext = createContext<{
   locale: Locale;
@@ -20,7 +20,8 @@ export function I18nProvider({ children }: { children: ReactNode }) {
   // Recupera a escolha guardada (uma vez, ao abrir a app)
   useEffect(() => {
     AsyncStorage.getItem(KEY).then((v) => {
-      if (isLocale(v)) setLocaleState(v);
+      const l = toLocale(v);
+      if (l) setLocaleState(l);
     });
   }, []);
 

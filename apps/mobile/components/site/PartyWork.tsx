@@ -8,6 +8,7 @@ import { useColors } from "@/lib/theme";
 import { fdate } from "@/lib/data/build-labels";
 import { changeOrders, decideChangeOrder, errKey, photoUrls, sharedDiary, type PartyWork } from "@/lib/data/site";
 import { Badge, Button, Field, Loading, Note, Panel, Row, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // Família, mediadora e fiscal (ecrãs 10 e 11): trabalhos a mais enviados e diário partilhado de uma obra.
 // Só a família decide (a BD confirma). Nunca há custos internos: o RLS só devolve o que é partilhado.
@@ -15,6 +16,7 @@ const BADGE = { draft: undefined, sent: "warn", approved: "eco", refused: "bad" 
 
 export function PartyWorkPanels({ w, canDecide, onChanged }: { w: PartyWork; canDecide: boolean; onChanged?: () => void }) {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const data = useLoad(async () => {
     const [items, diary] = await Promise.all([changeOrders(w.work_id), sharedDiary(w.work_id)]);
@@ -38,7 +40,7 @@ export function PartyWorkPanels({ w, canDecide, onChanged }: { w: PartyWork; can
             </Row>
             {co.photo_path && urls[co.photo_path] ? <Image source={{ uri: urls[co.photo_path] }} style={s.photo} /> : null}
             <T size={17} weight="semibold">{co.description}</T>
-            <Note>{t("site.extra.days", { n: co.extra_days })} · {t(`build.chapter.${co.chapter_key}` as MessageKey)}</Note>
+            <Note>{t("site.extra.days", { n: co.extra_days })} · {cat.label("quote_chapters", co.chapter_key)}</Note>
             {co.refusal_reason ? <T tone="bad">{co.refusal_reason}</T> : null}
             {canDecide && co.status === "sent" && <Decide id={co.id} onDone={() => { data.reload(); onChanged?.(); }} />}
           </View>

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { STAGE_CHECKLIST, platformRevenue } from "./casa-garantida.ts";
+import { platformRevenue } from "./casa-garantida.ts";
 import { stageApprovalMovements } from "./fees.ts";
 
 // Obra da Ana no seed: 124 000 €, etapas 10/15/20/15/15/15/10 %, mediação 2 %, sucesso 1,5 %.
@@ -31,6 +31,3 @@ test("a obra inteira rende 2 % + 1,5 % do contrato", () => {
   assert.equal(r.successCents, 186_000);
 });
 
-test("checklist com o número de pontos da BD (stage_checklist_size)", () => {
-  assert.deepEqual(Object.values(STAGE_CHECKLIST).map((c) => c.length), [3, 3, 3, 4, 3, 3, 3]);
-});

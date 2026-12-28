@@ -1,5 +1,5 @@
 import "server-only";
-import { t as translate, isLocale, DEFAULT_LOCALE, type MessageKey } from "@easyhouse/i18n";
+import { t as translate, toLocale, DEFAULT_LOCALE, type MessageKey } from "@easyhouse/i18n";
 import { createServiceClient } from "@/lib/supabase/server";
 
 // Remetente das notificações push (servidor, service role). Reclama os avisos ainda por enviar
@@ -27,7 +27,7 @@ export async function flushPush(): Promise<{ claimed: number; sent: number; remo
     db.from("push_tokens").select("token, user_id").in("user_id", users),
     db.from("profiles").select("id, locale").in("id", users),
   ]);
-  const locale = new Map((profiles ?? []).map((p) => [p.id as string, isLocale(p.locale) ? p.locale : DEFAULT_LOCALE]));
+  const locale = new Map((profiles ?? []).map((p) => [p.id as string, toLocale(p.locale) ?? DEFAULT_LOCALE]));
   const messages = list.flatMap((n) => {
     const lang = locale.get(n.user_id) ?? DEFAULT_LOCALE;
     const body = translate(n.kind as MessageKey, lang, n.params ?? {});

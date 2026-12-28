@@ -1,12 +1,14 @@
 import { getLocale, getT } from "@/lib/i18n";
-import { getCatalog, listClientQuoteRequests, listProfessionalCards } from "@/lib/services/data";
+import { getServicesCatalog, listClientQuoteRequests, listProfessionalCards } from "@/lib/services/data";
 import { eur } from "@/lib/services/labels";
 import { Stars } from "@/components/services/bits";
-import { ChooseButton, NewQuoteForm } from "./QuoteForms";
+import { ChooseButton, NewQuoteForm } from "./QuoteForms";
+import { getCatalog } from "@/lib/catalog";
 
 // /servicos/cliente/orcamentos — V.serv_cliente_orcamentos
 export default async function Page() {
-  const [t, locale, catalog, requests] = await Promise.all([getT(), getLocale(), getCatalog(), listClientQuoteRequests()]);
+  const [t, locale, catalog, requests] = await Promise.all([getT(), getLocale(), getServicesCatalog(), listClientQuoteRequests()]);
+  const cat = await getCatalog();
   const proIds = [...new Set(requests.flatMap((r) => r.proposals.map((p) => p.professional_id)))];
   const pros = new Map((proIds.length ? await listProfessionalCards({ ids: proIds }) : []).map((p) => [p.id, p]));
   const date = (iso: string) => new Date(iso).toLocaleDateString("pt-PT", { day: "2-digit", month: "2-digit", timeZone: "Europe/Lisbon" });
@@ -24,7 +26,7 @@ export default async function Page() {
                 <h2 style={{ margin: 0 }}>{r.title}</h2>
                 <div className="meta">
                   {t("services.quoteMeta", {
-                    cat: t(`profession.${r.category_key}`),
+                    cat: cat.label("service_categories", r.category_key),
                     date: date(r.created_at),
                     sent: t(r.targets.length === 1 ? "services.count.one" : "services.count.other", { n: r.targets.length }),
                   })}

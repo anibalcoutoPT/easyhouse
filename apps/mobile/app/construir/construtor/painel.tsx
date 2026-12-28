@@ -7,10 +7,12 @@ import { stageToInspect } from "@/lib/data/casa";
 import { requestInspection } from "@/lib/actions/build";
 import { StageTrack } from "@/components/build/bits";
 import { Badge, Button, Empty, H1, Item, List, Loading, Note, Panel, Screen, Stats, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/construtor/painel — V.casa_construtor_painel, com o bloco Casa Garantida ("Pedir vistoria").
 export default function BuilderDashboard() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
@@ -55,10 +57,10 @@ export default function BuilderDashboard() {
             <Note>{project.title} · {project.municipality}, {project.district}</Note>
             <StageTrack stages={project.stages} contractCents={project.contract_value_cents} />
             {toInspect && (
-              <Button busy={busy} label={t("build.dash.requestInspection", { stage: t(`build.stage.${toInspect.name_key}`) })}
+              <Button busy={busy} label={t("build.dash.requestInspection", { stage: cat.label("cg_stages", toInspect.name_key) })}
                 onPress={() => ask(toInspect.id)} style={{ alignSelf: "flex-start" }} />
             )}
-            {!toInspect && inspection && <Badge kind="warn" label={t("build.dash.inspectionRequested", { stage: t(`build.stage.${inspection.name_key}`) })} />}
+            {!toInspect && inspection && <Badge kind="warn" label={t("build.dash.inspectionRequested", { stage: cat.label("cg_stages", inspection.name_key) })} />}
             {err ? <T tone="bad">{err}</T> : null}
           </>
         ) : <Note>{t("build.dash.noProject")}</Note>}
@@ -72,9 +74,9 @@ export default function BuilderDashboard() {
             const expired = days !== null && days < 0;
             return (
               <Item key={d.id} last={i === documents.length - 1}>
-                <T weight="bold">{t(`build.builderDoc.${d.type}`)}</T>
+                <T weight="bold">{cat.label("document_types", d.type)}</T>
                 <Note>
-                  {d.type === "licence" && d.classes ? `${t("build.dash.class", { n: d.classes })}, ` : ""}
+                  {d.type === "impic_licence" && d.classes ? `${t("build.dash.class", { n: d.classes })}, ` : ""}
                   {expired ? t("build.dash.expired") : expiring ? t("build.dash.expiresIn", { n: days! }) : t("build.dash.valid")}
                 </Note>
                 <Badge kind={expired ? "bad" : expiring ? "warn" : d.verification_status === "valid" ? "ver" : "warn"}

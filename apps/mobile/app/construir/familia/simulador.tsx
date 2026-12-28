@@ -1,7 +1,7 @@
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { View } from "react-native";
 import { useRouter, type Href } from "expo-router";
-import { FINISHES, eligibleSupports, simulateHouse } from "@easyhouse/shared";
+import { eligibleSupports, finishFactors, simulateHouse } from "@easyhouse/shared";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
 import { useColors } from "@/lib/theme";
@@ -9,17 +9,19 @@ import { getBuildCatalog, listBuilders } from "@/lib/data/build";
 import { eur, solutionLabel } from "@/lib/data/build-labels";
 import { Select } from "@/components/Select";
 import { Badge, Button, Field, H1, H2, Item, KV, List, Loading, Note, Panel, Row, Screen, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/familia/simulador — V.casa_familia_simulador (SimulatorView da web): estimativa por solução,
 // prazo, classe energética, energia/ano; apoios a que podem ser elegíveis; todas as soluções; Ver construtores.
 // Valores de exemplo em build_solutions e settings.build_simulator (editáveis pela Direção).
 export default function Simulator() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const router = useRouter();
   const { data, loading, error, reload } = useLoad(async () => {
     const [catalog, builders] = await Promise.all([getBuildCatalog(), listBuilders()]);
-    const ecoByDistrict = Object.fromEntries(catalog.districts.map((d) => [d, builders.filter((b) => b.is_eco && b.district === d).length]));
+    const ecoByDistrict = Object.fromEntries(cat.districts().map((d) => [d, builders.filter((b) => b.is_eco && b.district === d).length]));
     return { ...catalog, ecoByDistrict };
   });
   const [area, setArea] = useState("120");
@@ -30,15 +32,18 @@ export default function Simulator() {
   const [firstHome, setFirstHome] = useState("yes");
   const [withCredit, setWithCredit] = useState("yes");
 
-  const districts = data ? Object.keys(data.simulator.regions) : [];
+  // Fatores regionais vêm de settings (distrito sem fator = 1); fatores de acabamento, da lista "Acabamentos".
+  const districts = cat.districts();
+  const finishes = cat.keys("finishes");
   const dist = district || (districts.includes("Leiria") ? "Leiria" : districts[0] ?? "");
   const sol = solution || (data?.solutions.some((s) => s.key === "lsf") ? "lsf" : data?.solutions[0]?.key ?? "");
   // Área fora de 40–400 m² fica no limite mais próximo (o campo mostra o que a pessoa escreveu).
   const areaM2 = Math.min(400, Math.max(40, Number(area) || 40));
-  const all = useMemo(
-    () => (data ? data.solutions.map((s) => [s.key, simulateHouse({ areaM2, district: dist, finish }, s, data.simulator)] as const) : []),
-    [data, areaM2, dist, finish],
-  );
+  // Cálculo simples (sem useMemo: o React Compiler já memoriza).
+  const simulator = data ? { ...data.simulator, finishes: { ...data.simulator.finishes, ...finishFactors(cat) } } : null;
+  const all = data && simulator
+    ? data.solutions.map((s) => [s.key, simulateHouse({ areaM2, district: dist, finish }, s, simulator)] as const)
+    : [];
 
   if (loading || error || !data) return <Loading error={error} onRetry={reload} />;
   const r = all.find(([k]) => k === sol)?.[1];
@@ -53,7 +58,7 @@ export default function Simulator() {
       <T tone="mut">{t("build.sim.sub")}</T>
 
       <Panel>
-        <Note>{solutionLabel(t, sol)}, {areaM2} m², {dist}</Note>
+        <Note>{solutionLabel(cat, sol)}, {areaM2} m², {dist}</Note>
         {r && (
           <>
             <T weight="bold" size={30} style={{ letterSpacing: -1, lineHeight: 36 }}>{t("build.sim.range", { lo: eur(r.lowCents, locale), hi: eur(r.highCents, locale) })}</T>
@@ -69,9 +74,9 @@ export default function Simulator() {
       <Panel>
         <Field label={t("build.sim.area")} value={area} onChangeText={setArea} keyboardType="number-pad" />
         <Select label={t("build.district")} value={dist} onChange={setDistrict} options={districts.map((d) => ({ value: d, label: d }))} />
-        <Select label={t("build.solution")} value={sol} onChange={setSolution} options={data.solutions.map((s) => ({ value: s.key, label: solutionLabel(t, s.key) }))} />
+        <Select label={t("build.solution")} value={sol} onChange={setSolution} options={data.solutions.map((s) => ({ value: s.key, label: solutionLabel(cat, s.key) }))} />
         <Select label={t("build.sim.finish")} value={finish} onChange={setFinish}
-          options={FINISHES.filter((f) => f in data.simulator.finishes).map((f) => ({ value: f, label: t(`build.finish.${f}`) }))} />
+          options={finishes.map((f) => ({ value: f, label: cat.label("finishes", f) }))} />
       </Panel>
 
       <H2>{t("build.sim.allSolutions")}</H2>
@@ -81,7 +86,7 @@ export default function Simulator() {
           return (
             <View key={k} style={{ gap: 3 }}>
               <Row style={{ justifyContent: "space-between" }}>
-                <T size={14} weight={on ? "bold" : "regular"}>{solutionLabel(t, k)}</T>
+                <T size={14} weight={on ? "bold" : "regular"}>{solutionLabel(cat, k)}</T>
                 <T size={14} weight={on ? "bold" : "regular"}>{eur(Math.round(v.midCents / 100_000) * 100_000, locale)}</T>
               </Row>
               <View style={{ height: 14, borderRadius: 3, backgroundColor: c.pan }}>

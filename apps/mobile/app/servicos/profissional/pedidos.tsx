@@ -4,11 +4,13 @@ import { listOpenQuoteRequestsForMe, listProfessionalBookings } from "@/lib/data
 import { bookingTitle, bookingWhen, eur } from "@/lib/data/services-labels";
 import { ProposalForm, TransitionButtons } from "@/components/services/ProActions";
 import { H1, H2, Item, List, Loading, Note, Panel, Screen, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /servicos/profissional/pedidos — V.serv_profissional_novos: marcações a aceitar e pedidos de orçamento
 // → "O que inclui" → Enviar proposta.
 export default function NewRequests() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const [bookings, requests] = await Promise.all([listProfessionalBookings(["requested"]), listOpenQuoteRequestsForMe()]);
     return { bookings, requests };
@@ -24,7 +26,7 @@ export default function NewRequests() {
         <List>
           {data.bookings.map((b, i) => (
             <Item key={b.id} last={i === data.bookings.length - 1}>
-              <T><T weight="bold">{bookingTitle(t, b)}</T> · {b.client_name}</T>
+              <T><T weight="bold">{bookingTitle(t, cat, b)}</T> · {b.client_name}</T>
               <Note>{bookingWhen(t, locale, b)} · {b.description} · {eur(b.price_cents + b.callout_cents, locale)}</Note>
               <TransitionButtons id={b.id} onDone={reload}
                 to={[{ status: "confirmed", variant: "eco" }, { status: "cancelled", variant: "ghost" }]} />

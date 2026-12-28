@@ -4,17 +4,19 @@ import { districtPriceRange, getBuildCatalog, getMyFamily, listQuoteRequests } f
 import { budgetLabel, eur, fdate, num, solutionLabel, typologyLabel } from "@/lib/build/labels";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { QuoteActions } from "./QuoteActions";
+import { getCatalog } from "@/lib/catalog";
 
 // /construir/familia/orcamentos — V.casa_familia_pedidos + quoteView. Normalizados: os mesmos 20 capítulos.
 const STATUS_TONE = { sent: "", quoted: "cg", accepted: "eco", declined: "bad" } as const;
 
 export default async function Page() {
   const [t, locale, family, catalog] = await Promise.all([getT(), getLocale(), getMyFamily(), getBuildCatalog()]);
+  const cat = await getCatalog();
   if (!family) return <EmptyState icon="home" title={t("build.noFamily")} body={t("build.noFamilyBody")} />;
   const requests = await listQuoteRequests();
   const mediatorFirst = family.mediator?.name.split(" ")[0] ?? "";
   const order = new Map(catalog.chapters.map((c) => [c.key, c.sort]));
-  const chapterName = (k: string) => t(`build.chapter.${k}`);
+  const chapterName = (k: string) => cat.label("quote_chapters", k);
 
   const rows = await Promise.all(requests.map(async (r) => {
     if (!r.quote) return { r, analysis: null as string[] | null };
@@ -46,7 +48,7 @@ export default async function Page() {
             <div className="panel" key={r.id} data-testid="quote-request" data-ref={r.ref}>
               <div className="row" style={{ justifyContent: "space-between" }}>
                 <div>
-                  <h2>{r.ref} · {typologyLabel(t, r.typology)} {solutionLabel(t, r.solution)}, {r.area_m2} m²</h2>
+                  <h2>{r.ref} · {typologyLabel(cat, r.typology)} {solutionLabel(cat, r.solution)}, {r.area_m2} m²</h2>
                   <div className="meta">
                     {r.builder?.trading_name} · {t("build.quotes.sentOn", { date: fdate(r.created_at) })} · {budgetLabel(t, locale, r.budget_min_cents, r.budget_max_cents)}
                   </div>

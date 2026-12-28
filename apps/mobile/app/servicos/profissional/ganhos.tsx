@@ -6,11 +6,13 @@ import { useLoad } from "@/lib/live";
 import { getFees, getMyProfessional, listProfessionalBookings } from "@/lib/data/services";
 import { bookingTitle, eur } from "@/lib/data/services-labels";
 import { H1, Item, List, Loading, Note, Panel, Row, Screen, Stats, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /servicos/profissional/ganhos — V.serv_profissional_ganhos: trabalhos do mês, pedidos aceites,
 // pagamentos recentes (líquido após a comissão). As mesmas contas da web.
 export default function Earnings() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const [fees, pro, paid] = await Promise.all([getFees(), getMyProfessional(), listProfessionalBookings(["paid", "reviewed"], "paid")]);
     // Pedidos aceites: todos os que o profissional decidiu, menos os que recusou.
@@ -51,7 +53,7 @@ export default function Earnings() {
               <Item key={b.id} last={i === recent.length - 1}>
                 <Row style={{ justifyContent: "space-between", flexWrap: "nowrap" }}>
                   <View style={{ flex: 1 }}>
-                    <T weight="semibold">{bookingTitle(t, b)}</T>
+                    <T weight="semibold">{bookingTitle(t, cat, b)}</T>
                     <Note>{t("services.client")}: {b.client_name}</Note>
                   </View>
                   <View style={{ alignItems: "flex-end" }}>

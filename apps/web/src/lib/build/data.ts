@@ -48,10 +48,10 @@ export interface PortfolioWork {
 export interface BuilderReview {
   id: string;
   author_label: string | null;
-  quality: number;
-  schedule: number;
-  price: number;
-  communication: number;
+  /** Notas por critério (lista "Critérios de avaliação do construtor" no momento da avaliação). */
+  scores: Record<string, number>;
+  /** Média das notas (coluna gerada na BD). */
+  stars: number;
   body: string | null;
   reply: string | null;
   created_at: string;
@@ -112,7 +112,7 @@ export interface EcoOffer {
   level: "eco" | "eco_plus" | "eco_verified" | null;
   status: "pending" | "approved" | "rejected";
 }
-export interface BuilderDocument { id: string; type: "licence" | "insurance" | "id"; classes: string | null; valid_until: string | null; verification_status: string }
+export interface BuilderDocument { id: string; type: string /* key da lista "Tipos de documento" */; classes: string | null; valid_until: string | null; verification_status: string }
 export interface Chapter { key: string; share: number; sort: number }
 
 const BUILDER_COLS =
@@ -132,7 +132,6 @@ export const getBuildCatalog = cache(async () => {
     solutions: (sol ?? []) as BuildSolution[],
     chapters: ((ch ?? []) as Chapter[]).map((c) => ({ ...c, share: Number(c.share) })),
     simulator,
-    districts: Object.keys(simulator.regions),
   };
 });
 
@@ -149,7 +148,7 @@ export async function listBuilderProfiles(): Promise<BuilderProfile[]> {
   const [builders, { data: works }, { data: reviews }] = await Promise.all([
     listBuilders(),
     supabase.from("portfolio_works").select("id, builder_id, typology, area_m2, solution, year, final_price_m2_cents, planned_months, actual_months, energy_class").order("year", { ascending: false }),
-    supabase.from("builder_reviews").select("id, builder_id, author_label, quality, schedule, price, communication, body, reply, created_at").eq("status", "published").order("created_at", { ascending: false }),
+    supabase.from("builder_reviews").select("id, builder_id, author_label, scores, stars, body, reply, created_at").eq("status", "published").order("created_at", { ascending: false }),
   ]);
   return builders.map((b) => ({
     ...b,

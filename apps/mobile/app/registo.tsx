@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Pressable, View } from "react-native";
 import { useRouter } from "expo-router";
 import {
-  ACCOUNT_DOCS, ACCOUNT_TYPES, ACCOUNT_TYPE_INFO, DISTRICTS, LAND_OPTIONS, LICENCE_CLASSES, PROFESSIONS,
+  ACCOUNT_TYPES, ACCOUNT_TYPE_INFO, LAND_OPTIONS, LICENCE_CLASSES, requiredDocs,
   REGISTRATION_BUCKET, validateRegistration, type AccountType, type RegErrorCode,
 } from "@easyhouse/shared";
 import { supabase } from "@/lib/supabase";
@@ -16,6 +16,7 @@ import { Select } from "@/components/Select";
 import { FilePick } from "@/components/FilePick";
 import { RegTimeline } from "@/components/RegTimeline";
 import { Badge, Button, Check, Field, H1, H2, Note, Panel, Row, Screen, T, Track } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // Porta de RegisterFlow da web (regHTML() do protótipo, doc 08 §2): 1) tipo de conta, 2) dados e documentos,
 // 3) pedido enviado. Sem chave de serviço: os dados seguem nos metadados do signUp e o trigger
@@ -26,6 +27,7 @@ type Sent = { name: string; type: AccountType; confirmEmail: boolean; failedDocs
 
 export default function Register() {
   const { t } = useI18n();
+  const cat = useCatalog();
   const router = useRouter();
   const [type, setType] = useState<AccountType | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -80,7 +82,7 @@ export default function Register() {
               {sent.confirmEmail ? t("reg.confirmEmail") : t("reg.sent.body", { name: sent.name, sla: t(`reg.type.${sent.type}.sla`) })}
             </T>
             {sent.failedDocs > 0 && <T tone="warn">{t("mobile.reg.docsFailed", { n: sent.failedDocs })}</T>}
-            {sent.confirmEmail && ACCOUNT_DOCS[sent.type].length > 0 && <T tone="warn">{t("mobile.reg.docsLater")}</T>}
+            {sent.confirmEmail && requiredDocs(cat, sent.type).length > 0 && <T tone="warn">{t("mobile.reg.docsLater")}</T>}
             <RegTimeline status="pending" created={new Date().toLocaleDateString()} sla={t(`reg.type.${sent.type}.sla`)} />
             <Panel tint title={t("reg.sent.nextTitle")}>
               <Note>{t("reg.sent.nextBody")}</Note>
@@ -126,22 +128,28 @@ function TypeCard({ type, selected, onPress }: { type: AccountType; selected: bo
   );
 }
 
+/** Caminho do documento no Storage: <utilizador>/<pedido>/<tipo>-<instante>.<ext>. */
+function docPath(userId: string, requestId: string, doc: string, ext: string | undefined) {
+  return `${userId}/${requestId}/${doc}-${Date.now()}.${ext}`;
+}
+
 function RegisterForm({ type, onSent, onCancel }: { type: AccountType; onSent: (s: Sent) => void; onCancel: () => void }) {
   const { t } = useI18n();
-  const [f, setF] = useState<Record<string, string>>({ activity: "yes", profession: PROFESSIONS[0], licenceClass: LICENCE_CLASSES[0], land: LAND_OPTIONS[0] });
+  const cat = useCatalog();
+  const [f, setF] = useState<Record<string, string>>({ activity: "yes", profession: cat.keys("service_categories")[0] ?? "", licenceClass: LICENCE_CLASSES[0], land: LAND_OPTIONS[0] });
   const [terms, setTerms] = useState(false);
   const [docs, setDocs] = useState<Record<string, PickedFile | null>>({});
   const [error, setError] = useState<RegErrorCode | "exists" | "server" | null>(null);
   const [busy, setBusy] = useState(false);
   const set = (k: string) => (v: string) => setF((x) => ({ ...x, [k]: v }));
   const isHome = type === "client" || type === "family";
-  const required = ACCOUNT_DOCS[type];
+  const required = requiredDocs(cat, type);
 
   const submit = async () => {
     const v = validateRegistration({
       type, name: f.name ?? "", email: f.email ?? "", phone: f.phone ?? "", district: f.district ?? "",
       password: f.password ?? "", terms, extra: f,
-    });
+    }, cat.districts());
     if (!v.ok) return setError(v.error);
     setError(null);
     setBusy(true);
@@ -175,7 +183,7 @@ function RegisterForm({ type, onSent, onCancel }: { type: AccountType; onSent: (
       const { data: req } = await supabase.from("account_requests").select("id").eq("user_id", auth.user.id).maybeSingle();
       for (const { doc, file } of chosen) {
         if (!req) { failed++; continue; }
-        const path = `${auth.user.id}/${req.id}/${doc}-${Date.now()}.${EXT[file.mimeType]}`;
+        const path = docPath(auth.user.id, req.id, doc, EXT[file.mimeType]);
         const upErr = await uploadFile(REGISTRATION_BUCKET, path, file);
         const ins = upErr ? null : await supabase.from("account_documents")
           .insert({ request_id: req.id, user_id: auth.user.id, doc_type: doc, storage_path: path, file_name: file.name.slice(0, 200) });
@@ -194,14 +202,14 @@ function RegisterForm({ type, onSent, onCancel }: { type: AccountType; onSent: (
         <Field label={type === "builder" ? t("reg.f.nameResp") : t("reg.f.name")} value={f.name} onChangeText={set("name")} autoComplete="name" error={err("name")} />
         <Field label={t("reg.f.email")} value={f.email} onChangeText={set("email")} autoComplete="email" keyboardType="email-address" autoCapitalize="none" error={err("email")} />
         <Field label={t("reg.f.phone")} value={f.phone} onChangeText={set("phone")} autoComplete="tel" keyboardType="phone-pad" error={err("phone")} />
-        <Select label={t("reg.f.district")} value={f.district ?? ""} options={DISTRICTS.map((d) => ({ value: d, label: d }))} onChange={set("district")} error={err("district")} />
+        <Select label={t("reg.f.district")} value={f.district ?? ""} options={cat.districts().map((d) => ({ value: d, label: d }))} onChange={set("district")} error={err("district")} />
         <Field label={t("reg.f.password")} value={f.password} onChangeText={set("password")} secureTextEntry autoComplete="new-password" error={err("password")} />
       </Panel>
 
       <Panel title={isHome ? t("reg.form.home") : t("reg.form.activity")}>
         {type === "professional" && (
           <>
-            <Select label={t("reg.f.profession")} value={f.profession ?? ""} options={PROFESSIONS.map((p) => ({ value: p, label: t(`profession.${p}`) }))} onChange={set("profession")} />
+            <Select label={t("reg.f.profession")} value={f.profession ?? ""} options={cat.keys("service_categories").map((p) => ({ value: p, label: cat.label("service_categories", p) }))} onChange={set("profession")} />
             <Field label={t("reg.f.nif")} value={f.nif} onChangeText={set("nif")} keyboardType="number-pad" />
             <Field label={t("reg.f.years")} value={f.years} onChangeText={set("years")} keyboardType="number-pad" />
             <Check label={t("reg.f.activity")} checked={f.activity === "yes"} onChange={(v) => set("activity")(v ? "yes" : "no")} />
@@ -234,7 +242,7 @@ function RegisterForm({ type, onSent, onCancel }: { type: AccountType; onSent: (
         <Panel title={t("reg.form.docs")}>
           <Note>{t("reg.form.docsNote")}</Note>
           {required.map((d) => (
-            <FilePick key={d} label={t(`reg.doc.${d}`)} file={docs[d] ?? null} onChange={(file) => setDocs((x) => ({ ...x, [d]: file }))} />
+            <FilePick key={d} label={cat.label("document_types", d)} file={docs[d] ?? null} onChange={(file) => setDocs((x) => ({ ...x, [d]: file }))} />
           ))}
         </Panel>
       )}

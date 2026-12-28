@@ -1,4 +1,4 @@
-import { JOURNEY_PHASES, formatRating } from "@easyhouse/shared";
+import { JOURNEY_PHASES, formatRating, type Catalog } from "@easyhouse/shared";
 import type { Builder, ProjectStage } from "@/lib/build/data";
 import { eur, fdate, num, solutionsLabel } from "@/lib/build/labels";
 
@@ -24,13 +24,13 @@ export function BuilderBadges({ b, t }: { b: Pick<Builder, "status" | "is_eco" |
 }
 
 /** Cartão do construtor (V.casa_familia_explorar e "Como as famílias o veem"). */
-export function BuilderCard({ b, t, locale, children, showLocation = true }: {
-  b: Builder; t: T; locale: string; children?: React.ReactNode; showLocation?: boolean;
+export function BuilderCard({ b, t, cat, locale, children, showLocation = true }: {
+  b: Builder; t: T; cat: Catalog; locale: string; children?: React.ReactNode; showLocation?: boolean;
 }) {
   return (
     <article className="card" data-testid="builder-card">
       <div className="nm">{b.trading_name}</div>
-      {showLocation && <div className="meta">{b.municipality}, {b.district} · {solutionsLabel(t, b.solutions)}</div>}
+      {showLocation && <div className="meta">{b.municipality}, {b.district} · {solutionsLabel(cat, b.solutions)}</div>}
       <BuilderBadges b={b} t={t} />
       <div className="row">
         <BuilderStars rating={b.rating} locale={locale} t={t} />
@@ -65,12 +65,12 @@ export function Journey({ stage, t }: { stage: number; t: T }) {
 const STAGE_CLASS: Record<string, string> = { paid: "paga", inspection: "vistoria", in_progress: "curso", corrections: "correcoes", pending: "" };
 
 /** track(): as 7 etapas da obra, com % e valor. */
-export function StageTrack({ stages, contractCents, t, locale }: { stages: ProjectStage[]; contractCents: number; t: T; locale: string }) {
+export function StageTrack({ stages, contractCents, t, cat, locale }: { stages: ProjectStage[]; contractCents: number; t: T; cat: Catalog; locale: string }) {
   return (
     <ol className="track stages" aria-label={t("build.stagesAria")}>
       {stages.map((s) => (
         <li key={s.id} className={`st ${STAGE_CLASS[s.status] ?? ""}`}>
-          <b>{s.ord}. {t(`build.stage.${s.name_key}`)}</b>
+          <b>{s.ord}. {cat.label("cg_stages", s.name_key)}</b>
           {s.pct}% · {eur(Math.round((s.pct * contractCents) / 100), locale)}
           <div style={{ marginTop: 4, fontWeight: 700 }}>{t(`build.stageStatus.${s.status}`)}</div>
         </li>
@@ -82,9 +82,9 @@ export function StageTrack({ stages, contractCents, t, locale }: { stages: Proje
 type Params = Record<string, string | number> | null;
 
 /** Texto de uma mensagem: as geradas pela plataforma (body_key) são traduzidas; as outras, como foram escritas. */
-export function messageText(t: T, m: { body: string; body_key: string | null; body_params: Params }): string {
+export function messageText(t: T, cat: Catalog, m: { body: string; body_key: string | null; body_params: Params }): string {
   const p = m.body_params ?? {};
-  if (m.body_key === "build.auto.stageApproved") return t("build.auto.stageApproved", { stage: t(`build.stage.${p.stage}`) });
+  if (m.body_key === "build.auto.stageApproved") return t("build.auto.stageApproved", { stage: cat.label("cg_stages", String(p.stage)) });
   if (m.body_key === "build.auto.sos") return t("build.auto.sos", { text: m.body });
   return m.body;
 }

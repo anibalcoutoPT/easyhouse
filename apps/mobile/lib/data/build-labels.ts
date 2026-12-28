@@ -1,4 +1,4 @@
-import { formatEur } from "@easyhouse/shared";
+import { formatEur, type Catalog } from "@easyhouse/shared";
 
 // Rótulos de Construir (cópia de apps/web/src/lib/build/labels.ts; recebem o t() e o idioma de quem chama).
 type T = (key: `${string}.${string}`, vars?: Record<string, string | number>) => string;
@@ -26,9 +26,10 @@ export function hourMinute(iso: string, locale: string): string {
   return new Date(iso).toLocaleTimeString(intl(locale), { hour: "2-digit", minute: "2-digit", timeZone: "Europe/Lisbon" });
 }
 
-export const solutionLabel = (t: T, key: string) => t(`build.solution.${key}`);
-export const solutionsLabel = (t: T, keys: readonly string[]) => keys.map((k) => solutionLabel(t, k)).join(", ");
-export const typologyLabel = (t: T, key: string) => t(`build.typology.${key}`);
+// Nomes das listas "Gamas de construção" e "Tipologias" (catalog_items).
+export const solutionLabel = (cat: Catalog, key: string) => cat.label("build_solutions", key);
+export const solutionsLabel = (cat: Catalog, keys: readonly string[]) => keys.map((k) => solutionLabel(cat, k)).join(", ");
+export const typologyLabel = (cat: Catalog, key: string) => cat.label("typologies", key);
 
 /** "100 000 a 130 000 €" */
 export function budgetLabel(t: T, locale: string, minCents: number, maxCents: number): string {

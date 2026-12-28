@@ -1,4 +1,4 @@
-import { formatEur, slotParts, type BookingKind } from "@easyhouse/shared";
+import { formatEur, slotParts, type BookingKind, type Catalog } from "@easyhouse/shared";
 
 // Rótulos de Serviços usados no servidor e no browser (recebem o t() e o idioma de quem chama).
 type T = (key: `${string}.${string}`, vars?: Record<string, string | number>) => string;
@@ -32,9 +32,9 @@ interface BookingLike {
 }
 
 /** Nome do serviço de uma marcação (b.serv no protótipo). */
-export function bookingTitle(t: T, b: BookingLike): string {
-  if (b.kind === "service" && b.service_key) return t(`serv.${b.service_key}`);
-  if (b.kind === "urgent" && b.urgency_key) return t("services.urgentTitle", { type: t(`urg.${b.urgency_key}`) });
+export function bookingTitle(t: T, cat: Catalog, b: BookingLike): string {
+  if (b.kind === "service" && b.service_key) return cat.label("service_catalog", b.service_key);
+  if (b.kind === "urgent" && b.urgency_key) return t("services.urgentTitle", { type: cat.label("urgency_types", b.urgency_key) });
   if (b.kind === "quote") return b.title ?? "";
   return t("services.visit");
 }

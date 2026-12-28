@@ -1,7 +1,6 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { CHAPTER_KEYS, EXPENSE_KINDS } from "@easyhouse/shared";
 import { createClient } from "@/lib/supabase/server";
 
 // Ações da gestão da obra (construtor, família). Quem pode o quê está na BD: RLS (is_work_manager,
@@ -18,13 +17,14 @@ const errKey = (e: unknown): string => {
   return "site.err.generic";
 };
 const uuid = z.string().uuid();
-const chapter = z.enum(CHAPTER_KEYS);
+// Capítulo e tipo de despesa: keys das listas "Capítulos do orçamento" e "Categorias de custo" (a BD valida).
+const chapter = z.string().min(1).max(40);
 const revalidate = () => revalidatePath("/construir", "layout");
 
 const expenseSchema = z.object({
   workId: uuid,
   chapterKey: chapter,
-  kind: z.enum(EXPENSE_KINDS as [string, ...string[]]).default("material"),
+  kind: z.string().min(1).max(40).default("material"),
   supplier: z.string().trim().max(120).nullable().default(null),
   supplierNif: z.string().regex(/^\d{9}$/).nullable().default(null),
   spentOn: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().default(null),

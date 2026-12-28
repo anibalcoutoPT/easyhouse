@@ -5,10 +5,12 @@ import { StageTrack } from "@/components/build/bits";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { stageToInspect } from "@/lib/build/casa";
 import { RequestInspectionButton } from "./RequestInspection";
+import { getCatalog } from "@/lib/catalog";
 
 // /construir/construtor/painel — V.casa_construtor_painel, com o bloco Casa Garantida ("Pedir vistoria").
 export default async function Page() {
   const [t, locale, builder] = await Promise.all([getT(), getLocale(), getMyBuilder()]);
+  const cat = await getCatalog();
   if (!builder) return <EmptyState icon="user" title={t("build.noBuilder")} body={t("build.noBuilderBody")} />;
   const { documents, project, newRequests } = await getBuilderDashboard(builder.id);
   const inspection = project?.stages.find((s) => s.status === "inspection");
@@ -33,11 +35,11 @@ export default async function Page() {
           {project ? (
             <>
               <p className="meta">{project.title} · {project.municipality}, {project.district}</p>
-              <StageTrack stages={project.stages} contractCents={project.contract_value_cents} t={t} locale={locale} />
-              {toInspect && <RequestInspectionButton stageId={toInspect.id} stageName={t(`build.stage.${toInspect.name_key}`)} />}
+              <StageTrack stages={project.stages} contractCents={project.contract_value_cents} t={t} cat={cat} locale={locale} />
+              {toInspect && <RequestInspectionButton stageId={toInspect.id} stageName={cat.label("cg_stages", toInspect.name_key)} />}
               {!toInspect && inspection && (
                 <p className="bd warn" style={{ display: "inline-block" }}>
-                  {t("build.dash.inspectionRequested", { stage: t(`build.stage.${inspection.name_key}`) })}
+                  {t("build.dash.inspectionRequested", { stage: cat.label("cg_stages", inspection.name_key) })}
                 </p>
               )}
             </>
@@ -54,9 +56,9 @@ export default async function Page() {
               return (
                 <div className="item" key={d.id}>
                   <div className="tx">
-                    <b>{t(`build.builderDoc.${d.type}`)}</b>
+                    <b>{cat.label("document_types", d.type)}</b>
                     <div className="meta">
-                      {d.type === "licence" && d.classes ? `${t("build.dash.class", { n: d.classes })}, ` : ""}
+                      {d.type === "impic_licence" && d.classes ? `${t("build.dash.class", { n: d.classes })}, ` : ""}
                       {expired ? t("build.dash.expired") : expiring ? t("build.dash.expiresIn", { n: days! }) : t("build.dash.valid")}
                     </div>
                   </div>

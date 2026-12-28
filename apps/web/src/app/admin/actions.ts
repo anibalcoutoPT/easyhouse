@@ -2,7 +2,7 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { REJECT_REASONS, parseBuildRevenue, parseServicesRevenue } from "@easyhouse/shared";
+import { parseBuildRevenue, parseServicesRevenue } from "@easyhouse/shared";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { IS_DEMO } from "@/lib/env";
 import { canActAsSuperadmin } from "@/lib/admin/guard";
@@ -26,7 +26,7 @@ const done = (error: unknown): ActionResult => {
 const decisionSchema = z.discriminatedUnion("decision", [
   z.object({ decision: z.literal("approve"), requestId: z.string().uuid(), role: z.string().max(20), checks: z.array(z.string().max(60)).max(10) }),
   z.object({ decision: z.literal("info"), requestId: z.string().uuid(), message: z.string().trim().min(1).max(1000) }),
-  z.object({ decision: z.literal("reject"), requestId: z.string().uuid(), reason: z.enum(REJECT_REASONS), note: z.string().max(1000) }),
+  z.object({ decision: z.literal("reject"), requestId: z.string().uuid(), reason: z.string().min(1).max(60), /* item da lista "Motivos de rejeição de conta" (verificado na BD) */ note: z.string().max(1000) }),
 ]);
 
 /** Novas contas: Aprovar conta | Pedir informação | Recusar. */

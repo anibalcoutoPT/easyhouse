@@ -7,7 +7,7 @@ import { getBuildRevenueByProject } from "@/lib/build/casa";
 // Leituras do backoffice de Construir (V.casa_admin_*). Sempre com a sessão de quem vê: o RLS só devolve
 // o que o papel permite (admin de Construir e Direção: construtores pendentes, ofertas, casos, denúncias).
 
-export interface BuilderDoc { type: "licence" | "insurance" | "id"; number: string | null; classes: string | null; valid_until: string | null }
+export interface BuilderDoc { type: string /* key da lista "Tipos de documento" */; number: string | null; classes: string | null; valid_until: string | null }
 
 export interface PendingBuilder {
   id: string;
@@ -114,18 +114,18 @@ export async function listReviewReports(): Promise<AdminReviewReport[]> {
   const supabase = await createClient();
   const { data } = await supabase
     .from("review_reports")
-    .select("id, ref, reason, status, created_at, review:builder_reviews(quality, schedule, price, communication, body, author_label, builder:builders(trading_name))")
+    .select("id, ref, reason, status, created_at, review:builder_reviews(stars, body, author_label, builder:builders(trading_name))")
     .order("status")
     .order("created_at", { ascending: false });
   return (data ?? []).map((r) => {
     const v = r.review as unknown as {
-      quality: number; schedule: number; price: number; communication: number;
+      stars: number;
       body: string | null; author_label: string | null; builder: { trading_name: string } | null;
     } | null;
     return {
       id: r.id, ref: r.ref, reason: r.reason, status: r.status as AdminReviewReport["status"], created_at: r.created_at,
       builder: v?.builder?.trading_name ?? "",
-      stars: v ? Math.round((v.quality + v.schedule + v.price + v.communication) / 4) : 0,
+      stars: v ? Math.round(Number(v.stars)) : 0,
       body: v?.body ?? null,
       author: v?.author_label ?? null,
     };

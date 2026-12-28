@@ -29,15 +29,6 @@ export function isAccountType(v: unknown): v is AccountType {
   return typeof v === "string" && (ACCOUNT_TYPES as readonly string[]).includes(v);
 }
 
-/** Documentos pedidos por tipo de conta (RDOCS). */
-export const ACCOUNT_DOCS: Record<AccountType, readonly string[]> = {
-  professional: ["id_document", "liability_insurance"],
-  builder: ["impic_licence", "liability_insurance"],
-  inspector: ["professional_card", "professional_liability_insurance"],
-  client: [],
-  family: [],
-};
-
 /** Pontos que a administração confirma antes de aprovar (RCHK). */
 export const ACCOUNT_CHECKLIST: Record<AccountType, readonly string[]> = {
   professional: ["identity", "tax_activity", "liability_insurance", "profession_matches"],
@@ -47,16 +38,6 @@ export const ACCOUNT_CHECKLIST: Record<AccountType, readonly string[]> = {
   family: ["contacts_confirmed"],
 };
 
-export const DISTRICTS = [
-  "Aveiro", "Beja", "Braga", "Bragança", "Castelo Branco", "Coimbra", "Évora", "Faro", "Guarda", "Leiria",
-  "Lisboa", "Portalegre", "Porto", "Santarém", "Setúbal", "Viana do Castelo", "Vila Real", "Viseu", "Açores", "Madeira",
-] as const;
-
-/** Profissões de Serviços (CATS do protótipo). Texto em i18n: profession.<id>. */
-export const PROFESSIONS = [
-  "plumber", "electrician", "carpenter", "painter", "mason", "locksmith",
-  "hvac", "glazier", "drains", "cleaning", "gardening", "handyman",
-] as const;
 
 export const LAND_OPTIONS = ["yes", "no", "negotiating"] as const;
 export const LICENCE_CLASSES = ["1", "2", "3", "4", "5", "6", "7", "8", "9"] as const;
@@ -100,8 +81,10 @@ export const EXTRA_FIELDS: Record<AccountType, readonly string[]> = {
 };
 
 /** Mesmas regras e mesma ordem de regSubmit() no protótipo. */
+/** `districts`: nomes dos distritos ativos (lista importada, catalog.districts()). */
 export function validateRegistration(
   input: RegistrationInput,
+  districts: readonly string[],
 ): { ok: true; data: RegistrationData } | { ok: false; error: RegErrorCode } {
   if (!isAccountType(input.type)) return { ok: false, error: "type" };
   const name = input.name.trim();
@@ -110,7 +93,7 @@ export function validateRegistration(
   if (!name) return { ok: false, error: "name" };
   if (!/^\S+@\S+\.\S+$/.test(email)) return { ok: false, error: "email" };
   if (phone.replace(/\D/g, "").length < 9) return { ok: false, error: "phone" };
-  if (!(DISTRICTS as readonly string[]).includes(input.district)) return { ok: false, error: "district" };
+  if (!districts.includes(input.district)) return { ok: false, error: "district" };
   if (input.password.length < 8) return { ok: false, error: "password" };
   if (!input.terms) return { ok: false, error: "terms" };
   const extra: Record<string, string> = {};

@@ -4,7 +4,8 @@ import { Redirect, Slot, usePathname, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { AREA_SLUG, ROLE_SLUG, SUPPORT_LINE, canOpenArea, roleIn, type Area, type TabDef } from "@easyhouse/shared";
-import { LOCALES } from "@easyhouse/i18n";
+import { isLocale, type Locale } from "@easyhouse/i18n";
+import { useCatalog } from "@/lib/catalog";
 import { AreaProvider, FONT, useColors, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/lib/session";
@@ -77,6 +78,9 @@ function TopBar({ area }: { area: Area }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t, locale, setLocale } = useI18n();
+  const cat = useCatalog();
+  // Línguas ativas na lista "Línguas da interface" que já têm textos (packages/i18n).
+  const langs = cat.keys("ui_languages").filter((k): k is Locale => isLocale(k));
   const me = useMe();
   const [menu, setMenu] = useState(false);
   // A equipa de obra só tem Construir: sem seletor de áreas (menos coisas no ecrã).
@@ -108,13 +112,13 @@ function TopBar({ area }: { area: Area }) {
       <View style={{ flex: 1 }} />
       {!crew && me.userId && <Bell userId={me.userId} />}
       <Pressable
-        onPress={() => setLocale(LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length]!)}
+        onPress={() => setLocale(langs[(langs.indexOf(locale) + 1) % langs.length] ?? locale)}
         accessibilityRole="button"
         accessibilityLabel={t("mobile.language")}
         hitSlop={8}
         style={[s.iconBtn, { borderColor: c.line2 }]}
       >
-        <Text style={{ fontFamily: FONT.bold, fontSize: 13, color: c.ink }}>{locale.toUpperCase()}</Text>
+        <Text style={{ fontFamily: FONT.bold, fontSize: 13, color: c.ink }}>{locale.split("-")[0]!.toUpperCase()}</Text>
       </Pressable>
       <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("mobile.account")} hitSlop={8}
         style={[s.avatar, { backgroundColor: c.acct }]}>

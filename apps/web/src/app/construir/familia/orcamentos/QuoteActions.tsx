@@ -4,10 +4,12 @@ import { useT } from "@/lib/i18n-client";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { acceptQuote, reviewWithMediator, submitBuilderReview } from "@/app/construir/actions";
+import { useCatalog } from "@/lib/catalog-client";
+import { defaultScores, type ReviewScores } from "@easyhouse/shared";
 
 // Botões de quoteView: Rever com a Helena, Aceitar, Análise rápida do assistente; depois de aceite,
 // Avaliar o construtor (avalForm).
-const CRITERIA = ["quality", "schedule", "price", "communication"] as const;
+const CRITERIA_LIST = "builder_review_criteria"; // lista "Critérios de avaliação do construtor"
 
 export function QuoteActions({ requestId, status, reviewed, analysis, mediatorFirst }: {
   requestId: string;
@@ -17,11 +19,12 @@ export function QuoteActions({ requestId, status, reviewed, analysis, mediatorFi
   mediatorFirst: string;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const toast = useToast();
   const [pending, start] = useTransition();
   const [showAnalysis, setShowAnalysis] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [stars, setStars] = useState<Record<(typeof CRITERIA)[number], number>>({ quality: 5, schedule: 5, price: 5, communication: 5 });
+  const [stars, setStars] = useState<ReviewScores>(() => defaultScores(cat, CRITERIA_LIST));
   const [body, setBody] = useState("");
   const [error, setError] = useState("");
 
@@ -68,10 +71,10 @@ export function QuoteActions({ requestId, status, reviewed, analysis, mediatorFi
         <Modal open onClose={() => setReviewOpen(false)} closeLabel={t("common.close")} labelledBy={`brv-${requestId}`}>
           <h1 id={`brv-${requestId}`}>{t("build.quotes.reviewBuilder")}</h1>
           <div className="rate">
-            {CRITERIA.map((c) => (
+            {cat.keys(CRITERIA_LIST).map((c) => (
               <label key={c} style={{ display: "contents" }}>
-                <span>{t(`build.criteria.${c}`)}</span>
-                <select value={stars[c]} onChange={(e) => setStars({ ...stars, [c]: Number(e.target.value) })}>
+                <span>{cat.label("builder_review_criteria", c)}</span>
+                <select value={stars[c] ?? 5} onChange={(e) => setStars({ ...stars, [c]: Number(e.target.value) })}>
                   {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n} aria-label={t("build.starsAria", { n })}>{"★".repeat(n)}</option>)}
                 </select>
               </label>
@@ -83,7 +86,7 @@ export function QuoteActions({ requestId, status, reviewed, analysis, mediatorFi
           </label>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn" type="button" disabled={pending}
-              onClick={() => run(() => submitBuilderReview({ requestId, ...stars, body }), t("build.toast.reviewed"), () => setReviewOpen(false))}>
+              onClick={() => run(() => submitBuilderReview({ requestId, scores: { ...defaultScores(cat, CRITERIA_LIST), ...stars }, body }), t("build.toast.reviewed"), () => setReviewOpen(false))}>
               {t("build.publish")}
             </button>
             <span className="err" role="alert">{error}</span>

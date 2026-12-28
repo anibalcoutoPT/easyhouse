@@ -4,12 +4,14 @@ import { listProfessionalBookings } from "@/lib/services/data";
 import { bookingTitle, bookingWhen, eur } from "@/lib/services/labels";
 import { StatusBadge } from "@/components/services/bits";
 import { TransitionButtons } from "../ProActions";
+import { getCatalog } from "@/lib/catalog";
 
 // /servicos/profissional/agenda — V.serv_profissional_agenda
 export default async function Page() {
   const [t, locale, me, bookings] = await Promise.all([
     getT(), getLocale(), getAccess(), listProfessionalBookings(["confirmed", "on_the_way", "done"]),
   ]);
+  const cat = await getCatalog();
   return (
     <>
       <h1>{t("services.agendaOf", { name: me?.name.split(" ")[0] ?? "" })}</h1>
@@ -19,7 +21,7 @@ export default async function Page() {
           <div className="panel" key={b.id} data-testid="agenda-booking">
             <div className="row" style={{ justifyContent: "space-between" }}>
               <div>
-                <h2 style={{ margin: 0 }}>{bookingTitle(t, b)}</h2>
+                <h2 style={{ margin: 0 }}>{bookingTitle(t, cat, b)}</h2>
                 <div className="meta">{b.client_name} · {bookingWhen(t, locale, b)} · {eur(b.price_cents + b.callout_cents, locale)}</div>
               </div>
               <StatusBadge status={b.status} t={t} />

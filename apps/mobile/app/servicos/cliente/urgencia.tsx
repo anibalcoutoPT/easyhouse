@@ -3,9 +3,10 @@ import { Linking, View } from "react-native";
 import { useRouter } from "expo-router";
 import { SUPPORT_LINE } from "@easyhouse/shared";
 import { useI18n } from "@/lib/i18n";
+import { useCatalog } from "@/lib/catalog";
 import { useLoad } from "@/lib/live";
 import { useColors } from "@/lib/theme";
-import { getCatalog, listProfessionalCards, type ProfessionalCard } from "@/lib/data/services";
+import { getServicesCatalog, listProfessionalCards, type ProfessionalCard } from "@/lib/data/services";
 import { eur } from "@/lib/data/services-labels";
 import { createBooking } from "@/lib/actions/services";
 import { Stars } from "@/components/services/bits";
@@ -15,11 +16,12 @@ import { Button, Chip, H1, H2, Item, List, Loading, Note, Row, Screen, T, useToa
 // tipo de urgência → o que fazer já → quem pode ir agora → Chamar agora; sem ninguém → linha de apoio.
 export default function Urgency() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const router = useRouter();
   const toast = useToast();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
-    const [catalog, pros] = await Promise.all([getCatalog(), listProfessionalCards()]);
+    const [catalog, pros] = await Promise.all([getServicesCatalog(), listProfessionalCards()]);
     return { urgencies: catalog.urgencies, pros };
   });
   const [picked, setPicked] = useState("");
@@ -28,9 +30,9 @@ export default function Urgency() {
 
   if (loading || error || !data) return <Loading error={error} onRetry={reload} />;
   const type = picked || data.urgencies[0]?.key || "";
-  const cat = data.urgencies.find((u) => u.key === type)?.category_key;
+  const category = data.urgencies.find((u) => u.key === type)?.category_key;
   const list = data.pros
-    .filter((p) => p.status === "active" && p.accepts_emergencies && p.category_key === cat)
+    .filter((p) => p.status === "active" && p.accepts_emergencies && p.category_key === category)
     .sort((a, b) => (a.response_minutes ?? 999) - (b.response_minutes ?? 999));
 
   const call = async (p: ProfessionalCard) => {
@@ -48,11 +50,11 @@ export default function Urgency() {
       <H1>{t("services.urgentTitlePage")}</H1>
       <T tone="mut">{t("services.urgentIntro")}</T>
       <Row gap={6}>
-        {data.urgencies.map((u) => <Chip key={u.key} label={t(`urg.${u.key}`)} selected={u.key === type} onPress={() => setPicked(u.key)} />)}
+        {data.urgencies.map((u) => <Chip key={u.key} label={cat.label("urgency_types", u.key)} selected={u.key === type} onPress={() => setPicked(u.key)} />)}
       </Row>
       <View style={{ borderWidth: 1, borderColor: "transparent", backgroundColor: c.warnb, borderRadius: 12, padding: 16, gap: 6 }}>
         <H2>{t("services.whileYouWait")}</H2>
-        {[1, 2, 3].map((i) => <T key={i}>{i}. {t(`urg.${type}.tip${i}`)}</T>)}
+        {[1, 2, 3].map((i) => <T key={i}>{i}. {cat.text("urgency_types", type, `tip${i}`)}</T>)}
         <Note tone="warn">{t("services.call112")}</Note>
       </View>
       <H2>{t("services.availableNow")}</H2>

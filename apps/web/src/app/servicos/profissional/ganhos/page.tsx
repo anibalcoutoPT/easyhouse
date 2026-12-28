@@ -3,12 +3,14 @@ import { getLocale, getT } from "@/lib/i18n";
 import { getFees, getMyProfessional, listProfessionalBookings } from "@/lib/services/data";
 import { bookingTitle, eur } from "@/lib/services/labels";
 import { createClient } from "@/lib/supabase/server";
+import { getCatalog } from "@/lib/catalog";
 
 // /servicos/profissional/ganhos — V.serv_profissional_ganhos
 export default async function Page() {
   const [t, locale, fees, pro, paid] = await Promise.all([
     getT(), getLocale(), getFees(), getMyProfessional(), listProfessionalBookings(["paid", "reviewed"], "paid"),
   ]);
+  const cat = await getCatalog();
 
   // Este mês (hora de Lisboa), só trabalhos pagos.
   const monthKey = (iso: string) => new Date(iso).toLocaleDateString("en-CA", { timeZone: "Europe/Lisbon" }).slice(0, 7);
@@ -53,7 +55,7 @@ export default async function Page() {
             <tbody>
               {paid.slice(0, 10).map((b) => (
                 <tr key={b.id} data-testid="payment-row">
-                  <td>{bookingTitle(t, b)}</td>
+                  <td>{bookingTitle(t, cat, b)}</td>
                   <td>{b.client_name}</td>
                   <td className="n">{eur(b.price_cents + b.callout_cents, locale)}</td>
                   <td className="n">{eur(b.payout_cents ?? 0, locale)}</td>

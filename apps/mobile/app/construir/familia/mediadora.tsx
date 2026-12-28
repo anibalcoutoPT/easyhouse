@@ -1,4 +1,5 @@
 import { useI18n } from "@/lib/i18n";
+import { useCatalog } from "@/lib/catalog";
 import { useLoad } from "@/lib/live";
 import { getMyFamily } from "@/lib/data/build";
 import { listFamilyMessages } from "@/lib/data/casa";
@@ -10,6 +11,7 @@ import { Empty, H1, Loading, Screen, T } from "@/components/ui";
 // /construir/familia/mediadora — V.casa_familia_mediadora: conversa em tempo real (Supabase Realtime) e Marcar chamada.
 export default function MediatorChat() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const family = await getMyFamily();
     return family ? { family, messages: await listFamilyMessages(family.id) } : null;
@@ -30,7 +32,7 @@ export default function MediatorChat() {
         placeholder={t("build.chat.placeholder", { name })}
         lines={data.messages.map((m) => ({
           id: m.id,
-          text: messageText(t, m),
+          text: messageText(t, cat, m),
           mine: m.author_role === "family",
           who: m.author_role === "family" ? t("build.chat.you") : name,
           when: `${dayMonth(m.created_at, locale)} ${hourMinute(m.created_at, locale)}`,

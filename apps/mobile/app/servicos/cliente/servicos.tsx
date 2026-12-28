@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { clientActions, type BookingStatus } from "@easyhouse/shared";
+import { clientActions, defaultScores, type BookingStatus, type ReviewScores } from "@easyhouse/shared";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
 import { listClientBookings, reviewedBookingIds, type Booking } from "@/lib/data/services";
@@ -9,6 +9,7 @@ import { releasePayment, reportProblem, submitReview, transitionBooking, type Ac
 import { Sheet } from "@/components/Sheet";
 import { BookingTrack, StatusBadge } from "@/components/services/bits";
 import { Badge, Button, Chip, Empty, Field, H1, H2, Loading, Note, Panel, Row, Screen, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /servicos/cliente/servicos — V.serv_cliente_marcacoes: marcações com estado; Cancelar sem custo;
 // Confirmar e libertar pagamento (simulado); Algo correu mal / Usar a garantia (30 dias); Avaliar.
@@ -33,15 +34,16 @@ export default function MyServices() {
   );
 }
 
-const CRITERIA = ["punctuality", "quality", "fairPrice", "cleanliness"] as const;
+const CRITERIA_LIST = "service_review_criteria"; // lista "Critérios de avaliação" (Serviços)
 
 function BookingPanel({ b, reviewed, onChanged }: { b: Booking; reviewed: boolean; onChanged: () => void }) {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [dialog, setDialog] = useState<null | "review" | "contact" | "guarantee">(null);
   const [err, setErr] = useState("");
-  const [stars, setStars] = useState<Record<(typeof CRITERIA)[number], number>>({ punctuality: 5, quality: 5, fairPrice: 5, cleanliness: 5 });
+  const [stars, setStars] = useState<ReviewScores>({});
   const [text, setText] = useState("");
   const a = clientActions(b.status as BookingStatus, b.guarantee_until);
 
@@ -61,7 +63,7 @@ function BookingPanel({ b, reviewed, onChanged }: { b: Booking; reviewed: boolea
     <Panel>
       <Row style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "nowrap" }}>
         <View style={{ flex: 1 }}>
-          <H2 style={{ marginBottom: 0 }}>{bookingTitle(t, b)}</H2>
+          <H2 style={{ marginBottom: 0 }}>{bookingTitle(t, cat, b)}</H2>
           <Note>{b.professional?.name} · {bookingWhen(t, locale, b)} · {eur(b.price_cents + b.callout_cents + b.service_fee_cents, locale)}</Note>
         </View>
         <StatusBadge status={b.status} />
@@ -81,19 +83,19 @@ function BookingPanel({ b, reviewed, onChanged }: { b: Booking; reviewed: boolea
       {!dialog && err ? <T tone="bad">{err}</T> : null}
 
       <Sheet open={dialog === "review"} onClose={() => setDialog(null)} title={t("services.howWasIt")}>
-        {CRITERIA.map((k) => (
+        {cat.keys(CRITERIA_LIST).map((k) => (
           <View key={k} style={{ gap: 4 }}>
-            <T weight="semibold" size={14}>{t(`services.criteria.${k}`)}</T>
+            <T weight="semibold" size={14}>{cat.label("service_review_criteria", k)}</T>
             <Row gap={4}>
               {[1, 2, 3, 4, 5].map((n) => (
-                <Chip key={n} label={"★".repeat(n)} selected={stars[k] === n} onPress={() => setStars({ ...stars, [k]: n })} />
+                <Chip key={n} label={"★".repeat(n)} selected={(stars[k] ?? 5) === n} onPress={() => setStars({ ...stars, [k]: n })} />
               ))}
             </Row>
           </View>
         ))}
         <Field label={t("services.comment")} value={text} onChangeText={setText} placeholder={t("services.commentPh")} multiline />
         {err ? <T tone="bad">{err}</T> : null}
-        <Button busy={busy} label={t("services.publishReview")} onPress={() => run(() => submitReview({ bookingId: b.id, ...stars, body: text }), t("services.toast.reviewed"))} />
+        <Button busy={busy} label={t("services.publishReview")} onPress={() => run(() => submitReview({ bookingId: b.id, scores: { ...defaultScores(cat, CRITERIA_LIST), ...stars }, body: text }), t("services.toast.reviewed"))} />
       </Sheet>
 
       <Sheet open={dialog === "contact" || dialog === "guarantee"} onClose={() => setDialog(null)} title={t("services.problemTitle")}>

@@ -4,8 +4,8 @@ import type { FeeSettings } from "./fees";
 import type { Area, Role } from "./access";
 
 /** Motivos de recusa de uma conta (regRecForm). */
-export const REJECT_REASONS = ["invalid_documents", "licence_invalid", "no_tax_activity", "no_insurance", "builder_link"] as const;
-export type RejectReason = (typeof REJECT_REASONS)[number];
+/** Key de um item da lista "Motivos de rejeição de conta" (account_reject_reasons). */
+export type RejectReason = string;
 
 /** Pontos da Verificação de profissionais (V.serv_admin_profs). */
 export const PRO_VERIFY_CHECKLIST = ["identity", "tax_activity", "liability_insurance", "certification"] as const;

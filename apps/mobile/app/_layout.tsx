@@ -10,6 +10,7 @@ import {
   SchibstedGrotesk_800ExtraBold,
 } from "@expo-google-fonts/schibsted-grotesk";
 import { I18nProvider } from "@/lib/i18n";
+import { CatalogProvider } from "@/lib/catalog";
 import { ThemeProvider, colorsFor, useThemeMode } from "@/lib/theme";
 import { SessionProvider } from "@/lib/session";
 import { PushProvider } from "@/lib/push";
@@ -41,6 +42,7 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <I18nProvider>
+          <CatalogProvider>
           <SessionProvider>
             <PushProvider>
               <ToastProvider>
@@ -48,6 +50,7 @@ export default function RootLayout() {
               </ToastProvider>
             </PushProvider>
           </SessionProvider>
+          </CatalogProvider>
         </I18nProvider>
       </ThemeProvider>
     </SafeAreaProvider>

@@ -6,20 +6,22 @@ import { useToast } from "@/components/ui/Toast";
 import { Stars } from "@/components/services/bits";
 import { eur } from "@/lib/services/labels";
 import { createBooking } from "@/app/servicos/actions";
-import type { Catalog, ProfessionalCard } from "@/lib/services/data";
+import type { ServicesCatalog, ProfessionalCard } from "@/lib/services/data";
+import { useCatalog } from "@/lib/catalog-client";
 
 // V.serv_cliente_urgencia: tipo de urgência → o que fazer já → quem pode ir agora → Chamar agora.
-export function UrgencyView({ urgencies, pros }: { urgencies: Catalog["urgencies"]; pros: ProfessionalCard[] }) {
+export function UrgencyView({ urgencies, pros }: { urgencies: ServicesCatalog["urgencies"]; pros: ProfessionalCard[] }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const router = useRouter();
   const toast = useToast();
   const [type, setType] = useState(urgencies[0]?.key ?? "");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
-  const cat = urgencies.find((u) => u.key === type)?.category_key;
+  const category = urgencies.find((u) => u.key === type)?.category_key;
   const list = pros
-    .filter((p) => p.status === "active" && p.accepts_emergencies && p.category_key === cat)
+    .filter((p) => p.status === "active" && p.accepts_emergencies && p.category_key === category)
     .sort((a, b) => (a.response_minutes ?? 999) - (b.response_minutes ?? 999));
 
   const call = (p: ProfessionalCard) =>
@@ -41,14 +43,14 @@ export function UrgencyView({ urgencies, pros }: { urgencies: Catalog["urgencies
       <div className="chips" role="group" aria-label={t("services.urgentTypesAria")}>
         {urgencies.map((u) => (
           <button key={u.key} className="chip" type="button" aria-pressed={u.key === type} onClick={() => setType(u.key)}>
-            {t(`urg.${u.key}`)}
+            {cat.label("urgency_types", u.key)}
           </button>
         ))}
       </div>
       <div className="urg">
         <h2>{t("services.whileYouWait")}</h2>
         <ol style={{ margin: 0, paddingLeft: 20 }}>
-          {[1, 2, 3].map((i) => <li key={i}>{t(`urg.${type}.tip${i}`)}</li>)}
+          {[1, 2, 3].map((i) => <li key={i}>{cat.text("urgency_types", type, `tip${i}`)}</li>)}
         </ol>
         <p className="note" style={{ marginTop: 8 }}>{t("services.call112")}</p>
       </div>

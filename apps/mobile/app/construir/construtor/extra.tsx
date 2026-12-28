@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams } from "expo-router";
-import { CHAPTER_KEYS, formatEur, parseEurToCents } from "@easyhouse/shared";
+import { formatEur, parseEurToCents } from "@easyhouse/shared";
 import type { MessageKey } from "@easyhouse/i18n";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
@@ -11,6 +11,7 @@ import { Sheet } from "@/components/Sheet";
 import { Select } from "@/components/Select";
 import { BigButton } from "@/components/site/BigButton";
 import { Badge, Button, Card, Empty, Field, H1, Loading, Note, Row, Screen, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/construtor/extra?obra= — "Trabalho a mais" (ecrã 4): foto + descrição + valor + dias a mais → enviar à
 // família. A família aprova ou recusa; ao aprovar, a BD atualiza o contrato, o prazo e o plano de custos.
@@ -19,6 +20,7 @@ const STATUS_BADGE = { draft: undefined, sent: "warn", approved: "eco", refused:
 
 export default function ExtraWorks() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const { obra } = useLocalSearchParams<{ obra?: string }>();
   const works = useLoad(myWorks, []);
   const work = works.data?.find((w) => w.work_id === obra) ?? works.data?.find((w) => w.active && w.kind === "easyhouse");
@@ -50,7 +52,7 @@ export default function ExtraWorks() {
           </Row>
           {c.photo_path && list.data?.urls[c.photo_path] ? <Image source={{ uri: list.data.urls[c.photo_path] }} style={s.photo} /> : null}
           <T size={17} weight="semibold">{c.description}</T>
-          <Note>{t("site.extra.days", { n: c.extra_days })} · {t(`build.chapter.${c.chapter_key}` as MessageKey)}</Note>
+          <Note>{t("site.extra.days", { n: c.extra_days })} · {cat.label("quote_chapters", c.chapter_key)}</Note>
           {c.refusal_reason ? <T tone="bad">{c.refusal_reason}</T> : null}
         </Card>
       ))}
@@ -61,6 +63,7 @@ export default function ExtraWorks() {
 
 function NewExtra({ workId, onClose, onSent }: { workId: string; onClose: () => void; onSent: () => void }) {
   const { t } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const [photo, setPhoto] = useState<PickedFile | null>(null);
   const [description, setDescription] = useState("");
@@ -110,7 +113,7 @@ function NewExtra({ workId, onClose, onSent }: { workId: string; onClose: () => 
         <View style={{ flex: 1 }}><Field label={t("site.extra.extraDays")} value={days} onChangeText={(v) => setDays(v.replace(/\D/g, "").slice(0, 3))} keyboardType="number-pad" /></View>
       </Row>
       <Select label={t("site.expense.chapter")} value={chapter} onChange={setChapter}
-        options={CHAPTER_KEYS.map((k) => ({ value: k, label: t(`build.chapter.${k}` as MessageKey) }))} />
+        options={cat.keys("quote_chapters").map((k) => ({ value: k, label: cat.label("quote_chapters", k) }))} />
       {err && <T tone="bad" weight="semibold">{err}</T>}
       <BigButton label={t("site.extra.send")} icon="send" tone="primary" onPress={send} disabled={busy} />
     </Sheet>

@@ -3,6 +3,8 @@ import { Schibsted_Grotesk } from "next/font/google";
 import "./globals.css";
 import { getLocale, getT } from "@/lib/i18n";
 import { I18nProvider } from "@/lib/i18n-client";
+import { getCatalogSnapshot } from "@/lib/catalog";
+import { CatalogProvider } from "@/lib/catalog-client";
 import { ToastProvider } from "@/components/ui/Toast";
 
 // Letra do protótipo, servida pelo próprio site (sem pedidos ao Google no browser).
@@ -14,12 +16,14 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const locale = await getLocale();
+  const [locale, catalog] = await Promise.all([getLocale(), getCatalogSnapshot()]);
   return (
-    <html lang={locale === "pt" ? "pt-PT" : locale} className={font.variable}>
+    <html lang={locale} className={font.variable}>
       <body>
         <I18nProvider locale={locale}>
-          <ToastProvider>{children}</ToastProvider>
+          <CatalogProvider snapshot={catalog}>
+            <ToastProvider>{children}</ToastProvider>
+          </CatalogProvider>
         </I18nProvider>
       </body>
     </html>

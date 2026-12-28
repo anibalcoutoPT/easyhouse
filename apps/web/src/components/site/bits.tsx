@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CHAPTER_ALERT_PCT, barPct, formatEur, type WorkLight } from "@easyhouse/shared";
+import { CHAPTER_ALERT_PCT, barPct, formatEur, type Catalog, type WorkLight } from "@easyhouse/shared";
 import type { BudgetLine, MyWork } from "@/lib/site/data";
 
 // Peças da gestão da obra (web), para Server e Client Components (recebem t()).
@@ -44,17 +44,17 @@ export function fmtPct(v: number | null | undefined): string {
 }
 
 /** "A canalização já gastou mais 15% do que o previsto". */
-export function ChapterAlert({ w, t }: { w: MyWork; t: T }) {
+export function ChapterAlert({ w, t, cat }: { w: MyWork; t: T; cat: Catalog }) {
   if (!w.worst_chapter_key || w.worst_chapter_pct == null || w.worst_chapter_pct < CHAPTER_ALERT_PCT) return null;
   return (
     <p className="alert-line" data-testid="chapter-alert">
-      {t("site.alert.chapterOver", { chapter: t(`build.chapter.${w.worst_chapter_key}`), pct: Math.round(w.worst_chapter_pct) })}
+      {t("site.alert.chapterOver", { chapter: cat.label("quote_chapters", w.worst_chapter_key), pct: Math.round(w.worst_chapter_pct) })}
     </p>
   );
 }
 
 /** Orçamentado vs real por capítulo, em barras horizontais HTML/CSS (sem bibliotecas de gráficos). */
-export function BudgetBars({ lines, t, locale }: { lines: BudgetLine[]; t: T; locale: string }) {
+export function BudgetBars({ lines, t, cat, locale }: { lines: BudgetLine[]; t: T; cat: Catalog; locale: string }) {
   const shown = lines.filter((l) => l.budget_cents > 0 || l.actual_cents > 0);
   const max = Math.max(1, ...shown.map((l) => Math.max(l.budget_cents, l.actual_cents)));
   return (
@@ -68,7 +68,7 @@ export function BudgetBars({ lines, t, locale }: { lines: BudgetLine[]; t: T; lo
         const over = l.deviation_pct != null && l.deviation_pct >= CHAPTER_ALERT_PCT && l.actual_cents > 0;
         return (
           <div className={`bvr-row${over ? " over" : ""}`} role="row" key={l.chapter_key} data-testid={`bvr-${l.chapter_key}`}>
-            <span role="cell">{t(`build.chapter.${l.chapter_key}`)}</span>
+            <span role="cell">{cat.label("quote_chapters", l.chapter_key)}</span>
             <span role="cell" className="bvr-bars">
               <i className="b" style={{ width: `${barPct(l.budget_cents, max)}%` }} title={formatEur(l.budget_cents, locale)} />
               <i className="a" style={{ width: `${barPct(l.actual_cents, max)}%` }} title={formatEur(l.actual_cents, locale)} />

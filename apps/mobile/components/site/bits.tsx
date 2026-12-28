@@ -6,6 +6,7 @@ import { useI18n } from "@/lib/i18n";
 import { useColors } from "@/lib/theme";
 import type { MyWork } from "@/lib/data/site";
 import { Button, Chip, Panel, Row, Stats, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 /** Semáforo da obra: cor + palavra (não depende só da cor). */
 export function Light({ light }: { light: MyWork["light"] }) {
@@ -47,10 +48,11 @@ export function WorkStatus({ w }: { w: MyWork }) {
 /** Alerta simples: "A canalização já gastou mais 15% do que o previsto". */
 export function ChapterAlert({ w }: { w: MyWork }) {
   const { t } = useI18n();
+  const cat = useCatalog();
   if (!w.worst_chapter_key || w.worst_chapter_pct == null || w.worst_chapter_pct < CHAPTER_ALERT_PCT) return null;
   return (
     <T tone="warn" weight="semibold">
-      {t("site.alert.chapterOver", { chapter: t(`build.chapter.${w.worst_chapter_key}` as MessageKey), pct: Math.round(w.worst_chapter_pct) })}
+      {t("site.alert.chapterOver", { chapter: cat.label("quote_chapters", w.worst_chapter_key), pct: Math.round(w.worst_chapter_pct) })}
     </T>
   );
 }

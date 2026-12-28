@@ -8,3 +8,4 @@ export * from "./build";
 export * from "./admin";
 export * from "./casa-garantida";
 export * from "./site";
+export * from "./catalog";

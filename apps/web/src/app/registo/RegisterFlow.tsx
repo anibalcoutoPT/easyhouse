@@ -2,15 +2,13 @@
 import { startTransition, useActionState, useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
-  ACCOUNT_DOCS,
   ACCOUNT_TYPES,
   ACCOUNT_TYPE_INFO,
-  DISTRICTS,
   DOC_MAX_BYTES,
   DOC_MIME_TYPES,
   LAND_OPTIONS,
   LICENCE_CLASSES,
-  PROFESSIONS,
+  requiredDocs,
   validateRegistration,
   type AccountType,
 } from "@easyhouse/shared";
@@ -23,11 +21,13 @@ import { Note } from "@/components/ui/Note";
 import { useT } from "@/lib/i18n-client";
 import { register, type RegisterState } from "./actions";
 import { Timeline } from "./Timeline";
+import { useCatalog } from "@/lib/catalog-client";
 
 // Porta de regHTML(): à esquerda papel quadriculado com os passos; à direita
 // 1) tipo de conta (RTYPES), 2) dados e documentos (campos por tipo, RDOCS), 3) pedido enviado.
 export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
   const t = useT();
+  const cat = useCatalog();
   const router = useRouter();
   const [type, setType] = useState<AccountType | null>(null);
   const [step, setStep] = useState<1 | 2 | 3>(1);
@@ -67,9 +67,9 @@ export function RegisterFlow({ awaiting }: { awaiting: boolean }) {
       password: String(fd.get("password") ?? ""),
       terms: fd.get("terms") === "on",
       extra: { licence: String(fd.get("licence") ?? "") },
-    });
+    }, cat.districts());
     if (!v.ok) return setClientError(t(`reg.err.${v.error}`));
-    for (const doc of type ? ACCOUNT_DOCS[type] : []) {
+    for (const doc of type ? requiredDocs(cat, type) : []) {
       const f = fd.get(`doc_${doc}`);
       if (f instanceof File && f.size > 0 && (f.size > DOC_MAX_BYTES || !(DOC_MIME_TYPES as readonly string[]).includes(f.type))) {
         return setClientError(t("reg.err.file"));
@@ -186,13 +186,14 @@ function RegisterForm({ type, onSubmit, pending, error }: {
   error: string;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const text = (name: string, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <Field label={label}>
       <input name={name} type="text" {...props} />
     </Field>
   );
   const isHome = type === "client" || type === "family";
-  const docs = ACCOUNT_DOCS[type];
+  const docs = requiredDocs(cat, type);
 
   return (
     <form className="rform" onSubmit={onSubmit} noValidate aria-describedby="rgerr">
@@ -208,7 +209,7 @@ function RegisterForm({ type, onSubmit, pending, error }: {
               <option value="" disabled>
                 {t("reg.f.choose")}
               </option>
-              {DISTRICTS.map((d) => (
+              {cat.districts().map((d) => (
                 <option key={d}>{d}</option>
               ))}
             </select>
@@ -224,9 +225,9 @@ function RegisterForm({ type, onSubmit, pending, error }: {
             <>
               <Field label={t("reg.f.profession")}>
                 <select name="profession">
-                  {PROFESSIONS.map((p) => (
+                  {cat.keys("service_categories").map((p) => (
                     <option key={p} value={p}>
-                      {t(`profession.${p}`)}
+                      {cat.label("service_categories", p)}
                     </option>
                   ))}
                 </select>
@@ -280,7 +281,7 @@ function RegisterForm({ type, onSubmit, pending, error }: {
           <Note>{t("reg.form.docsNote")}</Note>
           <div className="rgrid">
             {docs.map((d) => (
-              <Field key={d} label={t(`reg.doc.${d}`)}>
+              <Field key={d} label={cat.label("document_types", d)}>
                 <input name={`doc_${d}`} type="file" accept=".pdf,.jpg,.jpeg,.png,application/pdf,image/jpeg,image/png" />
               </Field>
             ))}

@@ -1,9 +1,11 @@
 import { getT, getLocale } from "@/lib/i18n";
 import { getServicesMetrics } from "@/lib/admin/data";
+import { getCatalog } from "@/lib/catalog";
 
 // V.serv_admin_metricas: números reais da BD (o protótipo dizia "Dados de exemplo").
 export default async function Page() {
   const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const cat = await getCatalog();
   const m = await getServicesMetrics();
   const max = Math.max(1, ...m.byCategory.map((c) => c.count));
   return (
@@ -21,7 +23,7 @@ export default async function Page() {
         <div className="bars">
           {m.byCategory.map((c) => (
             <div className="bar" key={c.key}>
-              <span>{t(`profession.${c.key}`)}</span>
+              <span>{cat.label("service_categories", c.key)}</span>
               <i style={{ width: `${(c.count / max) * 100}%`, minWidth: c.count ? 4 : 0 }} />
               <em>{c.count}</em>
             </div>

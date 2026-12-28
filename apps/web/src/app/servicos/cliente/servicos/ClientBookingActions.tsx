@@ -1,14 +1,15 @@
 "use client";
 import { useState, useTransition } from "react";
-import { clientActions, type BookingStatus } from "@easyhouse/shared";
+import { clientActions, defaultScores, type BookingStatus, type ReviewScores } from "@easyhouse/shared";
 import { useT } from "@/lib/i18n-client";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { releasePayment, reportProblem, submitReview, transitionBooking } from "@/app/servicos/actions";
+import { useCatalog } from "@/lib/catalog-client";
 
 // Botões de cada marcação em "Os meus serviços": Cancelar sem custo, Confirmar e libertar pagamento,
 // Algo correu mal, Avaliar (sAvalForm) e Usar a garantia (reclForm).
-const CRITERIA = ["punctuality", "quality", "fairPrice", "cleanliness"] as const;
+const CRITERIA_LIST = "service_review_criteria"; // lista "Critérios de avaliação" (Serviços)
 
 export function ClientBookingActions({ id, status, guaranteeUntil, reviewed }: {
   id: string;
@@ -17,11 +18,12 @@ export function ClientBookingActions({ id, status, guaranteeUntil, reviewed }: {
   reviewed: boolean;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const toast = useToast();
   const [pending, start] = useTransition();
   const [dialog, setDialog] = useState<null | "review" | "contact" | "guarantee">(null);
   const [error, setError] = useState("");
-  const [stars, setStars] = useState<Record<(typeof CRITERIA)[number], number>>({ punctuality: 5, quality: 5, fairPrice: 5, cleanliness: 5 });
+  const [stars, setStars] = useState<ReviewScores>(() => defaultScores(cat, CRITERIA_LIST));
   const [text, setText] = useState("");
   const a = clientActions(status, guaranteeUntil);
 
@@ -69,10 +71,10 @@ export function ClientBookingActions({ id, status, guaranteeUntil, reviewed }: {
         <Modal open onClose={() => setDialog(null)} closeLabel={t("common.close")} labelledBy={`rv-${id}`}>
           <h1 id={`rv-${id}`}>{t("services.howWasIt")}</h1>
           <div className="rate">
-            {CRITERIA.map((c) => (
+            {cat.keys(CRITERIA_LIST).map((c) => (
               <label key={c} style={{ display: "contents" }}>
-                <span>{t(`services.criteria.${c}`)}</span>
-                <select value={stars[c]} onChange={(e) => setStars({ ...stars, [c]: Number(e.target.value) })}>
+                <span>{cat.label("service_review_criteria", c)}</span>
+                <select value={stars[c] ?? 5} onChange={(e) => setStars({ ...stars, [c]: Number(e.target.value) })}>
                   {[5, 4, 3, 2, 1].map((n) => <option key={n} value={n} aria-label={t("services.starsAria", { n })}>{"★".repeat(n)}</option>)}
                 </select>
               </label>
@@ -84,7 +86,7 @@ export function ClientBookingActions({ id, status, guaranteeUntil, reviewed }: {
           </label>
           <div className="row" style={{ marginTop: 12 }}>
             <button className="btn" type="button" disabled={pending}
-              onClick={() => run(() => submitReview({ bookingId: id, ...stars, body: text }), t("services.toast.reviewed"))}>
+              onClick={() => run(() => submitReview({ bookingId: id, scores: { ...defaultScores(cat, CRITERIA_LIST), ...stars }, body: text }), t("services.toast.reviewed"))}>
               {t("services.publishReview")}
             </button>
             <span className="err" role="alert">{error}</span>

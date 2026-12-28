@@ -2,7 +2,7 @@
 import { useMemo, useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { BUDGET_RANGES, TYPOLOGIES } from "@easyhouse/shared";
+import { budgetRanges } from "@easyhouse/shared";
 import { useLocale, useT } from "@/lib/i18n-client";
 import type { BuilderProfile } from "@/lib/build/data";
 import { budgetLabel, fdate, num, solutionLabel, solutionsLabel, typologyLabel } from "@/lib/build/labels";
@@ -11,6 +11,7 @@ import { DistrictMap } from "@/components/build/DistrictMap";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { askMediatorOpinion, recordBuilderView, requestQuote } from "@/app/construir/actions";
+import { useCatalog } from "@/lib/catalog-client";
 
 type Sort = "reliability" | "rating" | "price" | "availability";
 const SORTS: Record<Sort, (a: BuilderProfile, b: BuilderProfile) => number> = {
@@ -29,6 +30,7 @@ export function BuildersView({ builders, districts, solutions, canRequest, media
   initial: { dist: string; sol: string; eco: boolean };
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const toast = useToast();
   const router = useRouter();
@@ -68,7 +70,7 @@ export function BuildersView({ builders, districts, solutions, canRequest, media
           {t("build.solution")}
           <select value={sol} onChange={(e) => setSol(e.target.value)}>
             <option value="all">{t("build.allSolutions")}</option>
-            {solutions.map((s) => <option key={s} value={s}>{solutionLabel(t, s)}</option>)}
+            {solutions.map((s) => <option key={s} value={s}>{solutionLabel(cat, s)}</option>)}
           </select>
         </label>
         <label className="f">
@@ -101,7 +103,7 @@ export function BuildersView({ builders, districts, solutions, canRequest, media
                   ["build.nextStart", (b: BuilderProfile) => fdate(b.next_start_date)],
                   ["build.reliabilityLabel", (b: BuilderProfile) => `${b.reliability_score}/100`],
                   ["build.ongoingWorks", (b: BuilderProfile) => b.ongoing_works],
-                  ["build.solutions", (b: BuilderProfile) => solutionsLabel(t, b.solutions)],
+                  ["build.solutions", (b: BuilderProfile) => solutionsLabel(cat, b.solutions)],
                 ] as const).map(([label, fn]) => (
                   <tr key={label}><th scope="row">{t(label)}</th>{compared.map((b) => <td key={b.id}>{fn(b)}</td>)}</tr>
                 ))}
@@ -124,7 +126,7 @@ export function BuildersView({ builders, districts, solutions, canRequest, media
         <div>
           <div className="grid">
             {list.length ? list.map((b) => (
-              <BuilderCard key={b.id} b={b} t={t} locale={locale}>
+              <BuilderCard key={b.id} b={b} t={t} cat={cat} locale={locale}>
                 <div className="row">
                   <button className="btn" type="button" onClick={() => openProfile(b.id)}>{t("build.viewProfile")}</button>
                   <label className="tog" style={{ fontSize: 14 }}>
@@ -180,8 +182,8 @@ export function BuildersView({ builders, districts, solutions, canRequest, media
               <tbody>
                 {current.portfolio.map((w) => (
                   <tr key={w.id}>
-                    <td>{t("build.portfolio.workLabel", { typology: typologyLabel(t, w.typology), area: w.area_m2, year: w.year })}</td>
-                    <td>{solutionLabel(t, w.solution)}</td>
+                    <td>{t("build.portfolio.workLabel", { typology: typologyLabel(cat, w.typology), area: w.area_m2, year: w.year })}</td>
+                    <td>{solutionLabel(cat, w.solution)}</td>
                     <td className="n">{num(w.final_price_m2_cents, locale)} €</td>
                     <td className="n">{w.planned_months} / {w.actual_months} {t("build.months")}</td>
                     <td>{w.energy_class}</td>
@@ -192,7 +194,7 @@ export function BuildersView({ builders, districts, solutions, canRequest, media
           </div>
           <h2 style={{ marginTop: 16 }}>{t("build.reviews")}</h2>
           {current.reviews.length ? current.reviews.map((r) => {
-            const n = Math.round((r.quality + r.schedule + r.price + r.communication) / 4);
+            const n = Math.round(Number(r.stars));
             return (
               <p key={r.id}>
                 <span className="stars" aria-label={t("build.starsAria", { n })}>{"★".repeat(n)}</span>{" "}
@@ -229,11 +231,13 @@ function RequestForm({ builder, mediatorFirst, onClose, onSent }: {
   builder: BuilderProfile; mediatorFirst: string; onClose: () => void; onSent: (ref: string) => void;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
-  const [typology, setTypology] = useState<(typeof TYPOLOGIES)[number]>("t2");
+  const [typology, setTypology] = useState(cat.keys("typologies").includes("t2") ? "t2" : (cat.keys("typologies")[0] ?? ""));
   const [area, setArea] = useState("110");
   const [solution, setSolution] = useState(builder.solutions[0] ?? "");
-  const [budget, setBudget] = useState(1);
+  const ranges = budgetRanges(cat);
+  const [budget, setBudget] = useState((ranges[1] ?? ranges[0])?.key ?? "");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   return (
@@ -243,8 +247,8 @@ function RequestForm({ builder, mediatorFirst, onClose, onSent }: {
       <div className="row" style={{ alignItems: "end" }}>
         <label className="f">
           {t("build.request.what")}
-          <select value={typology} onChange={(e) => setTypology(e.target.value as (typeof TYPOLOGIES)[number])}>
-            {TYPOLOGIES.map((k) => <option key={k} value={k}>{typologyLabel(t, k)}</option>)}
+          <select value={typology} onChange={(e) => setTypology(e.target.value)}>
+            {cat.keys("typologies").map((k) => <option key={k} value={k}>{typologyLabel(cat, k)}</option>)}
           </select>
         </label>
         <label className="f">
@@ -254,13 +258,13 @@ function RequestForm({ builder, mediatorFirst, onClose, onSent }: {
         <label className="f">
           {t("build.solution")}
           <select value={solution} onChange={(e) => setSolution(e.target.value)}>
-            {builder.solutions.map((s) => <option key={s} value={s}>{solutionLabel(t, s)}</option>)}
+            {builder.solutions.map((s) => <option key={s} value={s}>{solutionLabel(cat, s)}</option>)}
           </select>
         </label>
         <label className="f">
           {t("build.request.budget")}
-          <select value={budget} onChange={(e) => setBudget(Number(e.target.value))}>
-            {BUDGET_RANGES.map((r, i) => <option key={i} value={i}>{budgetLabel(t, locale, r.min, r.max)}</option>)}
+          <select value={budget} onChange={(e) => setBudget(e.target.value)}>
+            {ranges.map((r) => <option key={r.key} value={r.key}>{budgetLabel(t, locale, r.min, r.max)}</option>)}
           </select>
         </label>
       </div>

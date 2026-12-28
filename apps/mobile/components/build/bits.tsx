@@ -1,12 +1,13 @@
 import type { ReactNode } from "react";
 import { View } from "react-native";
-import { JOURNEY_PHASES, formatRating } from "@easyhouse/shared";
+import { JOURNEY_PHASES, formatRating, type Catalog } from "@easyhouse/shared";
 import type { Builder, ProjectStage } from "@/lib/data/build";
 import { eur, fdate, num, solutionsLabel } from "@/lib/data/build-labels";
 import { useI18n } from "@/lib/i18n";
 import { useColors } from "@/lib/theme";
 import { Icon } from "@/components/Icon";
 import { Badge, Card, KV, Row, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // Peças de Construir (badges, card, journey, track do protótipo), como apps/web/src/components/build/bits.tsx.
 
@@ -34,10 +35,11 @@ export function BuilderBadges({ b }: { b: Pick<Builder, "status" | "is_eco" | "i
 /** Cartão do construtor (V.casa_familia_explorar e "Como as famílias o veem"). */
 export function BuilderCard({ b, children, showLocation = true }: { b: Builder; children?: ReactNode; showLocation?: boolean }) {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   return (
     <Card>
       <T weight="bold" size={16.5}>{b.trading_name}</T>
-      {showLocation && <T size={14} tone="mut">{b.municipality}, {b.district} · {solutionsLabel(t, b.solutions)}</T>}
+      {showLocation && <T size={14} tone="mut">{b.municipality}, {b.district} · {solutionsLabel(cat, b.solutions)}</T>}
       <BuilderBadges b={b} />
       <Row>
         <BuilderStars rating={b.rating} />
@@ -81,6 +83,7 @@ export function Journey({ stage }: { stage: number }) {
 /** track(): as 7 etapas da obra, com % e valor e o estado de cada uma. */
 export function StageTrack({ stages, contractCents }: { stages: ProjectStage[]; contractCents: number }) {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const tone = (s: string) => (s === "paid" ? c.mint : s === "inspection" ? c.acc : s === "in_progress" ? c.warn : s === "corrections" ? c.bad : c.line2);
   return (
@@ -89,7 +92,7 @@ export function StageTrack({ stages, contractCents }: { stages: ProjectStage[]; 
         <View key={s.id} style={{ flexDirection: "row", gap: 10, alignItems: "center", padding: 10, borderBottomWidth: i < stages.length - 1 ? 1 : 0, borderColor: c.line }}>
           <View style={{ width: 6, alignSelf: "stretch", borderRadius: 3, backgroundColor: tone(s.status) }} />
           <View style={{ flex: 1 }}>
-            <T weight="semibold">{s.ord}. {t(`build.stage.${s.name_key}`)}</T>
+            <T weight="semibold">{s.ord}. {cat.label("cg_stages", s.name_key)}</T>
             <T size={13} tone="mut">{s.pct}% · {eur(Math.round((s.pct * contractCents) / 100), locale)}</T>
           </View>
           <T size={13} weight="bold" style={{ color: tone(s.status) === c.line2 ? c.mut : tone(s.status) }}>{t(`build.stageStatus.${s.status}`)}</T>
@@ -100,9 +103,9 @@ export function StageTrack({ stages, contractCents }: { stages: ProjectStage[]; 
 }
 
 /** Texto de uma mensagem: as geradas pela plataforma (body_key) são traduzidas; as outras, como foram escritas. */
-export function messageText(t: Tr, m: { body: string; body_key: string | null; body_params: Params }): string {
+export function messageText(t: Tr, cat: Catalog, m: { body: string; body_key: string | null; body_params: Params }): string {
   const p = m.body_params ?? {};
-  if (m.body_key === "build.auto.stageApproved") return t("build.auto.stageApproved", { stage: t(`build.stage.${p.stage}`) });
+  if (m.body_key === "build.auto.stageApproved") return t("build.auto.stageApproved", { stage: cat.label("cg_stages", String(p.stage)) });
   if (m.body_key === "build.auto.sos") return t("build.auto.sos", { text: m.body });
   return m.body;
 }

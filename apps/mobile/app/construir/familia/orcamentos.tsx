@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { View } from "react-native";
-import { quickAnalysis } from "@easyhouse/shared";
+import { defaultScores, quickAnalysis } from "@easyhouse/shared";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
 import { useColors } from "@/lib/theme";
@@ -10,14 +10,16 @@ import { acceptQuote, sendToMediator, submitBuilderReview } from "@/lib/actions/
 import { Sheet } from "@/components/Sheet";
 import { Select } from "@/components/Select";
 import { Badge, Button, Empty, Field, H1, H2, Loading, Note, Panel, Row, Screen, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/familia/orcamentos — V.casa_familia_pedidos + quoteView: orçamentos normalizados (os mesmos 20
 // capítulos), o que não inclui, Rever com a mediadora, Aceitar, Análise rápida e Avaliar o construtor.
 const STATUS_KIND = { sent: undefined, quoted: "cg", accepted: "eco", declined: "bad" } as const;
-const CRITERIA = ["quality", "schedule", "price", "communication"] as const;
+const CRITERIA_LIST = "builder_review_criteria"; // lista "Critérios de avaliação do construtor"
 
 export default function Quotes() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const [family, catalog] = await Promise.all([getMyFamily(), getBuildCatalog()]);
     if (!family) return null;
@@ -33,7 +35,7 @@ export default function Quotes() {
   const { family, catalog, requests, ranges } = data;
   const mediatorFirst = family.mediator?.name.split(" ")[0] ?? "";
   const order = new Map(catalog.chapters.map((c) => [c.key, c.sort]));
-  const chapterName = (k: string) => t(`build.chapter.${k}`);
+  const chapterName = (k: string) => cat.label("quote_chapters", k);
 
   return (
     <Screen onRefresh={refresh} refreshing={refreshing}>
@@ -57,7 +59,7 @@ export default function Quotes() {
         return (
           <Panel key={r.id}>
             <Row style={{ justifyContent: "space-between", alignItems: "flex-start" }}>
-              <H2 style={{ flex: 1 }}>{r.ref} · {typologyLabel(t, r.typology)} {solutionLabel(t, r.solution)}, {r.area_m2} m²</H2>
+              <H2 style={{ flex: 1 }}>{r.ref} · {typologyLabel(cat, r.typology)} {solutionLabel(cat, r.solution)}, {r.area_m2} m²</H2>
               <Badge kind={STATUS_KIND[r.status]} label={t(`build.requestStatus.${r.status}`)} />
             </Row>
             <Note>{r.builder?.trading_name} · {t("build.quotes.sentOn", { date: fdate(r.created_at) })} · {budgetLabel(t, locale, r.budget_min_cents, r.budget_max_cents)}</Note>
@@ -105,12 +107,13 @@ function QuoteActions({ requestId, quoteRef, status, reviewed, analysis, mediato
   onDone: () => void;
 }) {
   const { t } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const toast = useToast();
   const [busy, setBusy] = useState(false);
   const [showAnalysis, setShowAnalysis] = useState(false);
   const [reviewOpen, setReviewOpen] = useState(false);
-  const [stars, setStars] = useState<Record<(typeof CRITERIA)[number], string>>({ quality: "5", schedule: "5", price: "5", communication: "5" });
+  const [stars, setStars] = useState<Record<string, string>>({});
   const [body, setBody] = useState("");
   const [err, setErr] = useState("");
 
@@ -146,8 +149,8 @@ function QuoteActions({ requestId, quoteRef, status, reviewed, analysis, mediato
       {!reviewOpen && err ? <T tone="bad">{err}</T> : null}
 
       <Sheet open={reviewOpen} onClose={() => setReviewOpen(false)} title={t("build.quotes.reviewBuilder")}>
-        {CRITERIA.map((k) => (
-          <Select key={k} label={t(`build.criteria.${k}`)} value={stars[k]} onChange={(v) => setStars({ ...stars, [k]: v })}
+        {cat.keys(CRITERIA_LIST).map((k) => (
+          <Select key={k} label={cat.label("builder_review_criteria", k)} value={stars[k] ?? "5"} onChange={(v) => setStars({ ...stars, [k]: v })}
             options={["5", "4", "3", "2", "1"].map((n) => ({ value: n, label: `${"★".repeat(Number(n))}  ${t("build.starsAria", { n })}` }))} />
         ))}
         <Field label={t("build.comment")} value={body} onChangeText={setBody} placeholder={t("build.commentPh")} multiline />
@@ -155,7 +158,7 @@ function QuoteActions({ requestId, quoteRef, status, reviewed, analysis, mediato
         <Button label={t("build.publish")} busy={busy} onPress={() => run(
           () => submitBuilderReview({
             requestId, body,
-            quality: Number(stars.quality), schedule: Number(stars.schedule), price: Number(stars.price), communication: Number(stars.communication),
+            scores: { ...defaultScores(cat, CRITERIA_LIST), ...Object.fromEntries(Object.entries(stars).map(([k, v]) => [k, Number(v)])) },
           }),
           t("build.toast.reviewed"),
           () => setReviewOpen(false),
