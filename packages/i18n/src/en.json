@@ -1592,5 +1592,16 @@
   "catalog.err.synonyms": "The synonyms are not valid.",
   "catalog.err.unknownItem": "That value is no longer in the list.",
   "catalog.err.usedBy": "The list refers to a column that does not exist.",
-  "review.err.scores": "Give each criterion a score from 1 to 5."
+  "review.err.scores": "Give each criterion a score from 1 to 5.",
+  "work.err.forbidden": "You are not allowed to do this.",
+  "work.err.tooManyAreas": "You can choose up to 8 municipalities. For more, choose the whole district.",
+  "work.err.tooManyPhotos": "You can add up to 6 photos.",
+  "work.err.verificationLocked": "Verification is done by EasyHouse.",
+  "work.err.minWageMissing": "The minimum wage has not been set yet. Please try later.",
+  "work.err.belowMinWage": "The salary cannot be lower than the national minimum wage.",
+  "work.err.inReview": "This offer is being reviewed by EasyHouse.",
+  "work.err.cannotPublish": "You can only publish with a valid verification (and, for subcontracts, an IMPIC number).",
+  "work.err.responseClosed": "This application is already closed.",
+  "work.err.phone": "Enter a valid mobile number.",
+  "work.err.contactNotShared": "The contact has not been shared yet."
 }

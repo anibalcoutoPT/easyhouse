@@ -25,7 +25,11 @@ begin
       -- clientes de exemplo de Serviços (marcações e avaliações do protótipo; não aparecem no login)
       ('luis@demo.easyhouse.pt',   'Luís Ferreira', null,        'client',       false),
       ('martar@demo.easyhouse.pt', 'Marta Ribeiro', null,        'client',       false),
-      ('luisa@demo.easyhouse.pt',  'Luísa Pereira', null,        'client',       false)
+      ('luisa@demo.easyhouse.pt',  'Luísa Pereira', null,        'client',       false),
+      -- Trabalho (os papéis da área work vêm dos perfis, mais abaixo)
+      ('andrei@demo.easyhouse.pt',  'Andrei Popescu', null,      null,           false),
+      ('bikash@demo.easyhouse.pt',  'Bikash Thapa',   null,      null,           false),
+      ('rogerio@demo.easyhouse.pt', 'Rogério Nunes',  null,      null,           false)
     ) as t(email, name, build_role, services_role, superadmin)
   loop
     uid := gen_random_uuid();
@@ -711,6 +715,91 @@ begin
                  (4, 'roof_envelope', 15, 95), (5, 'installations', 15, 115), (6, 'finishes', 15, 135),
                  (7, 'completion', 10, 150)) as v(ord, name_key, pct, d);
   end loop;
+end $$;
+
+-- ---------------------------------------------------------------------------
+-- Trabalho (Parte 2): empresas, ofertas e quem procura trabalho.
+--   paulo   — Ribeiro & Filhos Construções (empresa verificada) com 2 ofertas publicadas.
+--   rogerio — Obras Rápidas (verificação pendente): não pode publicar.
+--   andrei  — pedreiro, 11 anos, Gondomar/Porto/Valongo/Maia, carta B, formação de segurança.
+--   bikash  — pedreiro, 6 anos, Porto e Matosinhos.
+--   miguel  — já é profissional de Serviços; também por conta própria verificado (eletricista, certificado IMPIC).
+-- O salário mínimo é um valor de demonstração (SMN 2026: 920 €); em produção define-o o admin no backoffice.
+-- ---------------------------------------------------------------------------
+insert into public.settings (key, value) values ('min_wage_monthly_cents', '92000')
+on conflict (key) do update set value = excluded.value;
+
+do $$
+declare
+  v_paulo uuid := (select id from public.profiles where email = 'paulo@demo.easyhouse.pt');
+  v_rogerio uuid := (select id from public.profiles where email = 'rogerio@demo.easyhouse.pt');
+  v_andrei uuid := (select id from public.profiles where email = 'andrei@demo.easyhouse.pt');
+  v_bikash uuid := (select id from public.profiles where email = 'bikash@demo.easyhouse.pt');
+  v_miguel uuid := (select id from public.profiles where email = 'miguel@demo.easyhouse.pt');
+  v_joao uuid := (select id from public.profiles where email = 'joao@demo.easyhouse.pt');
+  v_ribeiro uuid;
+  v_miguel_biz uuid;
+  v_offer uuid;
+begin
+  insert into public.business_profiles (user_id, kind, legal_name, nif, impic_number, impic_kind,
+    insurance_policy_file, insurance_insurer, insurance_valid_until, hq_concelho_id, phone, email,
+    verification_status, verified_by, verified_at, verification_notes, expires_at, created_at)
+  values (v_paulo, 'company', 'Ribeiro & Filhos Construções, Lda.', '508123456', '45210-PUB', 'alvara',
+    null, 'Fidelidade', current_date + 200, '1009', '244 812 300', 'obras@ribeiro-filhos.demo',
+    'verified', v_joao, now() - interval '20 days', 'Alvará e seguro confirmados.', now() - interval '20 days' + interval '6 months',
+    now() - interval '30 days')
+  returning id into v_ribeiro;
+
+  insert into public.business_profiles (user_id, kind, legal_name, nif, impic_number, impic_kind,
+    insurance_insurer, insurance_valid_until, hq_concelho_id, phone, email, created_at)
+  values (v_rogerio, 'company', 'Obras Rápidas, Lda.', '516234987', '88123-PUB', 'alvara',
+    'Tranquilidade', current_date + 300, '1312', '222 333 444', 'geral@obrasrapidas.demo', now() - interval '2 days');
+
+  insert into public.business_profiles (user_id, kind, legal_name, nif, impic_number, impic_kind,
+    insurance_insurer, insurance_valid_until, hq_concelho_id, phone, email,
+    verification_status, verified_by, verified_at, verification_notes, expires_at, created_at)
+  values (v_miguel, 'self_employed', 'Miguel Santos', '245678123', '17654-CER', 'certificado',
+    'Ageas', current_date + 250, '1306', '913 222 111', 'miguel@demo.easyhouse.pt',
+    'verified', v_joao, now() - interval '10 days', 'Certificado IMPIC e seguro confirmados.', now() - interval '10 days' + interval '6 months',
+    now() - interval '15 days')
+  returning id into v_miguel_biz;
+
+  -- Emprego: Pedreiro ×2, Gondomar, a termo 6 meses, 1.450–1.650 €, com refeições.
+  insert into public.job_offers (business_id, kind, vacancies, concelho_id, start_date, contract_type, duration_months,
+    schedule, salary_min_cents, salary_max_cents, requirements, notes, status, created_by, created_at)
+  values (v_ribeiro, 'employment', 2, '1304', current_date + 14, 'fixed_term', 6, 'full_time', 145000, 165000,
+    '{"safety_training": true}', 'Obra de moradias em Gondomar. Horário das 8h às 17h.', 'published', v_paulo, now() - interval '3 days')
+  returning id into v_offer;
+  insert into public.job_offer_trades (offer_id, trade_id) select v_offer, id from public.catalog_items where list_key = 'trades' and key = 'mason';
+  insert into public.job_offer_includes (offer_id, item_id) select v_offer, id from public.catalog_items where list_key = 'job_includes' and key = 'meals';
+
+  -- Subempreitada: instalação elétrica, Maia, a orçamentar.
+  insert into public.job_offers (business_id, kind, vacancies, concelho_id, start_date, price_mode, notes, status, created_by, created_at)
+  values (v_ribeiro, 'subcontract', 1, '1306', current_date + 30, 'quote',
+    'Instalação elétrica de uma moradia T3 em LSF (projeto aprovado).', 'published', v_paulo, now() - interval '1 day')
+  returning id into v_offer;
+  insert into public.job_offer_trades (offer_id, trade_id) select v_offer, id from public.catalog_items where list_key = 'trades' and key = 'electrician';
+
+  -- Quem procura trabalho
+  insert into public.worker_profiles (user_id, display_name, available_from, languages, driving_licence, safety_training, about, consent_at, last_active_at)
+  values
+    (v_andrei, 'Andrei Popescu', current_date + 7, array['ro', 'pt-PT', 'en'], 'b', true,
+     'Pedreiro com 11 anos de experiência em moradias e reabilitação.', now() - interval '12 days', now() - interval '1 day'),
+    (v_bikash, 'Bikash Thapa', current_date, array['ne', 'en', 'hi'], 'none', false,
+     'Pedreiro. Alvenaria e reboco.', now() - interval '5 days', now() - interval '2 days'),
+    (v_miguel, 'Miguel Santos', current_date + 21, array['pt-PT', 'en'], 'b', true,
+     'Eletricista por conta própria, certificado IMPIC.', now() - interval '15 days', now());
+  update public.profiles set phone = '912 345 678' where id = v_andrei;
+  update public.profiles set phone = '931 222 444' where id = v_bikash;
+
+  insert into public.worker_trades (worker_id, trade_id, years)
+  select w, i.id, y from (values (v_andrei, 'mason', 11), (v_bikash, 'mason', 6), (v_miguel, 'electrician', 14)) as t(w, k, y)
+  join public.catalog_items i on i.list_key = 'trades' and i.key = t.k;
+
+  insert into public.worker_areas (worker_id, concelho_id) values
+    (v_andrei, '1304'), (v_andrei, '1312'), (v_andrei, '1315'), (v_andrei, '1306'),
+    (v_bikash, '1312'), (v_bikash, '1308'),
+    (v_miguel, '1306'), (v_miguel, '1312'), (v_miguel, '1308');
 end $$;
 
 -- ---------------------------------------------------------------------------

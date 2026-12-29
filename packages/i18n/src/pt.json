@@ -1592,5 +1592,16 @@
   "catalog.err.synonyms": "Os sinónimos não são válidos.",
   "catalog.err.unknownItem": "Esse valor já não existe na lista.",
   "catalog.err.usedBy": "A lista refere uma coluna que não existe.",
-  "review.err.scores": "Dê uma nota de 1 a 5 a cada critério."
+  "review.err.scores": "Dê uma nota de 1 a 5 a cada critério.",
+  "work.err.forbidden": "Não tem permissão para fazer isto.",
+  "work.err.tooManyAreas": "Pode escolher até 8 concelhos. Para mais, escolha o distrito inteiro.",
+  "work.err.tooManyPhotos": "Pode juntar até 6 fotos.",
+  "work.err.verificationLocked": "A verificação é feita pela EasyHouse.",
+  "work.err.minWageMissing": "O salário mínimo ainda não está definido. Tente mais tarde.",
+  "work.err.belowMinWage": "O salário não pode ser inferior ao salário mínimo nacional.",
+  "work.err.inReview": "Esta oferta está em revisão pela EasyHouse.",
+  "work.err.cannotPublish": "Só pode publicar com a verificação em dia (e, em subempreitada, com IMPIC).",
+  "work.err.responseClosed": "Esta candidatura já está fechada.",
+  "work.err.phone": "Indique um número de telemóvel válido.",
+  "work.err.contactNotShared": "O contacto ainda não foi partilhado."
 }
