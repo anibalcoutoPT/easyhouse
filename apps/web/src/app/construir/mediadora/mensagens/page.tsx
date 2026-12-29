@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { getLocale, getT } from "@/lib/i18n";
+import { getCatalog } from "@/lib/catalog";
 import { getMediatorPortfolio, listFamilyMessages } from "@/lib/build/casa";
 import { dayMonth, hourMinute } from "@/lib/build/labels";
 import { messageText } from "@/components/build/bits";
@@ -8,7 +9,7 @@ import { EmptyState } from "@/components/ui/EmptyState";
 
 // /construir/mediadora/mensagens — V.casa_mediador_caixa: caixa por família, objetivo de resposta < 2 h.
 export default async function Page({ searchParams }: { searchParams: Promise<{ f?: string }> }) {
-  const [t, locale, families, { f }] = await Promise.all([getT(), getLocale(), getMediatorPortfolio(), searchParams]);
+  const [t, locale, families, { f }, cat] = await Promise.all([getT(), getLocale(), getMediatorPortfolio(), searchParams, getCatalog()]);
   if (!families.length) return <EmptyState icon="inbox" title={t("build.med.none")} />;
   const family = families.find((x) => x.id === f) ?? families.find((x) => x.unread > 0) ?? families[0]!;
   const messages = await listFamilyMessages(family.id);
@@ -35,7 +36,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ f
         quickReplies={[t("build.inbox.quick1"), t("build.inbox.quick2"), t("build.inbox.quick3")]}
         lines={messages.map((m) => ({
           id: m.id,
-          text: messageText(t, m),
+          text: messageText(t, cat, m),
           mine: m.author_role !== "family",
           who: m.author_role === "family" ? family.name : t("build.inbox.me"),
           when: `${dayMonth(m.created_at, locale)} ${hourMinute(m.created_at, locale)}`,

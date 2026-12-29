@@ -4,20 +4,23 @@ import { Redirect, Slot, usePathname, useRouter, type Href } from "expo-router";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { AREA_SLUG, ROLE_SLUG, SUPPORT_LINE, canOpenArea, roleIn, type Area, type TabDef } from "@easyhouse/shared";
-import { LOCALES } from "@easyhouse/i18n";
+import { isFullLocale, isLocale, type Locale } from "@easyhouse/i18n";
+import { useCatalog } from "@/lib/catalog";
 import { AreaProvider, FONT, useColors, useThemeMode, type ThemeMode } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/lib/session";
 import { signOut, usePush } from "@/lib/push";
-import { LiveProvider, BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES, useLive, useLoad } from "@/lib/live";
+import { LiveProvider, BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES, WORK_LIVE_TABLES, useLive, useLoad } from "@/lib/live";
 import { countsFor } from "@/lib/counts";
 import { BAR_SLOTS, appTabs } from "@/lib/tabs";
+import { useHasWorkerProfile } from "@/lib/data/work";
 import { Icon } from "@/components/Icon";
 import { Sheet } from "@/components/Sheet";
 import { Bell } from "./Bell";
 import { Button, Chip, Count, Loading, Note, Panel, Row, T } from "@/components/ui";
 
-const AREAS: Area[] = ["build", "services"];
+// Trabalho nunca tem cadeado: a entrada (/trabalho) é aberta a todos.
+const AREAS: Area[] = ["build", "services", "work"];
 
 /**
  * Layout das áreas na app (o #shell do protótipo adaptado a mobile, doc 08 §2):
@@ -33,7 +36,8 @@ export function AreaShell({ area }: { area: Area }) {
 
   const role = roleIn(me.access, area);
   const live = role === "client" || role === "professional" ? SERVICES_LIVE_TABLES
-    : role === "family" || role === "builder" || role === "mediator" || role === "inspector" || role === "site_worker" ? BUILD_LIVE_TABLES[role] : [];
+    : role === "family" || role === "builder" || role === "mediator" || role === "inspector" || role === "site_worker" ? BUILD_LIVE_TABLES[role]
+    : area === "work" && role ? WORK_LIVE_TABLES : [];
 
   return (
     <AreaProvider value={area}>
@@ -51,8 +55,12 @@ function ShellFrame({ area }: { area: Area }) {
   const pathname = usePathname();
   const me = useMe();
   const access = me.access!;
-  const role = roleIn(access, area);
-  const tabs = appTabs(access, area);
+  const realRole = roleIn(access, area);
+  // Trabalho: empresa que também tem CV usa o lado de quem procura trabalho (o de quem contrata é só na web).
+  const workerToo = useHasWorkerProfile(area === "work" && realRole === "business");
+  const role = workerToo ? "worker" : realRole;
+  const tabs = appTabs(access, area, role ?? undefined);
+  if (workerToo === null) return <Loading />;
 
   // Só entra em /<area>/<papel>/… quem tem esse papel nesta área (o RLS volta a impor o mesmo nos dados).
   const roleSlug = pathname.split("/")[2];
@@ -77,7 +85,13 @@ function TopBar({ area }: { area: Area }) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { t, locale, setLocale } = useI18n();
+  const cat = useCatalog();
+  // Línguas ativas na lista "Línguas da interface" que já têm textos (packages/i18n).
+  // Fora da área do trabalhador só pt-PT e en (as outras línguas só têm os textos de quem procura trabalho).
   const me = useMe();
+  // Na app, o Trabalho é só o lado de quem procura trabalho (a empresa com CV também o usa).
+  const allLangs = area === "work";
+  const langs = cat.keys("ui_languages").filter((k): k is Locale => isLocale(k) && (allLangs || isFullLocale(k) || k === locale));
   const [menu, setMenu] = useState(false);
   // A equipa de obra só tem Construir: sem seletor de áreas (menos coisas no ecrã).
   const crew = roleIn(me.access!, "build") === "site_worker";
@@ -88,7 +102,7 @@ function TopBar({ area }: { area: Area }) {
       <View style={[s.seg, { borderColor: c.line2 }]} accessibilityRole="tablist" accessibilityLabel={t("area.switch")}>
         {AREAS.map((a) => {
           const current = a === area;
-          const locked = !canOpenArea(me.access!, a);
+          const locked = a !== "work" && !canOpenArea(me.access!, a);
           return (
             <Pressable
               key={a}
@@ -108,13 +122,13 @@ function TopBar({ area }: { area: Area }) {
       <View style={{ flex: 1 }} />
       {!crew && me.userId && <Bell userId={me.userId} />}
       <Pressable
-        onPress={() => setLocale(LOCALES[(LOCALES.indexOf(locale) + 1) % LOCALES.length]!)}
+        onPress={() => setLocale(langs[(langs.indexOf(locale) + 1) % langs.length] ?? locale)}
         accessibilityRole="button"
         accessibilityLabel={t("mobile.language")}
         hitSlop={8}
         style={[s.iconBtn, { borderColor: c.line2 }]}
       >
-        <Text style={{ fontFamily: FONT.bold, fontSize: 13, color: c.ink }}>{locale.toUpperCase()}</Text>
+        <Text style={{ fontFamily: FONT.bold, fontSize: 13, color: c.ink }}>{locale === "pt-BR" ? "BR" : locale.split("-")[0]!.toUpperCase()}</Text>
       </Pressable>
       <Pressable onPress={() => setMenu(true)} accessibilityRole="button" accessibilityLabel={t("mobile.account")} hitSlop={8}
         style={[s.avatar, { backgroundColor: c.acct }]}>

@@ -8,11 +8,13 @@ import { listMaintenance } from "@/lib/data/services";
 import { scheduleMaintenance } from "@/lib/actions/services";
 import { CategoryIcon } from "@/components/services/bits";
 import { Badge, Button, Empty, H1, Item, List, Loading, Note, Panel, Row, Screen, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /servicos/cliente/manutencao — V.serv_cliente_casa: lembretes sazonais → Marcar agora (abre Procurar
 // filtrado pela profissão); CTA "Casa construída com a EasyHouse?" → área Construir.
 export default function Maintenance() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const router = useRouter();
   const toast = useToast();
@@ -48,7 +50,7 @@ export default function Maintenance() {
                   <View style={{ padding: 8, borderRadius: 8, backgroundColor: c.pan }}><CategoryIcon category={m.category_key} /></View>
                   <View style={{ flex: 1 }}>
                     <T weight="bold">{title}</T>
-                    <Note>{month(m.due_month)} · {t(`profession.${m.category_key}`)}</Note>
+                    <Note>{month(m.due_month)} · {cat.label("service_categories", m.category_key)}</Note>
                   </View>
                 </Row>
                 {m.status === "to_schedule" ? (

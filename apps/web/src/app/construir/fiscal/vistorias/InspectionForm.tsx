@@ -1,12 +1,12 @@
 "use client";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { STAGE_CHECKLIST } from "@easyhouse/shared";
 import { useLocale, useT } from "@/lib/i18n-client";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
 import { eur } from "@/lib/build/labels";
 import { approveStage, requestCorrections } from "@/app/construir/casa-actions";
+import { useCatalog } from "@/lib/catalog-client";
 
 // Vistoria de uma etapa: checklist (CHECK do protótipo), parecer e fotos da visita. As fotos vão para o
 // Storage privado "vistorias/<obra>/<vistoria>/…" (só a fiscal atribuída, enquanto a vistoria está aberta);
@@ -14,14 +14,16 @@ import { approveStage, requestCorrections } from "@/app/construir/casa-actions";
 const MAX_PHOTOS = 20;
 const MAX_BYTES = 10 * 1024 * 1024;
 
-export function InspectionForm({ inspectionId, projectId, ord, stageName, meta, release }: {
+export function InspectionForm({ inspectionId, projectId, ord, stageName, meta, release, items }: {
   inspectionId: string; projectId: string; ord: number; stageName: string; meta: string; release: string;
+  /** Pontos de vistoria copiados para esta vistoria (inspections.checklist_keys). */
+  items: string[];
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const toast = useToast();
   const router = useRouter();
-  const items = STAGE_CHECKLIST[ord] ?? [];
   const [checks, setChecks] = useState<boolean[]>(() => items.map(() => false));
   const [text, setText] = useState(() => t("build.insp.defaultAssessment"));
   const [files, setFiles] = useState<File[]>([]);
@@ -74,7 +76,7 @@ export function InspectionForm({ inspectionId, projectId, ord, stageName, meta, 
             <label key={k}>
               <input type="checkbox" className="vchk" checked={checks[i] ?? false}
                 onChange={(e) => setChecks((c) => c.map((v, j) => (j === i ? e.target.checked : v)))} />
-              <span>{t(`build.check.${k}`)}</span>
+              <span>{cat.label("cg_inspection_points", k)}</span>
             </label>
           ))}
         </div>

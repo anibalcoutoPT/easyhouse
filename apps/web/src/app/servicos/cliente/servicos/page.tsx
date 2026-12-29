@@ -3,10 +3,12 @@ import { listClientBookings, reviewedBookingIds } from "@/lib/services/data";
 import { bookingTitle, bookingWhen, eur } from "@/lib/services/labels";
 import { BookingTrack, StatusBadge } from "@/components/services/bits";
 import { ClientBookingActions } from "./ClientBookingActions";
+import { getCatalog } from "@/lib/catalog";
 
 // /servicos/cliente/servicos — V.serv_cliente_marcacoes
 export default async function Page() {
   const [t, locale, bookings] = await Promise.all([getT(), getLocale(), listClientBookings()]);
+  const cat = await getCatalog();
   const reviewed = await reviewedBookingIds(bookings.map((b) => b.id));
 
   return (
@@ -18,7 +20,7 @@ export default async function Page() {
           <div className="panel" key={b.id} data-testid="booking">
             <div className="row" style={{ justifyContent: "space-between" }}>
               <div>
-                <h2 style={{ margin: 0 }}>{bookingTitle(t, b)}</h2>
+                <h2 style={{ margin: 0 }}>{bookingTitle(t, cat, b)}</h2>
                 <div className="meta">
                   {b.professional?.name} · {bookingWhen(t, locale, b)} · {eur(b.price_cents + b.callout_cents + b.service_fee_cents, locale)}
                 </div>

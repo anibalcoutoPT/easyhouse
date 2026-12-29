@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { loginAs } from "./helpers";
 
+// Obra da Ana (Casa Garantida, com taxas na caução). A tabela da Receita lista também obras da gestão de obra
+// ainda sem etapas pagas (0 € faturados), por isso lê-se a linha desta obra e não a primeira.
+const ANA_WORK = "T3 LSF ECO, 128 m²";
+
 // docs/08 §5, fluxo 4 — Casa Garantida:
 // Paulo → Pedir vistoria → Sofia aprova → etapa paga → houseSVG da Ana ganha a camada seguinte →
 // mensagem automática "Boas notícias: a etapa … foi aprovada…" → Receita Construir sobe.
@@ -30,7 +34,7 @@ test("fluxo 4: pedir vistoria, aprovar, pagar a etapa e ver a receita subir", as
   // Direção: receita faturada antes
   const ines = await loginAs(browser, "ines@demo.easyhouse.pt");
   await ines.goto("/admin/direcao/receita-construir");
-  const billedBefore = euros(await ines.getByTestId("revenue-billed").first().textContent());
+  const billedBefore = euros(await ines.getByTestId("revenue-project").filter({ hasText: ANA_WORK }).getByTestId("revenue-billed").textContent());
   expect(billedBefore).toBeGreaterThan(0);
 
   // Ana fica com a obra aberta
@@ -70,7 +74,7 @@ test("fluxo 4: pedir vistoria, aprovar, pagar a etapa e ver a receita subir", as
 
   // Receita Construir sobe (1,5 % de 18 600 € = 279 €)
   await ines.reload();
-  const billedAfter = euros(await ines.getByTestId("revenue-billed").first().textContent());
+  const billedAfter = euros(await ines.getByTestId("revenue-project").filter({ hasText: ANA_WORK }).getByTestId("revenue-billed").textContent());
   expect(Math.round((billedAfter - billedBefore) * 100)).toBe(27_900);
 
   // Paulo pede a vistoria da 5.ª; Sofia pede correções; Paulo volta a pedir; Sofia aprova

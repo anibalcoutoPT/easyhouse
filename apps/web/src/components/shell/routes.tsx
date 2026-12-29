@@ -1,12 +1,13 @@
 import { notFound, redirect } from "next/navigation";
-import { AREA_SLUG, ROLE_SLUG, firstTabHref, isAreaAdmin, roleIn, tabsFor, type Area } from "@easyhouse/shared";
+import { AREA_SLUG, ROLE_SLUG, firstTabHref, isAreaAdmin, roleIn, tabsFor, type Area, type Role } from "@easyhouse/shared";
 import { getAccess, getLastArea, isAwaitingValidation } from "@/lib/access";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
 import { AppShell } from "./AppShell";
 import { NoAccess } from "./NoAccess";
 import { SoonPage } from "./SoonPage";
-import { BUILD_LIVE_TABLES, LiveRefresh, SERVICES_LIVE_TABLES } from "@/components/services/LiveRefresh";
+import { LiveRefresh } from "@/components/services/LiveRefresh";
+import { BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES, WORK_LIVE_TABLES } from "@/lib/live-tables";
 import { servicesCounts } from "@/lib/services/data";
 import { buildCounts } from "@/lib/build/data";
 import { buildAdminCounts } from "@/lib/admin/build";
@@ -25,27 +26,30 @@ async function requireMe() {
 }
 
 /** Layout de /construir e /servicos: shell com os separadores do papel do utilizador nesta área. */
-export async function AreaLayout({ area, children }: { area: Area; children: React.ReactNode }) {
+/** `tabsRole`: separadores de outro papel da área (Trabalho: quem tem perfil profissional usa os de "Recrutar"). */
+export async function AreaLayout({ area, tabsRole, children }: { area: Area; tabsRole?: Role; children: React.ReactNode }) {
   const me = await requireMe();
   if (await isAwaitingValidation(me)) redirect("/registo/estado");
   const role = roleIn(me.access, area);
-  const tabs = role && role !== "admin" ? tabsFor(area, role, me.access.isSuperadmin) : [];
+  const tabRole = tabsRole ?? role;
+  const tabs = tabRole && tabRole !== "admin" ? tabsFor(area, tabRole, me.access.isSuperadmin) : [];
   // Contadores (cnt do protótipo) e atualização em tempo real entre os dois lados de cada área:
   // Serviços (cliente e profissional) e Construir (família, mediadora, construtor e fiscal).
   const services = area === "services" && (role === "client" || role === "professional") ? role : null;
   const build = area === "build" && (role === "family" || role === "builder" || role === "mediator" || role === "inspector") ? role : null;
   const counts = services ? await servicesCounts(services) : build ? await buildCounts(build) : {};
-  const live = services ?? build;
+  const work = area === "work" ? roleIn(me.access, "work") : null;
+  const live = services ?? build ?? work;
   return (
     <AppShell area={area} tabs={tabs} counts={counts}>
-      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES[build] : SERVICES_LIVE_TABLES} />}
+      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES[build] : work ? WORK_LIVE_TABLES : SERVICES_LIVE_TABLES} />}
       {children}
     </AppShell>
   );
 }
 
 /** /construir e /servicos: vai para o primeiro separador do papel, ou mostra o ecrã "sem acesso". */
-export async function AreaIndex({ area }: { area: Area }) {
+export async function AreaIndex({ area }: { area: Exclude<Area, "work"> }) {
   const me = await requireMe();
   const href = firstTabHref(me.access, area);
   if (href) redirect(href);

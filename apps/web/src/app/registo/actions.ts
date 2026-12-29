@@ -2,18 +2,19 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import {
-  ACCOUNT_DOCS,
   ACCOUNT_TYPE_INFO,
   DOC_MAX_BYTES,
   DOC_MIME_TYPES,
   REGISTRATION_BUCKET,
   tabsFor,
+  requiredDocs,
   validateRegistration,
   type AccountType,
   type RegErrorCode,
 } from "@easyhouse/shared";
 import { createClient, createServiceClient } from "@/lib/supabase/server";
 import { getAccess, getMyAccountRequest } from "@/lib/access";
+import { getCatalog } from "@/lib/catalog";
 
 export interface RegisterState {
   error?: RegErrorCode | "exists" | "server";
@@ -46,6 +47,7 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
   for (const k of ["profession", "nif", "years", "company", "licence", "licenceClass", "order", "municipality", "land"]) extra[k] = str(k);
   extra.activity = formData.get("activity") ? "yes" : "no";
 
+  const cat = await getCatalog();
   const v = validateRegistration({
     type,
     name: str("name"),
@@ -55,12 +57,12 @@ export async function register(_prev: RegisterState, formData: FormData): Promis
     password: str("password"),
     terms: formData.get("terms") === "on",
     extra,
-  });
+  }, cat.districts());
   if (!v.ok) return { error: v.error };
   const data = v.data;
   const info = ACCOUNT_TYPE_INFO[data.type];
 
-  const files = ACCOUNT_DOCS[data.type]
+  const files = requiredDocs(cat, data.type)
     .map((doc) => ({ doc, file: formData.get(`doc_${doc}`) }))
     .filter((x): x is { doc: string; file: File } => validFile(x.file));
   if (files.some((x) => !fileOk(x.file))) return { error: "file" };
@@ -148,7 +150,7 @@ export async function uploadDocument(_prev: UploadState, formData: FormData): Pr
   if (!me || !req || (req.status !== "pending" && req.status !== "info")) return { error: "server" };
 
   const doc = String(formData.get("doc") ?? "");
-  const allowed = [...ACCOUNT_DOCS[req.requested_type], "other"];
+  const allowed = [...requiredDocs(await getCatalog(), req.requested_type), "other"];
   const file = formData.get("file");
   if (!allowed.includes(doc) || !validFile(file) || !fileOk(file)) return { error: "file" };
 

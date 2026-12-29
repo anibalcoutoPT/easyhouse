@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
-import { ACCOUNT_DOCS, SUPPORT_LINE } from "@easyhouse/shared";
+import { SUPPORT_LINE, requiredDocs } from "@easyhouse/shared";
 import { getAccess, getMyAccountRequest } from "@/lib/access";
 import { getLocale, getT } from "@/lib/i18n";
 import { landingPath } from "@/lib/landing";
@@ -11,6 +11,7 @@ import { Badge } from "@/components/ui/Badge";
 import { Note } from "@/components/ui/Note";
 import { Timeline } from "../Timeline";
 import { UploadDocForm } from "./UploadDocForm";
+import { getCatalog } from "@/lib/catalog";
 
 // Porta de regStatus(u): quem tem a conta por validar vê só isto — linha temporal, documentos
 // enviados e em falta (com envio do que falta), mensagem da equipa ou motivo da recusa.
@@ -21,6 +22,7 @@ export default async function AccountStatusPage() {
   if (!req || req.status === "approved" || me.access.roles.length > 0) redirect(await landingPath());
 
   const [t, locale] = await Promise.all([getT(), getLocale()]);
+  const cat = await getCatalog();
   const supabase = await createClient();
   const { data: docs } = await supabase
     .from("account_documents")
@@ -29,13 +31,13 @@ export default async function AccountStatusPage() {
     .order("uploaded_at", { ascending: false });
 
   const sla = t(`reg.type.${req.requested_type}.sla`);
-  const created = new Intl.DateTimeFormat(locale === "pt" ? "pt-PT" : locale, { day: "numeric", month: "long", year: "numeric" })
+  const created = new Intl.DateTimeFormat(locale, { day: "numeric", month: "long", year: "numeric" })
     .format(new Date(req.created_at));
   const latest = (type: string) => (docs ?? []).find((d) => d.doc_type === type);
-  const required = ACCOUNT_DOCS[req.requested_type];
+  const required = requiredDocs(cat, req.requested_type);
   const missing = required.filter((d) => !latest(d));
   const others = (docs ?? []).filter((d) => d.doc_type === "other");
-  const option = (d: string) => ({ value: d, label: t(`reg.doc.${d}`) });
+  const option = (d: string) => ({ value: d, label: cat.label("document_types", d) });
 
   return (
     <AppShell area={req.area}>
@@ -55,7 +57,7 @@ export default async function AccountStatusPage() {
 
         {req.status === "rejected" && (
           <Panel tint title={t("status.reason")}>
-            <p>{[req.reject_reason_key ? t(`admin.reject.${req.reject_reason_key}`) : "", req.reject_reason].filter(Boolean).join(". ")}</p>
+            <p>{[req.reject_reason_key ? cat.label("account_reject_reasons", req.reject_reason_key) : "", req.reject_reason].filter(Boolean).join(". ")}</p>
             <p className="meta">
               {t("status.reasonHelp", { phone: SUPPORT_LINE.phone, from: SUPPORT_LINE.fromHour, to: SUPPORT_LINE.toHour })}
             </p>
@@ -66,7 +68,7 @@ export default async function AccountStatusPage() {
           {required.length || others.length ? (
             <List>
               {[...required.map((d) => ({ d, doc: latest(d) })), ...others.map((doc) => ({ d: "other", doc }))].map(({ d, doc }, i) => (
-                <ListItem key={`${d}-${i}`} title={t(`reg.doc.${d}`)} meta={doc ? doc.file_name : t("status.notSent")}>
+                <ListItem key={`${d}-${i}`} title={cat.label("document_types", d)} meta={doc ? doc.file_name : t("status.notSent")}>
                   {doc ? <Badge tone="verified">{t("status.sent")}</Badge> : <Badge tone="warn">{t("status.missing")}</Badge>}
                 </ListItem>
               ))}

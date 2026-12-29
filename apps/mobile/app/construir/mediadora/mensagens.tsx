@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useLocalSearchParams } from "expo-router";
 import { useI18n } from "@/lib/i18n";
+import { useCatalog } from "@/lib/catalog";
 import { useLoad } from "@/lib/live";
 import { getMediatorPortfolio, listFamilyMessages } from "@/lib/data/casa";
 import { dayMonth, hourMinute } from "@/lib/data/build-labels";
@@ -12,6 +13,7 @@ import { Chip, Empty, H1, Loading, Row, Screen, T } from "@/components/ui";
 // objetivo de resposta < 2 h.
 export default function Inbox() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const { f } = useLocalSearchParams<{ f?: string }>();
   const [picked, setPicked] = useState<string | null>(null);
   // Vindo de Famílias com ?f=, essa família ganha à escolha feita antes nas fichas
@@ -52,7 +54,7 @@ export default function Inbox() {
         quickReplies={[t("build.inbox.quick1"), t("build.inbox.quick2"), t("build.inbox.quick3")]}
         lines={messages.map((m) => ({
           id: m.id,
-          text: messageText(t, m),
+          text: messageText(t, cat, m),
           mine: m.author_role !== "family",
           who: m.author_role === "family" ? family.name : t("build.inbox.me"),
           when: `${dayMonth(m.created_at, locale)} ${hourMinute(m.created_at, locale)}`,

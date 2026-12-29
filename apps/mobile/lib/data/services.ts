@@ -24,7 +24,7 @@ export interface Professional {
 
 export interface Offer { service_key: string; price_cents: number }
 export interface Slot { id: string; starts_at: string }
-export interface Review { id: string; author_label: string | null; punctuality: number; quality: number; fair_price: number; cleanliness: number; body: string; reply: string | null; created_at: string }
+export interface Review { id: string; author_label: string | null; scores: Record<string, number>; stars: number; body: string; reply: string | null; created_at: string }
 
 /** Profissional com o que o cartão e o perfil (pcard / proHTML) mostram. */
 export interface ProfessionalCard extends Professional {
@@ -60,7 +60,8 @@ export interface Booking {
   reviewed?: boolean;
 }
 
-export interface Catalog {
+/** Categorias, divisões, problemas e urgências de Serviços (tabelas espelho das listas; só itens ativos). */
+export interface ServicesCatalog {
   categories: string[];
   rooms: string[];
   problems: { key: string; room_key: string; category_key: string }[];
@@ -72,18 +73,18 @@ const PRO_COLS =
 const BOOKING_COLS =
   "id, client_id, client_name, professional_id, kind, service_key, urgency_key, title, schedule_note, slot_starts_at, description, price_cents, callout_cents, service_fee_cents, commission_cents, payout_cents, status, paid_at, guarantee_until, created_at, status_changed_at";
 
-export const getCatalog = async (): Promise<Catalog> => {
+export const getServicesCatalog = async (): Promise<ServicesCatalog> => {
   const [cats, rooms, problems, urg] = await Promise.all([
-    supabase.from("service_categories").select("key").order("sort"),
+    supabase.from("service_categories").select("key").eq("active", true).order("sort"),
     supabase.from("rooms").select("key").order("sort"),
-    supabase.from("room_problems").select("key, room_key, category_key").order("sort"),
-    supabase.from("urgency_types").select("key, category_key").order("sort"),
+    supabase.from("room_problems").select("key, room_key, category_key").eq("active", true).order("sort"),
+    supabase.from("urgency_types").select("key, category_key").eq("active", true).order("sort"),
   ]);
   return {
     categories: (cats.data ?? []).map((c) => c.key as string),
     rooms: (rooms.data ?? []).map((r) => r.key as string),
-    problems: (problems.data ?? []) as Catalog["problems"],
-    urgencies: (urg.data ?? []) as Catalog["urgencies"],
+    problems: (problems.data ?? []) as ServicesCatalog["problems"],
+    urgencies: (urg.data ?? []) as ServicesCatalog["urgencies"],
   };
 };
 
@@ -116,7 +117,7 @@ export async function listProfessionalCards(filter?: { ids?: string[] }): Promis
       .limit(1000),
     supabase
       .from("service_reviews")
-      .select("id, professional_id, author_label, punctuality, quality, fair_price, cleanliness, body, reply, created_at")
+      .select("id, professional_id, author_label, scores, stars, body, reply, created_at")
       .in("professional_id", ids)
       .eq("status", "published")
       .order("created_at", { ascending: false }),

@@ -7,7 +7,8 @@ import { Icon } from "@/components/ui/Icon";
 import { CategoryIcon } from "@/components/services/bits";
 import { ProCard } from "@/components/services/ProCard";
 import { ProModal } from "@/components/services/ProModal";
-import type { Catalog, ProfessionalCard } from "@/lib/services/data";
+import type { ServicesCatalog, ProfessionalCard } from "@/lib/services/data";
+import { useCatalog } from "@/lib/catalog-client";
 
 // V.serv_cliente_procurar: casa em corte → problemas da divisão → profissão → profissionais ordenáveis.
 type Order = "rating" | "price" | "response";
@@ -20,7 +21,7 @@ const ORDER: Record<Order, (a: ProfessionalCard, b: ProfessionalCard) => number>
 
 export function SearchView({ firstName, catalog, pros, feePct, userId, initialCategory, initialDistrict }: {
   firstName: string;
-  catalog: Catalog;
+  catalog: ServicesCatalog;
   pros: ProfessionalCard[];
   feePct: number;
   userId: string;
@@ -28,6 +29,7 @@ export function SearchView({ firstName, catalog, pros, feePct, userId, initialCa
   initialDistrict: string;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const [room, setRoom] = useState<RoomId | null>(null);
   const [problem, setProblem] = useState("");
@@ -61,7 +63,7 @@ export function SearchView({ firstName, catalog, pros, feePct, userId, initialCa
     setProblem("");
   };
 
-  const prefill = problem ? `${t(`problem.${problem}`)}${room ? ` (${t(`room.${room}`).toLowerCase()})` : ""}. ` : "";
+  const prefill = problem ? `${cat.label("room_problems", problem)}${room ? ` (${t(`room.${room}`).toLowerCase()})` : ""}. ` : "";
 
   return (
     <>
@@ -79,8 +81,8 @@ export function SearchView({ firstName, catalog, pros, feePct, userId, initialCa
                 <button key={p.key} type="button" className="prob" aria-pressed={problem === p.key} onClick={() => pickProblem(p.key, p.category_key)}>
                   <CategoryIcon category={p.category_key} />
                   <span>
-                    <b>{t(`problem.${p.key}`)}</b>
-                    <small>{t(`profession.${p.category_key}`)}</small>
+                    <b>{cat.label("room_problems", p.key)}</b>
+                    <small>{cat.label("service_categories", p.category_key)}</small>
                   </span>
                 </button>
               ))}
@@ -101,7 +103,7 @@ export function SearchView({ firstName, catalog, pros, feePct, userId, initialCa
         {catalog.categories.map((c) => (
           <button key={c} type="button" className="cchip" aria-pressed={category === c} onClick={() => pickCategory(c)}>
             <CategoryIcon category={c} />
-            {t(`profession.${c}`)}
+            {cat.label("service_categories", c)}
           </button>
         ))}
       </div>
@@ -129,13 +131,13 @@ export function SearchView({ firstName, catalog, pros, feePct, userId, initialCa
           <button className="chip" type="button" onClick={() => pickCategory("")}>{t("services.allProfessions")}</button>
         )}
         <span className="meta" style={{ marginLeft: "auto" }} aria-live="polite">
-          {problem && <>{t("services.for")} <b>{t(`problem.${problem}`)}</b> · </>}
+          {problem && <>{t("services.for")} <b>{cat.label("room_problems", problem)}</b> · </>}
           {t(list.length === 1 ? "services.count.one" : "services.count.other", { n: list.length })}
         </span>
       </div>
 
       <div className="grid">
-        {list.map((p) => <ProCard key={p.id} pro={p} t={t} locale={locale} onOpen={() => setOpen(p)} />)}
+        {list.map((p) => <ProCard key={p.id} pro={p} t={t} cat={cat} locale={locale} onOpen={() => setOpen(p)} />)}
         {!list.length && <p className="meta">{t("services.noneFound")}</p>}
       </div>
 

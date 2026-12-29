@@ -140,18 +140,18 @@ select is((select count(*)::int from public.service_proposals p join public.serv
 -- ---------------------------------------------------------------------------
 -- Avaliações: cliente escreve nas suas marcações pagas; profissional responde
 -- ---------------------------------------------------------------------------
-select throws_ok($$ insert into public.service_reviews (booking_id, client_id, professional_id, punctuality, quality, fair_price, cleanliness)
-  values (pg_temp.v('carla_bk'), auth.uid(), pg_temp.v('miguel_pro'), 5, 5, 5, 5) $$,
+select throws_ok($$ insert into public.service_reviews (booking_id, client_id, professional_id, scores)
+  values (pg_temp.v('carla_bk'), auth.uid(), pg_temp.v('miguel_pro'), '{"punctuality":5,"quality":5,"fair_price":5,"cleanliness":5}') $$,
   '42501', null, 'Cliente não avalia marcações de outro cliente');
-select lives_ok($$ insert into public.service_reviews (booking_id, client_id, professional_id, punctuality, quality, fair_price, cleanliness, body)
-  values (pg_temp.v('ana_paid'), auth.uid(), pg_temp.v('miguel_pro'), 5, 4, 5, 5, 'Rápido e limpo.') $$,
+select lives_ok($$ insert into public.service_reviews (booking_id, client_id, professional_id, scores, body)
+  values (pg_temp.v('ana_paid'), auth.uid(), pg_temp.v('miguel_pro'), '{"punctuality":5,"quality":4,"fair_price":5,"cleanliness":5}', 'Rápido e limpo.') $$,
   'Cliente avalia a sua marcação paga');
 select is((select status from public.bookings where id = pg_temp.v('ana_paid')), 'reviewed', 'Depois da avaliação a marcação fica "reviewed"');
 
 select pg_temp.login_as('miguel@demo.easyhouse.pt');
 select isnt_empty($$ update public.service_reviews set reply = 'Obrigado!' where booking_id = pg_temp.v('ana_paid') returning id $$,
   'Profissional responde à avaliação');
-select throws_ok($$ update public.service_reviews set quality = 5 where booking_id = pg_temp.v('ana_paid') $$,
+select throws_ok($$ update public.service_reviews set scores = '{"punctuality":1,"quality":1,"fair_price":1,"cleanliness":1}' where booking_id = pg_temp.v('ana_paid') $$,
   'services.err.forbiddenField', 'Profissional não altera as estrelas');
 
 -- ---------------------------------------------------------------------------

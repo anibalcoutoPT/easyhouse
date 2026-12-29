@@ -5,11 +5,13 @@ import { getMyPlan, getMyWorks } from "@/lib/site/data";
 import { ChapterAlert, Light, ProNotice } from "@/components/site/bits";
 import { HouseSvg, HOUSE_STAGES } from "@/components/drawings/HouseSvg";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { getCatalog } from "@/lib/catalog";
 
 // /construir/construtor/gestao — Gestão da obra (ecrã 6): as obras com semáforo, casa a crescer, dinheiro e alertas.
 // Os números vêm de my_works() (só o construtor dono da obra os recebe).
 export default async function Page() {
   const [t, locale, works, plan] = await Promise.all([getT(), getLocale(), getMyWorks(), getMyPlan()]);
+  const cat = await getCatalog();
   const active = works.filter((w) => w.active);
   const closed = works.filter((w) => !w.active);
   const readOnly = active.some((w) => !w.writable);
@@ -43,7 +45,7 @@ export default async function Page() {
               <span><b>{formatEur(w.spent_cents, locale)}</b>{t("site.money.spent")}</span>
               <span><b>{formatEur(w.to_receive_cents, locale)}</b>{t("site.money.toReceive")}</span>
             </div>
-            <ChapterAlert w={w} t={t} />
+            <ChapterAlert w={w} t={t} cat={cat} />
             <div className="row">
               {w.open_entries > 0 && <span className="bd warn">{t("site.today.open", { n: w.open_entries })}</span>}
               {w.pending_change_orders > 0 && <span className="bd">{t("site.extra.pending", { n: w.pending_change_orders })}</span>}

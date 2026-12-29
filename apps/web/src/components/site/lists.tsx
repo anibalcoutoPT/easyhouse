@@ -1,6 +1,7 @@
 /* eslint-disable @next/next/no-img-element -- fotos privadas com URLs assinados de 30 min: o otimizador do Next não os serve */
-import { formatEur } from "@easyhouse/shared";
+import { formatEur, type Catalog } from "@easyhouse/shared";
 import type { T } from "@/lib/i18n";
+import { getCatalog } from "@/lib/catalog";
 import { fdate } from "@/lib/build/labels";
 import { getDiary, type ChangeOrder } from "@/lib/site/data";
 import { EmptyState } from "@/components/ui/EmptyState";
@@ -8,10 +9,11 @@ import { EmptyState } from "@/components/ui/EmptyState";
 // Listas partilhadas entre construtor, família, mediadora e fiscal: trabalhos a mais e diário.
 // O que cada um vê já vem filtrado pela BD (RLS): a família só recebe o diário partilhado e as fotos escolhidas.
 
-export function ChangeOrderList({ items, urls, t, locale, actions }: {
+export function ChangeOrderList({ items, urls, t, cat, locale, actions }: {
   items: ChangeOrder[];
   urls: Record<string, string>;
   t: T;
+  cat: Catalog;
   locale: string;
   actions?: (id: string) => React.ReactNode;
 }) {
@@ -25,7 +27,7 @@ export function ChangeOrderList({ items, urls, t, locale, actions }: {
           <div className="tx">
             <div className="row"><span className={badge[c.status]} data-testid="co-status">{t(`site.extra.status.${c.status}`)}</span><b>{formatEur(c.amount_cents, locale)}</b></div>
             <p><b>{c.description}</b></p>
-            <p className="meta">{t("site.extra.days", { n: c.extra_days })} · {t(`build.chapter.${c.chapter_key}`)}{c.sent_at ? ` · ${fdate(c.sent_at)}` : ""}</p>
+            <p className="meta">{t("site.extra.days", { n: c.extra_days })} · {cat.label("quote_chapters", c.chapter_key)}{c.sent_at ? ` · ${fdate(c.sent_at)}` : ""}</p>
             {c.refusal_reason && <p className="err">{c.refusal_reason}</p>}
             {actions?.(c.id)}
           </div>

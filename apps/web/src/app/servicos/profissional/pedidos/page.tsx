@@ -2,12 +2,14 @@ import { getLocale, getT } from "@/lib/i18n";
 import { listOpenQuoteRequestsForMe, listProfessionalBookings } from "@/lib/services/data";
 import { bookingTitle, bookingWhen, eur } from "@/lib/services/labels";
 import { ProposalForm, TransitionButtons } from "../ProActions";
+import { getCatalog } from "@/lib/catalog";
 
 // /servicos/profissional/pedidos — V.serv_profissional_novos
 export default async function Page() {
   const [t, locale, bookings, requests] = await Promise.all([
     getT(), getLocale(), listProfessionalBookings(["requested"]), listOpenQuoteRequestsForMe(),
   ]);
+  const cat = await getCatalog();
   return (
     <>
       <h1>{t("tab.services.professional.pedidos")}</h1>
@@ -17,7 +19,7 @@ export default async function Page() {
         {bookings.map((b) => (
           <div className="item" key={b.id} data-testid="new-booking">
             <div className="tx">
-              <b>{bookingTitle(t, b)}</b> · {b.client_name}
+              <b>{bookingTitle(t, cat, b)}</b> · {b.client_name}
               <div className="meta">{bookingWhen(t, locale, b)} · {b.description} · {eur(b.price_cents + b.callout_cents, locale)}</div>
             </div>
             <TransitionButtons id={b.id} to={[{ status: "confirmed", variant: "btn eco" }, { status: "cancelled", variant: "btn ghost" }]} />

@@ -18,6 +18,10 @@ const DARK: typeof LIGHT = {
   warn: "#f0b860", warnb: "#30260f", bad: "#ff9a90", ground: "#1c221e", wall: "#1d2320", roof: "#5c6862",
   roomf: "#171c19", glass: "#24324a", grid: "#1f2421", onAcc: "#ffffff",
 };
+const WORK = {
+  light: { acc: "#a3412a", acc2: "#86321f", acct: "#fbefeb" },
+  dark: { acc: "#e2805f", acc2: "#f0a388", acct: "#2c1a14" },
+};
 const SERVICES = {
   light: { acc: "#a35f00", acc2: "#8f5300", acct: "#fbf3e6" },
   dark: { acc: "#e09a2e", acc2: "#f2b866", acct: "#2b2210" },
@@ -38,6 +42,7 @@ export const RADIUS = { sm: 8, md: 12, lg: 14 } as const;
 
 export function colorsFor(scheme: "light" | "dark", area: Area): Colors {
   const base = scheme === "dark" ? DARK : LIGHT;
+  if (area === "work") return { ...base, ...WORK[scheme] };
   return area === "services" ? { ...base, ...SERVICES[scheme] } : base;
 }
 

@@ -2,20 +2,22 @@ import { useState } from "react";
 import { View } from "react-native";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
-import { getCatalog, listClientQuoteRequests, listProfessionalCards } from "@/lib/data/services";
+import { getServicesCatalog, listClientQuoteRequests, listProfessionalCards } from "@/lib/data/services";
 import { eur } from "@/lib/data/services-labels";
 import { chooseProposal, createQuoteRequest } from "@/lib/actions/services";
 import { Select } from "@/components/Select";
 import { Stars } from "@/components/services/bits";
 import { Badge, Button, Field, H1, H2, Item, List, Loading, Note, Panel, Row, Screen, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /servicos/cliente/orcamentos — V.serv_cliente_orcamentos: Novo pedido (enviado a vários profissionais)
 // e propostas recebidas lado a lado (na app, em lista, da mais barata para a mais cara).
 export default function Quotes() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
-    const [catalog, requests] = await Promise.all([getCatalog(), listClientQuoteRequests()]);
+    const [catalog, requests] = await Promise.all([getServicesCatalog(), listClientQuoteRequests()]);
     const proIds = [...new Set(requests.flatMap((r) => r.proposals.map((p) => p.professional_id)))];
     const pros = new Map((proIds.length ? await listProfessionalCards({ ids: proIds }) : []).map((p) => [p.id, p]));
     return { categories: catalog.categories, requests, pros };
@@ -44,7 +46,7 @@ export default function Quotes() {
             <View style={{ flex: 1 }}>
               <H2 style={{ marginBottom: 0 }}>{r.title}</H2>
               <Note>{t("services.quoteMeta", {
-                cat: t(`profession.${r.category_key}`),
+                cat: cat.label("service_categories", r.category_key),
                 date: date(r.created_at),
                 sent: t(r.targets.length === 1 ? "services.count.one" : "services.count.other", { n: r.targets.length }),
               })}</Note>
@@ -83,9 +85,10 @@ export default function Quotes() {
 
 function NewQuoteForm({ categories, onSent }: { categories: string[]; onSent: () => void }) {
   const { t } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const [title, setTitle] = useState("");
-  const [cat, setCat] = useState("painter");
+  const [category, setCategory] = useState(categories.includes("painter") ? "painter" : categories[0] ?? "");
   const [desc, setDesc] = useState("");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
@@ -94,7 +97,7 @@ function NewQuoteForm({ categories, onSent }: { categories: string[]; onSent: ()
     setErr("");
     if (!title.trim()) return setErr(t("services.err.quoteTitle"));
     setBusy(true);
-    const res = await createQuoteRequest(title, cat, desc);
+    const res = await createQuoteRequest(title, category, desc);
     setBusy(false);
     if (!res.ok) return setErr(t(res.error));
     setTitle("");
@@ -106,7 +109,7 @@ function NewQuoteForm({ categories, onSent }: { categories: string[]; onSent: ()
   return (
     <Panel title={t("services.newRequest")}>
       <Field label={t("services.whatYouNeed")} value={title} onChangeText={setTitle} placeholder={t("services.whatYouNeedPh")} />
-      <Select label={t("services.category")} value={cat} onChange={setCat} options={categories.map((c) => ({ value: c, label: t(`profession.${c}`) }))} />
+      <Select label={t("services.category")} value={category} onChange={setCategory} options={categories.map((c) => ({ value: c, label: cat.label("service_categories", c) }))} />
       <Field label={t("services.details")} value={desc} onChangeText={setDesc} placeholder={t("services.detailsPh")} multiline />
       {err ? <T tone="bad">{err}</T> : null}
       <Button label={t("tab.services.client.orcamentos")} busy={busy} onPress={submit} style={{ alignSelf: "flex-start" }} />

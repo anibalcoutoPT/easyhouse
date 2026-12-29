@@ -8,6 +8,7 @@ import { supabase } from "./supabase";
 // voltam a ler os dados. Também releem ao voltar ao ecrã e com "puxar para atualizar".
 
 export const SERVICES_LIVE_TABLES = ["bookings", "service_quote_requests", "service_proposals"];
+export const WORK_LIVE_TABLES = ["job_responses", "job_offers"];
 export const BUILD_LIVE_TABLES: Record<"family" | "builder" | "mediator" | "inspector" | "site_worker", string[]> = {
   family: ["quote_requests", "quotes", "family_messages", "family_tasks", "appointments", "project_stages", "change_orders", "notifications"],
   builder: ["quote_requests", "quotes", "project_stages", "site_entries", "change_orders", "time_entries", "notifications", "builder_subscriptions"],
@@ -30,7 +31,9 @@ export function LiveProvider({ channel, tables, children }: { channel: string | 
 
   useEffect(() => {
     if (!channel || !key) return;
-    let ch = supabase.channel(`live-${channel}`);
+    // Nome único por montagem: o realtime-js devolve o canal que já existe com o mesmo nome; ao voltar a montar
+    // (navegação, Strict Mode, Fast Refresh) esse canal antigo está a ser removido e as alterações deixavam de chegar.
+    let ch = supabase.channel(`live-${channel}-${Math.random().toString(36).slice(2)}`);
     for (const table of key.split(",")) {
       ch = ch.on("postgres_changes", { event: "*", schema: "public", table }, bump);
     }

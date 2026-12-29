@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Image, StyleSheet, View } from "react-native";
 import { useLocalSearchParams, useRouter, type Href } from "expo-router";
-import { CHAPTER_KEYS, formatEur, parseEurToCents, type InvoiceReading } from "@easyhouse/shared";
+import { formatEur, parseEurToCents, type InvoiceReading } from "@easyhouse/shared";
 import type { MessageKey } from "@easyhouse/i18n";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
@@ -15,6 +15,7 @@ import { ChapterAlert, MoneyStats, ProNotice, WorkChips, WorkStatus } from "@/co
 import { Button, Card, Empty, Field, H1, Item, List, Loading, Note, Panel, Row, Screen, T, useToast } from "@/components/ui";
 import { Icon } from "@/components/Icon";
 import { useColors } from "@/lib/theme";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/construtor/gestao — Construtor em obra (ecrã 2): Recebido, Gasto, Falta receber + semáforo;
 // ação principal "Registar despesa" (foto → leitura com o Claude, se houver chave e Pro → confirmar; sem chave:
@@ -80,6 +81,7 @@ type Step = "photo" | "reading" | "form";
 /** Registar despesa: foto → (com chave) leitura automática → confirmar ou corrigir; sem chave: formulário curto. */
 function ExpenseSheet({ work, onClose, onSaved }: { work: MyWork; onClose: () => void; onSaved: () => void }) {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const [step, setStep] = useState<Step>("photo");
   const [photo, setPhoto] = useState<PickedFile | null>(null);
@@ -180,7 +182,7 @@ function ExpenseSheet({ work, onClose, onSaved }: { work: MyWork; onClose: () =>
           <Field testID="expense-total" label={t("site.expense.total")} value={total} onChangeText={setTotal} keyboardType="decimal-pad" placeholder="0,00" />
           <Field label={t("site.expense.supplier")} value={supplier} onChangeText={setSupplier} maxLength={120} />
           <Select label={t("site.expense.chapter")} value={chapter} onChange={setChapter}
-            options={CHAPTER_KEYS.map((k) => ({ value: k, label: t(`build.chapter.${k}` as MessageKey) }))} />
+            options={cat.keys("quote_chapters").map((k) => ({ value: k, label: cat.label("quote_chapters", k) }))} />
           {read && (
             <>
               <Field label={t("site.expense.nif")} value={nif} onChangeText={(v) => setNif(v.replace(/\D/g, "").slice(0, 9))} keyboardType="number-pad" />

@@ -4,18 +4,11 @@
 /** As 6 fases do percurso da família (FASES). `families.stage` é o índice. */
 export const JOURNEY_PHASES = ["meet", "land", "design_licence", "choose_builder", "works", "keys"] as const;
 
-export const TYPOLOGIES = ["annex_t0", "t1", "t2", "t3", "t4"] as const;
-export type Typology = (typeof TYPOLOGIES)[number];
+/** Key de um item da lista "Tipologias" (typologies). */
+export type Typology = string;
 
-export const FINISHES = ["basic", "medium", "superior"] as const;
-export type Finish = (typeof FINISHES)[number];
-
-/** Orçamento total do pedido (pedidoForm), em cêntimos. */
-export const BUDGET_RANGES = [
-  { min: 4_000_000, max: 8_000_000 },
-  { min: 10_000_000, max: 13_000_000 },
-  { min: 13_000_000, max: 17_000_000 },
-] as const;
+/** Key de um item da lista "Acabamentos" (finishes). */
+export type Finish = string;
 
 export const QUOTE_LINE_STATES = ["included", "excluded", "optional"] as const;
 export type QuoteLineState = (typeof QUOTE_LINE_STATES)[number];
@@ -39,7 +32,7 @@ export interface SimulatorSettings {
 
 export const DEFAULT_SIMULATOR: SimulatorSettings = {
   regions: { Lisboa: 1.12, Porto: 1.06, Braga: 0.98, Coimbra: 0.95, Leiria: 0.95, "Santarém": 0.93, "Évora": 0.9, Faro: 1.08 },
-  finishes: { basic: 0.9, medium: 1, superior: 1.2 },
+  finishes: {}, // vêm da lista "Acabamentos" (finishFactors)
   fixedCostCents: 1_300_000,
   rangePct: 8,
   energyCentsPerKwh: 20,

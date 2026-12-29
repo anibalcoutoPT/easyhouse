@@ -1,22 +1,27 @@
 "use client";
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { FINISHES, eligibleSupports, simulateHouse, type BuildSolution, type SimulatorSettings } from "@easyhouse/shared";
+import { eligibleSupports, finishFactors, simulateHouse, type BuildSolution, type SimulatorSettings } from "@easyhouse/shared";
 import { useLocale, useT } from "@/lib/i18n-client";
 import { eur, solutionLabel } from "@/lib/build/labels";
+import { useCatalog } from "@/lib/catalog-client";
 
-export function SimulatorView({ solutions, settings, ecoByDistrict }: {
+export function SimulatorView({ solutions, settings: base, ecoByDistrict }: {
   solutions: BuildSolution[];
   settings: SimulatorSettings;
   ecoByDistrict: Record<string, number>;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
-  const districts = Object.keys(settings.regions);
+  // Fatores regionais vêm de settings (distrito sem fator = 1); fatores de acabamento vêm da lista "Acabamentos".
+  const settings = useMemo(() => ({ ...base, finishes: { ...base.finishes, ...finishFactors(cat) } }), [base, cat]);
+  const districts = cat.districts();
+  const finishes = cat.keys("finishes");
   const [area, setArea] = useState("120");
   const [district, setDistrict] = useState(districts.includes("Leiria") ? "Leiria" : districts[0] ?? "");
   const [solution, setSolution] = useState(solutions.some((s) => s.key === "lsf") ? "lsf" : solutions[0]?.key ?? "");
-  const [finish, setFinish] = useState<string>("medium");
+  const [finish, setFinish] = useState<string>(finishes.includes("medium") ? "medium" : finishes[0] ?? "");
   const [upTo35, setUpTo35] = useState(true);
   const [firstHome, setFirstHome] = useState(true);
   const [withCredit, setWithCredit] = useState(true);
@@ -54,13 +59,13 @@ export function SimulatorView({ solutions, settings, ecoByDistrict }: {
             <label className="f">
               {t("build.solution")}
               <select value={solution} onChange={(e) => setSolution(e.target.value)}>
-                {solutions.map((s) => <option key={s.key} value={s.key}>{solutionLabel(t, s.key)}</option>)}
+                {solutions.map((s) => <option key={s.key} value={s.key}>{solutionLabel(cat, s.key)}</option>)}
               </select>
             </label>
             <label className="f">
               {t("build.sim.finish")}
               <select value={finish} onChange={(e) => setFinish(e.target.value)}>
-                {FINISHES.filter((f) => f in settings.finishes).map((f) => <option key={f} value={f}>{t(`build.finish.${f}`)}</option>)}
+                {finishes.map((f) => <option key={f} value={f}>{cat.label("finishes", f)}</option>)}
               </select>
             </label>
           </div>
@@ -102,7 +107,7 @@ export function SimulatorView({ solutions, settings, ecoByDistrict }: {
         </div>
 
         <div className="panel">
-          <div className="meta">{solutionLabel(t, solution)}, {areaM2} m², {district}</div>
+          <div className="meta">{solutionLabel(cat, solution)}, {areaM2} m², {district}</div>
           {r && (
             <>
               <div className="big" data-testid="sim-range">{t("build.sim.range", { lo: eur(r.lowCents, locale), hi: eur(r.highCents, locale) })}</div>
@@ -117,7 +122,7 @@ export function SimulatorView({ solutions, settings, ecoByDistrict }: {
           <div className="bars">
             {all.map(([k, v]) => (
               <div key={k} className={k === solution ? "bar on" : "bar"}>
-                <span>{solutionLabel(t, k)}</span>
+                <span>{solutionLabel(cat, k)}</span>
                 <i style={{ width: `${((v.midCents / max) * 100).toFixed(1)}%` }} aria-hidden="true" />
                 <em>{eur(Math.round(v.midCents / 100_000) * 100_000, locale)}</em>
               </div>

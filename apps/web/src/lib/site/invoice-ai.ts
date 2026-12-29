@@ -1,5 +1,6 @@
 import "server-only";
-import { CHAPTER_KEYS, normalizeInvoiceReading, type InvoiceReading } from "@easyhouse/shared";
+import { normalizeInvoiceReading, type InvoiceReading } from "@easyhouse/shared";
+import { getCatalog } from "@/lib/catalog";
 
 // Leitura de faturas com o Claude (API da Anthropic), só no servidor. A chave é AI_API_KEY e nunca sai daqui.
 // Pedido HTTP direto (sem o SDK, para não juntar dependências sem autorização).
@@ -11,7 +12,8 @@ const MODEL = process.env.AI_MODEL || "claude-opus-5-5";
 const API = "https://api.anthropic.com/v1/messages";
 
 const nullable = (type: "string" | "integer") => ({ anyOf: [{ type }, { type: "null" }] });
-const SCHEMA = {
+// Os capítulos possíveis vêm da lista "Capítulos do orçamento" (só os ativos).
+const schemaFor = (chapters: string[]) => ({
   type: "object",
   additionalProperties: false,
   required: ["supplier", "supplier_nif", "date", "net_cents", "vat_cents", "total_cents", "chapter_key"],
@@ -22,16 +24,16 @@ const SCHEMA = {
     net_cents: nullable("integer"),
     vat_cents: nullable("integer"),
     total_cents: nullable("integer"),
-    chapter_key: { anyOf: [{ type: "string", enum: [...CHAPTER_KEYS] }, { type: "null" }] },
+    chapter_key: { anyOf: [{ type: "string", enum: chapters }, { type: "null" }] },
   },
-} as const;
+});
 
-const PROMPT = `Esta é a foto ou o PDF de uma fatura portuguesa de uma obra de construção de uma casa.
+const promptFor = (chapters: string[]) => `Esta é a foto ou o PDF de uma fatura portuguesa de uma obra de construção de uma casa.
 Extrai: nome do fornecedor (supplier), NIF do fornecedor com 9 dígitos (supplier_nif, não o NIF do cliente),
 data da fatura em AAAA-MM-DD (date), valor sem IVA, IVA e total em cêntimos de euro, como inteiros
 (net_cents, vat_cents, total_cents; por exemplo 123,45 € = 12345).
 Sugere o capítulo da obra (chapter_key) a que a despesa pertence, pelo que foi comprado:
-${CHAPTER_KEYS.join(", ")}.
+${chapters.join(", ")}.
 Usa null em qualquer campo que não consigas ler com segurança. Não inventes valores.`;
 
 export type ReadResult =
@@ -64,6 +66,7 @@ export async function readInvoice(bytes: ArrayBuffer, mediaType: string): Promis
   if (mode === "mock") return { reading: MOCK_READING, mode: "mock" };
   if (mode === "off") return { reading: null, mode: "manual", reason: "nokey" };
 
+  const chapters = (await getCatalog()).keys("quote_chapters");
   const data = Buffer.from(bytes).toString("base64");
   const file = mediaType === "application/pdf"
     ? { type: "document", source: { type: "base64", media_type: mediaType, data } }
@@ -83,8 +86,8 @@ export async function readInvoice(bytes: ArrayBuffer, mediaType: string): Promis
         model: MODEL,
         max_tokens: 4096,
         fallbacks: "default",
-        output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
-        messages: [{ role: "user", content: [file, { type: "text", text: PROMPT }] }],
+        output_config: { effort: "low", format: { type: "json_schema", schema: schemaFor(chapters) } },
+        messages: [{ role: "user", content: [file, { type: "text", text: promptFor(chapters) }] }],
       }),
     });
     if (!res.ok) {
@@ -94,7 +97,7 @@ export async function readInvoice(bytes: ArrayBuffer, mediaType: string): Promis
     const body = (await res.json()) as ApiResponse;
     if (body.stop_reason !== "end_turn") return { reading: null, mode: "manual", reason: "unreadable" };
     const text = body.content?.find((b) => b.type === "text")?.text;
-    const reading = text ? normalizeInvoiceReading(JSON.parse(text)) : null;
+    const reading = text ? normalizeInvoiceReading(JSON.parse(text), chapters) : null;
     return reading ? { reading, mode: "ai" } : { reading: null, mode: "manual", reason: "unreadable" };
   } catch (e) {
     console.error("ler-fatura:", e instanceof Error ? e.name : "erro");

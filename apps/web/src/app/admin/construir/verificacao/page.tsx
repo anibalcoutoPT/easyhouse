@@ -5,11 +5,13 @@ import { listPendingBuilders } from "@/lib/admin/build";
 import { whenLabel } from "@/lib/admin/when";
 import { fdate, solutionsLabel } from "@/lib/build/labels";
 import { VerifyBuilder } from "./VerifyBuilder";
+import { getCatalog } from "@/lib/catalog";
 
 // V.casa_admin_verificacao: fila de construtores (SLA de 3 dias úteis) com a checklist IMPIC, seguro, NIF e chamada.
 export default async function Page() {
   await requireAreaAdmin("build");
   const [t, locale, builders] = await Promise.all([getT(), getLocale(), listPendingBuilders()]);
+  const cat = await getCatalog();
   return (
     <>
       <h1>{t("admin.build.verify.title")}</h1>
@@ -21,12 +23,12 @@ export default async function Page() {
           return (
             <div className="panel" key={b.id} data-testid="pending-builder" data-name={b.trading_name}>
               <h2>{b.trading_name}</h2>
-              <p className="meta">{b.municipality} · {solutionsLabel(t, b.solutions)}</p>
+              <p className="meta">{b.municipality} · {solutionsLabel(cat, b.solutions)}</p>
               <p className="meta">
                 {b.nif ? t("admin.build.verify.nif", { nif: b.nif }) : t("admin.build.verify.noNif")}
                 {b.docs.map((d) => (
                   <span key={d.type}>
-                    {" · "}{t(`admin.build.verify.doc.${d.type}`, { number: d.number ?? "—" })}
+                    {" · "}{t("admin.build.verify.doc", { doc: cat.label("document_types", d.type), number: d.number ?? "—" })}
                     {d.valid_until ? ` (${t("admin.build.verify.docValid", { date: fdate(d.valid_until) })})` : ""}
                   </span>
                 ))}

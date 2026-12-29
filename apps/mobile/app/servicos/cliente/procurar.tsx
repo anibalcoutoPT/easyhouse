@@ -3,10 +3,11 @@ import { Pressable, View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { supabase } from "@/lib/supabase";
 import { useI18n } from "@/lib/i18n";
+import { useCatalog } from "@/lib/catalog";
 import { useMe } from "@/lib/session";
 import { useLoad } from "@/lib/live";
 import { useColors } from "@/lib/theme";
-import { getCatalog, getFees, listProfessionalCards, type ProfessionalCard } from "@/lib/data/services";
+import { getServicesCatalog, getFees, listProfessionalCards, type ProfessionalCard } from "@/lib/data/services";
 import { RoomsSvg, type RoomId } from "@/components/drawings/RoomsSvg";
 import { Select } from "@/components/Select";
 import { ProCard } from "@/components/services/ProCard";
@@ -28,10 +29,12 @@ export default function Search() {
   const c = useColors();
   const me = useMe();
   const router = useRouter();
-  const { cat } = useLocalSearchParams<{ cat?: string }>();
+  const cat = useCatalog();
+  // ?cat=<categoria> (link dos cartões das categorias)
+  const { cat: catParam } = useLocalSearchParams<{ cat?: string }>();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
     const [catalog, pros, fees, { data: profile }] = await Promise.all([
-      getCatalog(), listProfessionalCards(), getFees(),
+      getServicesCatalog(), listProfessionalCards(), getFees(),
       supabase.from("profiles").select("district").eq("id", me.userId ?? "").maybeSingle(),
     ]);
     return { catalog, pros, fees, district: (profile?.district as string | null) ?? null };
@@ -40,13 +43,13 @@ export default function Search() {
   const [room, setRoom] = useState<RoomId | null>(null);
   const [problem, setProblem] = useState("");
   // Vindo de Manutenção (Marcar agora): já filtrado pela profissão. Na primeira abertura o estado inicial
-  // já vem de `cat`; se `cat` mudar com o ecrã aberto, ajusta-se durante o render (sem efeito).
-  const [category, setCategory] = useState(cat ?? "");
-  const [prevCat, setPrevCat] = useState(cat);
-  if (cat !== prevCat) {
-    setPrevCat(cat);
-    if (cat) {
-      setCategory(cat);
+  // já vem de `catParam`; se `catParam` mudar com o ecrã aberto, ajusta-se durante o render (sem efeito).
+  const [category, setCategory] = useState(catParam ?? "");
+  const [prevCat, setPrevCat] = useState(catParam);
+  if (catParam !== prevCat) {
+    setPrevCat(catParam);
+    if (catParam) {
+      setCategory(catParam);
       setProblem("");
     }
   }
@@ -65,7 +68,7 @@ export default function Search() {
   if (loading || error || !data) return <Loading error={error} onRetry={reload} />;
   const { catalog } = data;
   const firstName = me.name.split(" ")[0] ?? "";
-  const prefill = problem ? `${t(`problem.${problem}`)}${room ? ` (${t(`room.${room}`).toLowerCase()})` : ""}. ` : "";
+  const prefill = problem ? `${cat.label("room_problems", problem)}${room ? ` (${t(`room.${room}`).toLowerCase()})` : ""}. ` : "";
 
   return (
     <Screen onRefresh={refresh} refreshing={refreshing}>
@@ -90,8 +93,8 @@ export default function Search() {
               >
                 <CategoryIcon category={p.category_key} />
                 <View style={{ flex: 1 }}>
-                  <T weight="bold">{t(`problem.${p.key}`)}</T>
-                  <Note>{t(`profession.${p.category_key}`)}</Note>
+                  <T weight="bold">{cat.label("room_problems", p.key)}</T>
+                  <Note>{cat.label("service_categories", p.category_key)}</Note>
                 </View>
               </Pressable>
             );
@@ -109,7 +112,7 @@ export default function Search() {
 
       <Row gap={6} style={{ marginTop: 4 }}>
         {catalog.categories.map((k) => (
-          <Chip key={k} label={t(`profession.${k}`)} selected={category === k} onPress={() => { setCategory(category === k ? "" : k); setProblem(""); }} />
+          <Chip key={k} label={cat.label("service_categories", k)} selected={category === k} onPress={() => { setCategory(category === k ? "" : k); setProblem(""); }} />
         ))}
       </Row>
 
@@ -126,7 +129,7 @@ export default function Search() {
       </Panel>
 
       <T tone="mut" size={14} >
-        {problem ? `${t("services.for")} ${t(`problem.${problem}`)} · ` : ""}
+        {problem ? `${t("services.for")} ${cat.label("room_problems", problem)} · ` : ""}
         {t(list.length === 1 ? "services.count.one" : "services.count.other", { n: list.length })}
       </T>
       {list.map((p) => <ProCard key={p.id} pro={p} onOpen={() => setOpen(p)} />)}

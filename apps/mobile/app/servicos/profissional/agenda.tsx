@@ -7,10 +7,12 @@ import { bookingTitle, bookingWhen, eur } from "@/lib/data/services-labels";
 import { StatusBadge } from "@/components/services/bits";
 import { TransitionButtons } from "@/components/services/ProActions";
 import { Empty, H1, H2, Loading, Note, Panel, Row, Screen, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /servicos/profissional/agenda — V.serv_profissional_agenda: marcações do dia → Estou a caminho → Trabalho concluído.
 export default function Agenda() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const me = useMe();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(() => listProfessionalBookings(["confirmed", "on_the_way", "done"]));
   if (loading || error || !data) return <Loading error={error} onRetry={reload} />;
@@ -23,7 +25,7 @@ export default function Agenda() {
         <Panel key={b.id}>
           <Row style={{ justifyContent: "space-between", alignItems: "flex-start", flexWrap: "nowrap" }}>
             <View style={{ flex: 1 }}>
-              <H2 style={{ marginBottom: 0 }}>{bookingTitle(t, b)}</H2>
+              <H2 style={{ marginBottom: 0 }}>{bookingTitle(t, cat, b)}</H2>
               <Note>{b.client_name} · {bookingWhen(t, locale, b)} · {eur(b.price_cents + b.callout_cents, locale)}</Note>
             </View>
             <StatusBadge status={b.status} />

@@ -10,7 +10,7 @@ import { RequestAccessButton } from "./RequestAccessButton";
 
 // Porta de noAccess(u) do protótipo: cadeado, quem é e com que papéis, e o pedido de acesso.
 // Cliente de Serviços que abre Construir vê "Quer construir casa?" → "Quero uma mediadora".
-export async function NoAccess({ area }: { area: Area }) {
+export async function NoAccess({ area }: { area: Exclude<Area, "work"> }) {
   const me = await getAccess();
   if (!me) return null;
   const t = await getT();

@@ -23,7 +23,7 @@ export default async function Page() {
       <h2 data-testid="revenue-billed-total">{t("admin.buildRevenue.billedTitle", { amount: eur(data.billedCents, locale) })}</h2>
 
       {data.projects.map((p) => (
-        <div className="panel" key={p.id} style={{ marginBottom: 16 }}>
+        <div className="panel" key={p.id} style={{ marginBottom: 16 }} data-testid="revenue-project">
           <h2>{t("admin.buildRevenue.project", { title: p.title, place: p.municipality })}</h2>
           <div className="scroll">
             <table>

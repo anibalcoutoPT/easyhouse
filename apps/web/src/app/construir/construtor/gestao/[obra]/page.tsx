@@ -1,7 +1,8 @@
 /* eslint-disable @next/next/no-img-element -- fotos privadas com URLs assinados de 30 min: o otimizador do Next não os serve */
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { CHAPTER_KEYS, EXPENSE_KINDS, formatEur } from "@easyhouse/shared";
+import { formatEur } from "@easyhouse/shared";
+import { getCatalog } from "@/lib/catalog";
 import { getLocale, getT, type T } from "@/lib/i18n";
 import { fdate } from "@/lib/build/labels";
 import {
@@ -63,6 +64,7 @@ export default async function Page({ params, searchParams }: { params: Promise<{
 type P = { w: MyWork; t: T; locale: string };
 
 async function Summary({ w, t, locale }: P) {
+  const cat = await getCatalog();
   const [lines, stages] = await Promise.all([
     getBudgetVsActual(w.work_id),
     w.external_project_id ? getExternalStages(w.external_project_id) : Promise.resolve([]),
@@ -70,11 +72,11 @@ async function Summary({ w, t, locale }: P) {
   return (
     <>
       <MoneyStats w={w} t={t} locale={locale} />
-      <ChapterAlert w={w} t={t} />
+      <ChapterAlert w={w} t={t} cat={cat} />
       <div className="panel">
         <h2>{t("site.summary.budgetVsActual")}</h2>
         <p className="meta">{t("site.summary.contract", { value: formatEur(w.contract_cents, locale) })}</p>
-        <BudgetBars lines={lines} t={t} locale={locale} />
+        <BudgetBars lines={lines} t={t} cat={cat} locale={locale} />
       </div>
       <BudgetEditor workId={w.work_id} lines={lines} disabled={!w.writable} />
       {stages.length > 0 && (
@@ -154,6 +156,7 @@ async function Today({ w, t, locale }: P) {
 
 async function Expenses({ w, t, locale, sp, pro }: P & { sp: SP; pro: boolean }) {
   const list = await getExpenses(w.work_id, { chapter: sp.cap, kind: sp.tipo, status: sp.estado });
+  const cat = await getCatalog();
   const receipts = await signedUrls("faturas-obra", list.map((e) => e.receipt_path));
   const total = list.reduce((a, e) => a + e.total_cents, 0);
   const qs = new URLSearchParams({ obra: w.work_id, ...(sp.cap ? { cap: sp.cap } : {}), ...(sp.tipo ? { tipo: sp.tipo } : {}), ...(sp.estado ? { estado: sp.estado } : {}) });
@@ -162,10 +165,10 @@ async function Expenses({ w, t, locale, sp, pro }: P & { sp: SP; pro: boolean })
       <form className="row" method="get" style={{ alignItems: "end", marginBottom: 14 }}>
         <input type="hidden" name="v" value="despesas" />
         <label className="f">{t("site.expense.chapter")}
-          <select name="cap" defaultValue={sp.cap ?? ""}><option value="">{t("site.filter.all")}</option>{CHAPTER_KEYS.map((k) => <option key={k} value={k}>{t(`build.chapter.${k}`)}</option>)}</select>
+          <select name="cap" defaultValue={sp.cap ?? ""}><option value="">{t("site.filter.all")}</option>{cat.keys("quote_chapters").map((k) => <option key={k} value={k}>{cat.label("quote_chapters", k)}</option>)}</select>
         </label>
         <label className="f">{t("site.expense.kind")}
-          <select name="tipo" defaultValue={sp.tipo ?? ""}><option value="">{t("site.filter.all")}</option>{EXPENSE_KINDS.map((k) => <option key={k} value={k}>{t(`site.expenseKind.${k}`)}</option>)}</select>
+          <select name="tipo" defaultValue={sp.tipo ?? ""}><option value="">{t("site.filter.all")}</option>{cat.keys("cost_categories").map((k) => <option key={k} value={k}>{cat.label("cost_categories", k)}</option>)}</select>
         </label>
         <label className="f">{t("site.expense.status")}
           <select name="estado" defaultValue={sp.estado ?? ""}>
@@ -187,7 +190,7 @@ async function Expenses({ w, t, locale, sp, pro }: P & { sp: SP; pro: boolean })
               <div className="tx">
                 <b>{e.supplier ?? t("site.expense.noSupplier")}</b> {e.status === "draft" && <span className="bd warn">{t("site.expenseStatus.draft")}</span>}
                 <div className="meta">
-                  {fdate(e.spent_on)} · {t(`build.chapter.${e.chapter_key}`)} · {t(`site.expenseKind.${e.kind}`)}
+                  {fdate(e.spent_on)} · {cat.label("quote_chapters", e.chapter_key)} · {cat.label("cost_categories", e.kind)}
                   {e.supplier_nif ? ` · NIF ${e.supplier_nif}` : ""}
                   {e.receipt_path && receipts[e.receipt_path] ? <> · <a href={receipts[e.receipt_path]} target="_blank" rel="noreferrer">{t("site.expense.receipt")}</a></> : null}
                 </div>
@@ -204,6 +207,7 @@ async function Expenses({ w, t, locale, sp, pro }: P & { sp: SP; pro: boolean })
 
 async function Labour({ w, t, locale }: P) {
   const rows = await getLabour(w.work_id);
+  const cat = await getCatalog();
   const people = new Map<string, { hours: number; cost: number }>();
   for (const r of rows) {
     const p = people.get(r.name) ?? { hours: 0, cost: 0 };
@@ -223,7 +227,7 @@ async function Labour({ w, t, locale }: P) {
         <div className="list">
           {rows.map((r) => (
             <div className="item" key={r.id}>
-              <span className="tx"><b>{r.name}</b> <span className="meta">{fdate(r.day)} · {t(`build.chapter.${r.chapter_key}`)}</span></span>
+              <span className="tx"><b>{r.name}</b> <span className="meta">{fdate(r.day)} · {cat.label("quote_chapters", r.chapter_key)}</span></span>
               <span className="meta">{r.ended_at ? `${hrs(r.hours)} h` : t("site.today.stillHere")}</span>
               <b>{formatEur(r.cost_cents, locale)}</b>
             </div>
@@ -242,12 +246,13 @@ async function labourChapterOf(workId: string): Promise<string | null> {
 }
 
 async function Extras({ w, t, locale }: P) {
+  const cat = await getCatalog();
   const { items, urls } = await getChangeOrders(w.work_id);
   return (
     <>
       <p className="sub">{t("site.extra.lead")}</p>
       <ChangeOrderForm workId={w.work_id} disabled={!w.writable} />
-      <ChangeOrderList items={items} urls={urls} t={t} locale={locale} />
+      <ChangeOrderList items={items} urls={urls} t={t} cat={cat} locale={locale} />
     </>
   );
 }

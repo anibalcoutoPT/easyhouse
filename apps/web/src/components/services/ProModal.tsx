@@ -11,6 +11,7 @@ import { eur, responseLabel, slotLabel } from "@/lib/services/labels";
 import { createBooking } from "@/app/servicos/actions";
 import type { ProfessionalCard } from "@/lib/services/data";
 import { ProBadges } from "./bits";
+import { useCatalog } from "@/lib/catalog-client";
 
 // Perfil do profissional (proHTML) e formulário de marcação (bookForm) do protótipo, num só modal.
 type Booking = { kind: "service"; serviceKey: string } | { kind: "visit" };
@@ -24,6 +25,7 @@ export function ProModal({ pro, feePct, prefill, userId, onClose }: {
   onClose: () => void;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const router = useRouter();
   const toast = useToast();
@@ -36,7 +38,7 @@ export function ProModal({ pro, feePct, prefill, userId, onClose }: {
 
   const services = pro.offers.map((o) => ({ key: o.service_key, price: effectivePrice(o.price_cents, pro.price_factor) }));
   const chosen = booking?.kind === "service"
-    ? { label: t(`serv.${booking.serviceKey}`), price: services.find((s) => s.key === booking.serviceKey)?.price ?? 0 }
+    ? { label: cat.label("service_catalog", booking.serviceKey), price: services.find((s) => s.key === booking.serviceKey)?.price ?? 0 }
     : { label: t("services.visit"), price: pro.hourly_rate_cents };
   const base = chosen.price + pro.callout_cents;
   const fee = clientFee(base, feePct);
@@ -93,7 +95,7 @@ export function ProModal({ pro, feePct, prefill, userId, onClose }: {
             <div>
               <h1 id="pro-title" style={{ margin: 0 }}>{pro.name}</h1>
               <p className="meta" style={{ margin: 0 }}>
-                {t(`profession.${pro.category_key}`)} · {pro.municipality}, {pro.district}
+                {cat.label("service_categories", pro.category_key)} · {pro.municipality}, {pro.district}
               </p>
             </div>
           </div>
@@ -109,7 +111,7 @@ export function ProModal({ pro, feePct, prefill, userId, onClose }: {
           <div className="list">
             {services.map((s) => (
               <div className="item" key={s.key}>
-                <div className="tx"><b>{t(`serv.${s.key}`)}</b></div>
+                <div className="tx"><b>{cat.label("service_catalog", s.key)}</b></div>
                 <b>{eur(s.price, locale)}</b>
                 <button className="btn" type="button" onClick={() => setBooking({ kind: "service", serviceKey: s.key })}>
                   {t("services.book")}
@@ -135,7 +137,7 @@ export function ProModal({ pro, feePct, prefill, userId, onClose }: {
           <h2 style={{ marginTop: 16 }}>{t("services.reviews")}</h2>
           {pro.reviews.length ? (
             pro.reviews.map((r) => {
-              const n = Math.round((r.punctuality + r.quality + r.fair_price + r.cleanliness) / 4);
+              const n = Math.round(Number(r.stars));
               return (
                 <p key={r.id}>
                   <span className="stars" aria-label={t("services.starsAria", { n })}>{"★".repeat(n)}</span>{" "}

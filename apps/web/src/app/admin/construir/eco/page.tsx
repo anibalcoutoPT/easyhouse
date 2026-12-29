@@ -6,11 +6,13 @@ import { whenLabel } from "@/lib/admin/when";
 import { num, solutionLabel } from "@/lib/build/labels";
 import { decideEcoOffer } from "../actions";
 import { ActionButtons } from "../ActionButtons";
+import { getCatalog } from "@/lib/catalog";
 
 // V.casa_admin_ecoval: ofertas ECO por validar (SLA de 5 dias úteis, perito energético) → Atribuir ECO | ECO+ | Rejeitar.
 export default async function Page() {
   await requireAreaAdmin("build");
   const [t, locale, offers] = await Promise.all([getT(), getLocale(), listPendingEcoOffers()]);
+  const cat = await getCatalog();
   return (
     <>
       <h1>{t("admin.build.eco.title")}</h1>
@@ -23,7 +25,7 @@ export default async function Page() {
             <div className="panel" key={o.id} data-testid="eco-offer" data-ref={o.ref}>
               <h2>{o.ref} · {o.builder}</h2>
               <p className="meta">
-                {t("admin.build.eco.meta", { solution: solutionLabel(t, o.solution), typologies: o.typologies, price: num(o.price_m2_cents, locale) })}
+                {t("admin.build.eco.meta", { solution: solutionLabel(cat, o.solution), typologies: o.typologies, price: num(o.price_m2_cents, locale) })}
                 {" · "}{t(o.has_precert ? "admin.build.eco.precert" : "admin.build.eco.noPrecert")}
               </p>
               <p><span className={`bd ${sla.overdue ? "warn" : ""}`}>

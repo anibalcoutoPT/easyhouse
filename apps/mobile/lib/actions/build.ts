@@ -1,4 +1,4 @@
-import { BUDGET_RANGES, type Typology } from "@easyhouse/shared";
+import type { BudgetRange, ReviewScores, Typology } from "@easyhouse/shared";
 import { supabase } from "@/lib/supabase";
 import { errKey } from "@/lib/errors";
 
@@ -13,9 +13,9 @@ const fail = (e: unknown): { ok: false; error: `${string}.${string}` } => ({ ok:
 const done = (error: unknown): ActionResult => (error ? fail(error) : { ok: true });
 
 /** Pedir orçamento (pedidoForm → Enviar pedido). */
-export async function requestQuote(v: { builderId: string; typology: Typology; areaM2: number; solution: string; budget: number }): Promise<ActionResult<{ ref: string }>> {
+export async function requestQuote(v: { builderId: string; typology: Typology; areaM2: number; solution: string; budget: BudgetRange | undefined }): Promise<ActionResult<{ ref: string }>> {
   if (!Number.isInteger(v.areaM2) || v.areaM2 < 20 || v.areaM2 > 400) return { ok: false, error: "build.err.area" };
-  const range = BUDGET_RANGES[v.budget];
+  const range = v.budget; // escalão escolhido da lista "Escalões de orçamento"
   if (!range) return { ok: false, error: "build.err.invalid" };
   const { data, error } = await supabase.rpc("create_build_quote_request", {
     p_builder_id: v.builderId, p_typology: v.typology, p_area_m2: v.areaM2, p_solution: v.solution,
@@ -62,12 +62,12 @@ export async function attachDocument(typeKey: string, fileKey: string, fileName:
 }
 
 /** Avaliar o construtor (avalForm), depois de aceitar o orçamento. */
-export async function submitBuilderReview(v: { requestId: string; quality: number; schedule: number; price: number; communication: number; body: string }): Promise<ActionResult> {
+export async function submitBuilderReview(v: { requestId: string; scores: ReviewScores; body: string }): Promise<ActionResult> {
   const { data: req } = await supabase.from("quote_requests").select("builder_id").eq("id", v.requestId).maybeSingle();
   if (!req) return { ok: false, error: "build.err.notFound" };
   const { error } = await supabase.from("builder_reviews").insert({
     builder_id: req.builder_id, quote_request_id: v.requestId,
-    quality: v.quality, schedule: v.schedule, price: v.price, communication: v.communication,
+    scores: v.scores, // critérios da lista; a BD verifica que são exatamente os ativos
     body: v.body.trim().slice(0, 2000) || null,
   });
   if (error?.code === "23505") return { ok: false, error: "build.err.alreadyReviewed" };

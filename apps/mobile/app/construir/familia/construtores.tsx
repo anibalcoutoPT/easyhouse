@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { BUDGET_RANGES, TYPOLOGIES, type Typology } from "@easyhouse/shared";
+import { budgetRanges, type Typology } from "@easyhouse/shared";
 import { useI18n } from "@/lib/i18n";
 import { useLoad } from "@/lib/live";
 import { getBuildCatalog, getMyFamily, listBuilderProfiles, type BuilderProfile } from "@/lib/data/build";
@@ -11,6 +11,7 @@ import { Sheet } from "@/components/Sheet";
 import { Select } from "@/components/Select";
 import { BuilderBadges, BuilderCard, BuilderStars } from "@/components/build/bits";
 import { Button, Check, Chip, Field, H1, H2, KV, Loading, Note, Panel, Row, Screen, T, useToast } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/familia/construtores — V.casa_familia_explorar: filtros (distrito, solução, ordenação, só ECO),
 // comparar até 4, pedir opinião à mediadora, perfil (portefólio, avaliações) e pedir orçamento (pedidoForm).
@@ -25,6 +26,7 @@ const SORTS: Record<Sort, (a: BuilderProfile, b: BuilderProfile) => number> = {
 
 export default function Builders() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const toast = useToast();
   const router = useRouter();
   const sp = useLocalSearchParams<{ dist?: string; eco?: string; sol?: string }>();
@@ -41,7 +43,7 @@ export default function Builders() {
   const [busy, setBusy] = useState(false);
 
   const builders = useMemo(() => data?.builders ?? [], [data]);
-  const districts = data?.catalog.districts ?? [];
+  const districts = cat.districts();
   const base = useMemo(() => builders.filter((b) => (sol === "all" || b.solutions.includes(sol)) && (!eco || b.is_eco)), [builders, sol, eco]);
   const list = useMemo(() => base.filter((b) => dist === "all" || b.district === dist).sort(SORTS[sort]), [base, dist, sort]);
 
@@ -77,7 +79,7 @@ export default function Builders() {
         ))}
       </Row>
       <Select label={t("build.solution")} value={sol} onChange={setSol}
-        options={[{ value: "all", label: t("build.allSolutions") }, ...data.catalog.solutions.map((s) => ({ value: s.key, label: solutionLabel(t, s.key) }))]} />
+        options={[{ value: "all", label: t("build.allSolutions") }, ...data.catalog.solutions.map((s) => ({ value: s.key, label: solutionLabel(cat, s.key) }))]} />
       <Select label={t("build.sort")} value={sort} onChange={setSort}
         options={(Object.keys(SORTS) as Sort[]).map((k) => ({ value: k, label: t(`build.sort.${k}`) }))} />
       <Check label={t("build.onlyEco")} checked={eco} onChange={setEco} />
@@ -94,7 +96,7 @@ export default function Builders() {
                 { label: t("build.nextStart"), value: fdate(b.next_start_date) },
                 { label: t("build.reliabilityLabel"), value: `${b.reliability_score}/100` },
                 { label: t("build.ongoingWorks"), value: String(b.ongoing_works) },
-                { label: t("build.solutions"), value: solutionsLabel(t, b.solutions) },
+                { label: t("build.solutions"), value: solutionsLabel(cat, b.solutions) },
               ]} />
             </View>
           ))}
@@ -133,15 +135,15 @@ export default function Builders() {
             <H2>{t("build.portfolio")}</H2>
             {current.portfolio.map((w) => (
               <View key={w.id}>
-                <T weight="semibold">{t("build.portfolio.workLabel", { typology: typologyLabel(t, w.typology), area: w.area_m2, year: w.year })}</T>
+                <T weight="semibold">{t("build.portfolio.workLabel", { typology: typologyLabel(cat, w.typology), area: w.area_m2, year: w.year })}</T>
                 <Note>
-                  {solutionLabel(t, w.solution)} · {t("build.portfolio.finalPrice")} {num(w.final_price_m2_cents, locale)} € · {t("build.portfolio.months")} {w.planned_months} / {w.actual_months} {t("build.months")} · {t("build.portfolio.class")} {w.energy_class}
+                  {solutionLabel(cat, w.solution)} · {t("build.portfolio.finalPrice")} {num(w.final_price_m2_cents, locale)} € · {t("build.portfolio.months")} {w.planned_months} / {w.actual_months} {t("build.months")} · {t("build.portfolio.class")} {w.energy_class}
                 </Note>
               </View>
             ))}
             <H2>{t("build.reviews")}</H2>
             {current.reviews.length ? current.reviews.map((r) => {
-              const n = Math.round((r.quality + r.schedule + r.price + r.communication) / 4);
+              const n = Math.round(Number(r.stars));
               return (
                 <View key={r.id}>
                   <T><T tone="warn" weight="bold">{"★".repeat(n)}</T> <T weight="bold">{r.author_label ?? t("build.verifiedFamily")}</T>{r.body ? `: ${r.body}` : ""}</T>
@@ -171,26 +173,29 @@ function RequestForm({ builder, mediatorFirst, onClose, onSent }: {
   builder: BuilderProfile; mediatorFirst: string; onClose: () => void; onSent: (ref: string) => void;
 }) {
   const { t, locale } = useI18n();
-  const [typology, setTypology] = useState<Typology>("t2");
+  const cat = useCatalog();
+  const typologies = cat.keys("typologies");
+  const ranges = budgetRanges(cat);
+  const [typology, setTypology] = useState<Typology>(typologies.includes("t2") ? "t2" : typologies[0] ?? "");
   const [area, setArea] = useState("110");
   const [solution, setSolution] = useState(builder.solutions[0] ?? "");
-  const [budget, setBudget] = useState("1");
+  const [budget, setBudget] = useState((ranges[1] ?? ranges[0])?.key ?? "");
   const [err, setErr] = useState("");
   const [busy, setBusy] = useState(false);
   return (
     <Sheet open onClose={onClose} title={t("build.requestQuote")}>
       <T tone="mut">{t("build.request.sub", { builder: builder.trading_name, name: mediatorFirst })}</T>
-      <Select label={t("build.request.what")} value={typology} onChange={setTypology} options={TYPOLOGIES.map((k) => ({ value: k, label: typologyLabel(t, k) }))} />
+      <Select label={t("build.request.what")} value={typology} onChange={setTypology} options={typologies.map((k) => ({ value: k, label: typologyLabel(cat, k) }))} />
       <Field label={t("build.request.area")} value={area} onChangeText={setArea} keyboardType="number-pad" />
-      <Select label={t("build.solution")} value={solution} onChange={setSolution} options={builder.solutions.map((s) => ({ value: s, label: solutionLabel(t, s) }))} />
+      <Select label={t("build.solution")} value={solution} onChange={setSolution} options={builder.solutions.map((s) => ({ value: s, label: solutionLabel(cat, s) }))} />
       <Select label={t("build.request.budget")} value={budget} onChange={setBudget}
-        options={BUDGET_RANGES.map((r, i) => ({ value: String(i), label: budgetLabel(t, locale, r.min, r.max) }))} />
+        options={ranges.map((r) => ({ value: r.key, label: budgetLabel(t, locale, r.min, r.max) }))} />
       {err ? <T tone="bad">{err}</T> : null}
       <Button label={t("build.request.send")} busy={busy} onPress={async () => {
         const n = Number(area);
         if (!(n >= 20 && n <= 400)) return setErr(t("build.err.area"));
         setBusy(true);
-        const res = await requestQuote({ builderId: builder.id, typology, areaM2: Math.round(n), solution, budget: Number(budget) });
+        const res = await requestQuote({ builderId: builder.id, typology, areaM2: Math.round(n), solution, budget: ranges.find((r) => r.key === budget) });
         setBusy(false);
         if (!res.ok) return setErr(t(res.error));
         onSent(res.ref);

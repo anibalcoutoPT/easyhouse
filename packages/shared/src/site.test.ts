@@ -23,20 +23,22 @@ test("PIN com 6 dígitos e sem sequências óbvias", () => {
   assert.equal(generatePin(() => zeros[j++]!), "987654");
 });
 
+const CHAPTERS = ["structure", "roof"];
+
 test("leitura de fatura: limpa NIF, completa o total e rejeita capítulos desconhecidos", () => {
   const r = normalizeInvoiceReading({
     supplier: "Betões do Lis", supplier_nif: "500 998 877", date: "2026-11-30",
     net_cents: 10000, vat_cents: 2300, chapter_key: "piscina",
-  });
+  }, CHAPTERS);
   assert.deepEqual(r, {
     supplier: "Betões do Lis", supplier_nif: "500998877", date: "2026-11-30",
     net_cents: 10000, vat_cents: 2300, total_cents: 12300, chapter_key: null,
   });
-  const incoherent = normalizeInvoiceReading({ total_cents: 5000, net_cents: 1000, vat_cents: 1000 });
+  const incoherent = normalizeInvoiceReading({ total_cents: 5000, net_cents: 1000, vat_cents: 1000 }, CHAPTERS);
   assert.equal(incoherent?.net_cents, null);
   assert.equal(incoherent?.total_cents, 5000);
-  assert.equal(normalizeInvoiceReading("texto"), null);
-  assert.equal(normalizeInvoiceReading({ date: "30/11/2026" }), null);
+  assert.equal(normalizeInvoiceReading("texto", CHAPTERS), null);
+  assert.equal(normalizeInvoiceReading({ date: "30/11/2026" }, CHAPTERS), null);
 });
 
 test("CSV para o Excel em PT: ponto e vírgula, vírgula decimal, sem fórmulas", () => {

@@ -48,6 +48,8 @@ export interface PendingInspection {
   id: string;
   requested_at: string;
   visit_due_at: string;
+  /** Pontos a verificar, copiados da lista "Pontos de vistoria" quando a vistoria foi pedida. */
+  checklist_keys: string[];
   project: { id: string; title: string; municipality: string; district: string; contract_value_cents: number; builder: string };
   stage: { id: string; ord: number; name_key: string; pct: number };
 }
@@ -149,19 +151,19 @@ export async function listPendingInspections(): Promise<PendingInspection[]> {
   if (!auth.user) return [];
   const { data } = await supabase
     .from("inspections")
-    .select("id, requested_at, visit_due_at, " +
+    .select("id, requested_at, visit_due_at, checklist_keys, " +
       "project:projects(id, title, municipality, district, contract_value_cents, builder:builders(trading_name)), " +
       "stage:project_stages(id, ord, name_key, pct)")
     .eq("status", "requested")
     .eq("inspector_id", auth.user.id)
     .order("requested_at");
-  type Raw = { id: string; requested_at: string; visit_due_at: string; project: unknown; stage: unknown };
+  type Raw = { id: string; requested_at: string; visit_due_at: string; checklist_keys: string[] | null; project: unknown; stage: unknown };
   return ((data ?? []) as unknown as Raw[]).flatMap((r) => {
     const p = one(r.project as (Omit<PendingInspection["project"], "builder"> & { builder: unknown }) | null);
     const s = one(r.stage as PendingInspection["stage"] | null);
     if (!p || !s) return [];
     const b = one(p.builder as { trading_name: string } | { trading_name: string }[] | null);
-    return [{ id: r.id, requested_at: r.requested_at, visit_due_at: r.visit_due_at, project: { ...p, builder: b?.trading_name ?? "" }, stage: s }];
+    return [{ id: r.id, requested_at: r.requested_at, visit_due_at: r.visit_due_at, checklist_keys: r.checklist_keys ?? [], project: { ...p, builder: b?.trading_name ?? "" }, stage: s }];
   });
 }
 

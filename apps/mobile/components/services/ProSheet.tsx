@@ -11,6 +11,7 @@ import { useMe } from "@/lib/session";
 import { Sheet } from "@/components/Sheet";
 import { Badge, Button, Chip, Field, H2, Item, KV, List, Note, Row, T, useToast } from "@/components/ui";
 import { Avatar, ProBadges } from "./bits";
+import { useCatalog } from "@/lib/catalog";
 
 // Perfil do profissional (proHTML) e formulário de marcação (bookForm) do protótipo, numa folha:
 // a mesma lógica de apps/web/src/components/services/ProModal.tsx. O preço é calculado pela BD (create_booking).
@@ -23,6 +24,7 @@ export function ProSheet({ pro, feePct, prefill, onClose }: {
   onClose: () => void;
 }) {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const me = useMe();
   const router = useRouter();
   const toast = useToast();
@@ -35,7 +37,7 @@ export function ProSheet({ pro, feePct, prefill, onClose }: {
 
   const services = pro.offers.map((o) => ({ key: o.service_key, price: effectivePrice(o.price_cents, pro.price_factor) }));
   const chosen = booking?.kind === "service"
-    ? { label: t(`serv.${booking.serviceKey}`), price: services.find((s) => s.key === booking.serviceKey)?.price ?? 0 }
+    ? { label: cat.label("service_catalog", booking.serviceKey), price: services.find((s) => s.key === booking.serviceKey)?.price ?? 0 }
     : { label: t("services.visit"), price: pro.hourly_rate_cents };
   const base = chosen.price + pro.callout_cents;
   const fee = clientFee(base, feePct);
@@ -76,7 +78,7 @@ export function ProSheet({ pro, feePct, prefill, onClose }: {
         <>
           <Row style={{ flexWrap: "nowrap" }} gap={12}>
             <Avatar name={pro.name} />
-            <T tone="mut" style={{ flex: 1 }}>{t(`profession.${pro.category_key}`)} · {pro.municipality}, {pro.district}</T>
+            <T tone="mut" style={{ flex: 1 }}>{cat.label("service_categories", pro.category_key)} · {pro.municipality}, {pro.district}</T>
           </Row>
           <ProBadges active={pro.status === "active"} urgent={pro.accepts_emergencies} />
           <KV items={[
@@ -89,7 +91,7 @@ export function ProSheet({ pro, feePct, prefill, onClose }: {
             {services.map((s) => (
               <Item key={s.key}>
                 <Row style={{ justifyContent: "space-between" }}>
-                  <T weight="semibold" style={{ flex: 1 }}>{t(`serv.${s.key}`)}</T>
+                  <T weight="semibold" style={{ flex: 1 }}>{cat.label("service_catalog", s.key)}</T>
                   <T weight="bold">{eur(s.price, locale)}</T>
                 </Row>
                 <Button small label={t("services.book")} onPress={() => setBooking({ kind: "service", serviceKey: s.key })} style={{ alignSelf: "flex-start" }} />
@@ -107,7 +109,7 @@ export function ProSheet({ pro, feePct, prefill, onClose }: {
           </Row>
           <H2>{t("services.reviews")}</H2>
           {pro.reviews.length ? pro.reviews.map((r) => {
-            const n = Math.round((r.punctuality + r.quality + r.fair_price + r.cleanliness) / 4);
+            const n = Math.round(Number(r.stars));
             return (
               <View key={r.id} accessible accessibilityLabel={`${t("services.starsAria", { n })}. ${r.author_label ?? t("services.verifiedClient")}: ${r.body}`}>
                 <T><T weight="bold" tone="warn">{"★".repeat(n)}</T> <T weight="bold">{r.author_label ?? t("services.verifiedClient")}</T>: {r.body}</T>

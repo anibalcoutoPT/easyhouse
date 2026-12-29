@@ -1,8 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { validateRegistration, ACCOUNT_TYPES, ACCOUNT_DOCS, ACCOUNT_CHECKLIST, PROFESSIONS } from "./registration.ts";
+import { validateRegistration, ACCOUNT_TYPES, ACCOUNT_CHECKLIST } from "./registration.ts";
 import { TABS } from "./tabs.ts";
+
+// Os distritos vêm da lista importada (catalog.districts()); aqui basta um excerto.
+const DISTRICTS = ["Porto", "Lisboa"];
 
 const base = {
   type: "professional",
@@ -16,7 +19,7 @@ const base = {
 };
 
 test("registo válido normaliza o email e só guarda os campos do tipo", () => {
-  const r = validateRegistration(base);
+  const r = validateRegistration(base, DISTRICTS);
   assert.equal(r.ok, true);
   if (r.ok) {
     assert.equal(r.data.email, "tiago@exemplo.pt");
@@ -26,13 +29,14 @@ test("registo válido normaliza o email e só guarda os campos do tipo", () => {
 
 test("erros pela mesma ordem do protótipo", () => {
   const err = (over: Partial<typeof base>) => {
-    const r = validateRegistration({ ...base, ...over });
+    const r = validateRegistration({ ...base, ...over }, DISTRICTS);
     return r.ok ? null : r.error;
   };
   assert.equal(err({ type: "admin" }), "type");
   assert.equal(err({ name: " " }), "name");
   assert.equal(err({ email: "x@y" }), "email");
   assert.equal(err({ phone: "91234" }), "phone");
+  assert.equal(err({ district: "Atlântida" }), "district");
   assert.equal(err({ password: "curta" }), "password");
   assert.equal(err({ terms: false }), "terms");
   assert.equal(err({ type: "builder", extra: { company: "X" } }), "licence");
@@ -44,10 +48,8 @@ test("todas as chaves de texto do registo e dos separadores existem em pt.json",
   for (const tabs of Object.values(TABS)) for (const t of tabs) keys.push(t.labelKey);
   for (const t of ACCOUNT_TYPES) {
     keys.push(`reg.type.${t}.title`, `reg.type.${t}.desc`, `reg.type.${t}.sla`);
-    for (const d of ACCOUNT_DOCS[t]) keys.push(`reg.doc.${d}`);
     for (const c of ACCOUNT_CHECKLIST[t]) keys.push(`reg.check.${c}`);
   }
-  for (const p of PROFESSIONS) keys.push(`profession.${p}`);
   const missing = keys.filter((k) => !(k in pt));
   assert.deepEqual(missing, []);
 });

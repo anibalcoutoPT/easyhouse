@@ -1,7 +1,8 @@
 "use server";
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { BUDGET_RANGES, QUOTE_LINE_STATES, TYPOLOGIES } from "@easyhouse/shared";
+import { QUOTE_LINE_STATES, budgetRanges, reviewScoresSchema } from "@easyhouse/shared";
+import { getCatalog } from "@/lib/catalog";
 import { createClient } from "@/lib/supabase/server";
 import { getT } from "@/lib/i18n";
 import { getMyFamily } from "@/lib/build/data";
@@ -22,10 +23,10 @@ const revalidateBuild = () => revalidatePath("/construir", "layout");
 
 const requestSchema = z.object({
   builderId: z.string().uuid(),
-  typology: z.enum(TYPOLOGIES),
+  typology: z.string().min(1).max(40), // item ativo da lista "Tipologias" (verificado na BD)
   areaM2: z.coerce.number().int(),
   solution: z.string().max(40),
-  budget: z.coerce.number().int().min(0).max(BUDGET_RANGES.length - 1),
+  budget: z.string().min(1).max(40), // key do escalão (lista "Escalões de orçamento")
 });
 
 /** Pedir orçamento (pedidoForm → Enviar pedido). */
@@ -34,7 +35,9 @@ export async function requestQuote(input: z.input<typeof requestSchema>): Promis
   if (!parsed.success) return { ok: false, error: "build.err.invalid" };
   const v = parsed.data;
   if (v.areaM2 < 20 || v.areaM2 > 400) return { ok: false, error: "build.err.area" };
-  const range = BUDGET_RANGES[v.budget]!;
+  // O pedido guarda os valores do escalão no momento em que é feito.
+  const range = budgetRanges(await getCatalog()).find((r) => r.key === v.budget);
+  if (!range) return { ok: false, error: "build.err.invalid" };
   const supabase = await createClient();
   const { data, error } = await supabase.rpc("create_build_quote_request", {
     p_builder_id: v.builderId,
@@ -232,10 +235,7 @@ export async function submitEcoOffer(input: z.input<typeof ecoSchema>): Promise<
 
 const reviewSchema = z.object({
   requestId: z.string().uuid(),
-  quality: z.number().int().min(1).max(5),
-  schedule: z.number().int().min(1).max(5),
-  price: z.number().int().min(1).max(5),
-  communication: z.number().int().min(1).max(5),
+  scores: reviewScoresSchema, // critérios da lista "Critérios de avaliação do construtor"
   body: z.string().max(2000).default(""),
 });
 
@@ -251,10 +251,7 @@ export async function submitBuilderReview(input: z.input<typeof reviewSchema>): 
   const { error } = await supabase.from("builder_reviews").insert({
     builder_id: req.builder_id,
     quote_request_id: v.requestId,
-    quality: v.quality,
-    schedule: v.schedule,
-    price: v.price,
-    communication: v.communication,
+    scores: v.scores,
     body: v.body.trim() || null,
   });
   if (error) return { ok: false, error: error.code === "23505" ? "build.err.alreadyReviewed" : errKey(error) };

@@ -1,4 +1,4 @@
-import { PRICE_FACTORS, type BookingStatus } from "@easyhouse/shared";
+import { PRICE_FACTORS, type BookingStatus, type ReviewScores } from "@easyhouse/shared";
 import { supabase } from "@/lib/supabase";
 import { currentUser } from "@/lib/data/me";
 import { getMyProfessional } from "@/lib/data/services";
@@ -56,7 +56,7 @@ export async function reportProblem(bookingId: string, type: "contact" | "guaran
 
 /** Publicar avaliação (sAval). */
 export async function submitReview(v: {
-  bookingId: string; punctuality: number; quality: number; fairPrice: number; cleanliness: number; body: string;
+  bookingId: string; scores: ReviewScores; body: string;
 }): Promise<ActionResult> {
   const me = await currentUser();
   if (!me) return { ok: false, error: "services.err.invalid" };
@@ -66,10 +66,7 @@ export async function submitReview(v: {
     booking_id: v.bookingId,
     client_id: me.id,
     professional_id: b.professional_id,
-    punctuality: v.punctuality,
-    quality: v.quality,
-    fair_price: v.fairPrice,
-    cleanliness: v.cleanliness,
+    scores: v.scores, // critérios da lista; a BD verifica que são exatamente os ativos
     body: v.body.trim().slice(0, 2000),
   });
   return error ? fail(error) : { ok: true };

@@ -1,6 +1,7 @@
 "use client";
 import { useState, useTransition } from "react";
 import { useT } from "@/lib/i18n-client";
+import { useCatalog } from "@/lib/catalog-client";
 import { useToast } from "@/components/ui/Toast";
 import { chooseProposal, createQuoteRequest } from "@/app/servicos/actions";
 
@@ -9,7 +10,8 @@ export function NewQuoteForm({ categories }: { categories: string[] }) {
   const t = useT();
   const toast = useToast();
   const [title, setTitle] = useState("");
-  const [cat, setCat] = useState("painter");
+  const cat = useCatalog();
+  const [category, setCategory] = useState(categories.includes("painter") ? "painter" : categories[0] ?? "");
   const [desc, setDesc] = useState("");
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -21,7 +23,7 @@ export function NewQuoteForm({ categories }: { categories: string[] }) {
         setError(t("services.err.quoteTitle"));
         return;
       }
-      const res = await createQuoteRequest(title, cat, desc);
+      const res = await createQuoteRequest(title, category, desc);
       if (!res.ok) {
         setError(t(res.error as `${string}.${string}`));
         return;
@@ -41,8 +43,8 @@ export function NewQuoteForm({ categories }: { categories: string[] }) {
         </label>
         <label className="f">
           {t("services.category")}
-          <select value={cat} onChange={(e) => setCat(e.target.value)}>
-            {categories.map((c) => <option key={c} value={c}>{t(`profession.${c}`)}</option>)}
+          <select value={category} onChange={(e) => setCategory(e.target.value)}>
+            {categories.map((c) => <option key={c} value={c}>{cat.label("service_categories", c)}</option>)}
           </select>
         </label>
       </div>

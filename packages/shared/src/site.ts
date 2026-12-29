@@ -5,24 +5,15 @@ import { z } from "zod";
 export type WorkLight = "green" | "yellow" | "red";
 export type EntryKind = "photo" | "missing_material" | "problem";
 export type EntryStatus = "new" | "seen" | "resolved";
-export type ExpenseKind = "material" | "labour" | "subcontract" | "equipment" | "other";
+/** Key de um item da lista "Categorias de custo" (cost_categories). */
+export type ExpenseKind = string;
 export type ChangeOrderStatus = "draft" | "sent" | "approved" | "refused";
 export type SubscriptionStatus = "trial" | "active" | "past_due" | "canceled";
 
-export const EXPENSE_KINDS: readonly ExpenseKind[] = ["material", "labour", "subcontract", "equipment", "other"];
 export const ENTRY_KINDS: readonly EntryKind[] = ["photo", "missing_material", "problem"];
 
-/** Os 20 capítulos do orçamento (quote_chapters), pela ordem da BD. Textos em build.chapter.<key>. */
-export const CHAPTER_KEYS = [
-  "design", "licensing", "site_safety", "earthworks", "foundations", "structure", "roof", "exterior_walls",
-  "interior_walls", "transport", "windows", "electrical", "plumbing_gas", "heating_heat_pump", "renewables",
-  "finishes", "kitchen_bathrooms", "landscaping", "utility_connections", "certification",
-] as const;
-export type ChapterKey = (typeof CHAPTER_KEYS)[number];
-
-export function isChapterKey(v: unknown): v is ChapterKey {
-  return typeof v === "string" && (CHAPTER_KEYS as readonly string[]).includes(v);
-}
+/** Key de um capítulo (lista "Capítulos do caderno de encargos", quote_chapters). */
+export type ChapterKey = string;
 
 /** Semáforo (igual a public.work_light): verde no prazo e desvio < 5 %; amarelo atraso ≤ 7 dias ou desvio ≤ 15 %. */
 export function workLight(delayDays: number, deviationPct: number): WorkLight {
@@ -73,17 +64,18 @@ export const invoiceReadingSchema = z.object({
   net_cents: cents.nullable(),
   vat_cents: cents.nullable(),
   total_cents: cents.nullable(),
-  chapter_key: z.enum(CHAPTER_KEYS).nullable(),
+  chapter_key: z.string().nullable(),
 });
 export type InvoiceReading = z.infer<typeof invoiceReadingSchema>;
 
 /** Limpa o que vem do modelo: NIF com espaços, total em falta, IVA incoerente. */
-export function normalizeInvoiceReading(raw: unknown): InvoiceReading | null {
+/** `chapterKeys`: capítulos ativos (lista quote_chapters); um capítulo desconhecido fica nulo. */
+export function normalizeInvoiceReading(raw: unknown, chapterKeys: readonly string[]): InvoiceReading | null {
   if (!raw || typeof raw !== "object") return null;
   const r = { ...(raw as Record<string, unknown>) };
   if (typeof r.supplier_nif === "string") r.supplier_nif = r.supplier_nif.replace(/\D/g, "") || null;
   if (typeof r.supplier_nif === "string" && !/^\d{9}$/.test(r.supplier_nif)) r.supplier_nif = null;
-  if (!isChapterKey(r.chapter_key)) r.chapter_key = null;
+  if (typeof r.chapter_key !== "string" || !chapterKeys.includes(r.chapter_key)) r.chapter_key = null;
   for (const k of ["net_cents", "vat_cents", "total_cents"] as const) {
     const v = r[k];
     r[k] = typeof v === "number" && Number.isFinite(v) && v >= 0 ? Math.round(v) : null;

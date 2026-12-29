@@ -10,10 +10,12 @@ import { Avatar, Panel } from "@/components/ui/Form";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { Icon } from "@/components/ui/Icon";
 import { CallButton, TaskList } from "./HomeActions";
+import { getCatalog } from "@/lib/catalog";
 
 // /construir/familia/inicio — V.casa_familia_inicio
 export default async function Page() {
   const [t, locale, family] = await Promise.all([getT(), getLocale(), getMyFamily()]);
+  const cat = await getCatalog();
   if (!family) return <EmptyState icon="home" title={t("build.noFamily")} body={t("build.noFamilyBody")} />;
   const { tasks, appointments, project, unreadMessages } = await getFamilyHome(family.id);
   const mediatorName = family.mediator?.name ?? "";
@@ -47,7 +49,7 @@ export default async function Page() {
         <Hero
           kicker={t("build.home.kicker", { place })}
           title={current
-            ? t("build.home.title", { done, next: t(`build.stage.${current.name_key}`).toLocaleLowerCase(locale === "en" ? "en-GB" : "pt-PT") })
+            ? t("build.home.title", { done, next: cat.label("cg_stages", current.name_key).toLocaleLowerCase(locale === "en" ? "en-GB" : "pt-PT") })
             : t("build.home.titleKeys", { done })}
           sub={t("build.home.sub", { house: project.title, builder: project.builder?.trading_name ?? "" })}
           picture={<HouseSvg done={done} label={t("house.aria", { done })} />}

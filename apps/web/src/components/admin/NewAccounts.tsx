@@ -1,12 +1,13 @@
 "use client";
 import { useMemo, useState, useTransition } from "react";
-import { ACCOUNT_CHECKLIST, ACCOUNT_DOCS, AREA_ROLES, REJECT_REASONS, type AccountRequestStatus, type Area, type RejectReason } from "@easyhouse/shared";
+import { ACCOUNT_CHECKLIST, AREA_ROLES, requiredDocs, type AccountRequestStatus, type Area, type Catalog, type RejectReason } from "@easyhouse/shared";
 import { useLocale, useT } from "@/lib/i18n-client";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { Avatar } from "@/components/ui/Form";
 import { decideAccount } from "@/app/admin/actions";
 import type { AdminAccountRequest } from "@/lib/admin/data";
+import { useCatalog } from "@/lib/catalog-client";
 
 // V.casa_admin_registos / V.serv_admin_registos: números, filtros, cartão de cada pedido (dados, documentos,
 // checklist RCHK, papel a atribuir, Aprovar | Pedir informação | Recusar), tabela das decididas e registo.
@@ -18,12 +19,12 @@ function ddmmyyyy(iso: string | null, locale: string) {
 }
 
 /** r.ex do protótipo: os campos que o tipo de conta preencheu no registo. */
-function extraRows(r: AdminAccountRequest, t: T): [string, string][] {
+function extraRows(r: AdminAccountRequest, t: T, cat: Catalog): [string, string][] {
   const d = r.data;
   const rows: [string, string | undefined][] = [
     [t("reg.f.company"), d.company],
     [t(r.requested_type === "builder" ? "reg.f.companyNif" : "reg.f.nif"), d.nif],
-    [t("reg.f.profession"), d.profession ? t(`profession.${d.profession}`) : undefined],
+    [t("reg.f.profession"), d.profession ? cat.label("service_categories", d.profession) : undefined],
     [t("reg.f.years"), d.years],
     [t("admin.reg.activity"), d.activity && r.requested_type === "professional" ? t(d.activity === "yes" ? "admin.yes" : "admin.no") : undefined],
     [t("reg.f.licence"), d.licence],
@@ -37,6 +38,7 @@ function extraRows(r: AdminAccountRequest, t: T): [string, string][] {
 
 export function NewAccounts({ area, requests }: { area: Area; requests: AdminAccountRequest[] }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const [filter, setFilter] = useState<AccountRequestStatus>("pending");
   const n = (s: AccountRequestStatus) => requests.filter((r) => r.status === s).length;
@@ -87,7 +89,7 @@ export function NewAccounts({ area, requests }: { area: Area; requests: AdminAcc
                     {r.status === "approved" ? (
                       <><span className="bd ver">{t("admin.reg.approved")}</span>{r.granted_role && r.granted_role !== r.requested_role ? <span className="meta"> {roleLabel(r.granted_role)}</span> : null}</>
                     ) : (
-                      <><span className="bd bad">{t("admin.reg.rejected")}</span> <span className="meta">{rejectText(r, t)}</span></>
+                      <><span className="bd bad">{t("admin.reg.rejected")}</span> <span className="meta">{rejectText(r, cat)}</span></>
                     )}
                   </td>
                   <td>{r.decidedBy ?? (r.status === "approved" ? t("admin.reg.auto") : "")}</td>
@@ -120,13 +122,14 @@ export function NewAccounts({ area, requests }: { area: Area; requests: AdminAcc
   );
 }
 
-function rejectText(r: AdminAccountRequest, t: T) {
-  const reason = r.reject_reason_key ? t(`admin.reject.${r.reject_reason_key}`) : "";
+function rejectText(r: AdminAccountRequest, cat: Catalog) {
+  const reason = r.reject_reason_key ? cat.label("account_reject_reasons", r.reject_reason_key) : "";
   return [reason, r.reject_reason].filter(Boolean).join(". ");
 }
 
 function AccountCard({ r, area }: { r: AdminAccountRequest; area: Area }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const toast = useToast();
   const [pending, start] = useTransition();
@@ -136,9 +139,9 @@ function AccountCard({ r, area }: { r: AdminAccountRequest; area: Area }) {
   const [error, setError] = useState("");
   const [modal, setModal] = useState<"info" | "reject" | null>(null);
   const [message, setMessage] = useState("");
-  const [reason, setReason] = useState<RejectReason>(REJECT_REASONS[0]);
+  const [reason, setReason] = useState<RejectReason>(cat.keys("account_reject_reasons")[0] ?? "");
   const [note, setNote] = useState("");
-  const missing = ACCOUNT_DOCS[r.requested_type].filter((d) => !r.docs.some((x) => x.doc_type === d));
+  const missing = requiredDocs(cat, r.requested_type).filter((d) => !r.docs.some((x) => x.doc_type === d));
   const slaKey = `reg.type.${r.requested_type}.sla` as const;
   const ids = { title: `reg-${r.id}-t`, info: `reg-${r.id}-info`, reject: `reg-${r.id}-rej` };
 
@@ -157,7 +160,7 @@ function AccountCard({ r, area }: { r: AdminAccountRequest; area: Area }) {
   };
   const openInfo = () => {
     setMessage(missing.length
-      ? t("admin.reg.info.missing", { docs: missing.map((d) => t(`reg.doc.${d}`)).join(", ") })
+      ? t("admin.reg.info.missing", { docs: missing.map((d) => cat.label("document_types", d)).join(", ") })
       : t("admin.reg.info.default"));
     setError("");
     setModal("info");
@@ -186,7 +189,7 @@ function AccountCard({ r, area }: { r: AdminAccountRequest; area: Area }) {
               <tr><th>{t("reg.f.email")}</th><td>{r.email}</td></tr>
               {r.phone && <tr><th>{t("reg.f.phone")}</th><td>{r.phone}</td></tr>}
               {r.district && <tr><th>{t("reg.f.district")}</th><td>{r.district}</td></tr>}
-              {extraRows(r, t).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}
+              {extraRows(r, t, cat).map(([k, v]) => <tr key={k}><th>{k}</th><td>{v}</td></tr>)}
             </tbody>
           </table>
           <h3 style={{ marginTop: 14 }}>{t("admin.reg.documents")}</h3>
@@ -194,13 +197,13 @@ function AccountCard({ r, area }: { r: AdminAccountRequest; area: Area }) {
             <div className="list">
               {r.docs.map((d) => (
                 <div className="item" key={d.id}>
-                  <span className="tx">{t(`reg.doc.${d.doc_type}`)}<br /><span className="meta">{d.file_name}</span></span>
+                  <span className="tx">{cat.label("document_types", d.doc_type)}<br /><span className="meta">{d.file_name}</span></span>
                   {d.url ? <a className="btn ghost" href={d.url} target="_blank" rel="noopener noreferrer">{t("admin.reg.open")}</a> : null}
                 </div>
               ))}
               {missing.map((d) => (
                 <div className="item" key={d}>
-                  <span className="tx">{t(`reg.doc.${d}`)}<br /><span className="meta">{t("status.missing")}</span></span>
+                  <span className="tx">{cat.label("document_types", d)}<br /><span className="meta">{t("status.missing")}</span></span>
                   <span className="bd bad">{t("status.missing")}</span>
                 </div>
               ))}
@@ -256,7 +259,7 @@ function AccountCard({ r, area }: { r: AdminAccountRequest; area: Area }) {
         <p className="sub">{t("admin.reg.reject.sub", { name: r.name })}</p>
         <label className="f">{t("admin.reg.reason")}
           <select value={reason} onChange={(e) => setReason(e.target.value as RejectReason)}>
-            {REJECT_REASONS.map((k) => <option key={k} value={k}>{t(`admin.reject.${k}`)}</option>)}
+            {cat.keys("account_reject_reasons").map((k) => <option key={k} value={k}>{cat.label("account_reject_reasons", k)}</option>)}
           </select>
         </label>
         <label className="f" style={{ marginTop: 10 }}>{t("admin.reg.note")}<textarea value={note} onChange={(e) => setNote(e.target.value)} /></label>

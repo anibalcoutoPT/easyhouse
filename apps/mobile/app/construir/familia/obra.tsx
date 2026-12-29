@@ -13,11 +13,13 @@ import { HouseSvg, stagesDone } from "@/components/drawings/HouseSvg";
 import { StageTrack } from "@/components/build/bits";
 import { SosButton } from "@/components/build/FamilyActions";
 import { Badge, Button, Empty, H1, Loading, Note, Panel, Row, Screen, Stats, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/familia/obra — V.casa_familia_obra: casa grande, as 7 etapas, dinheiro da obra (caução simulada),
 // relatórios da fiscal, SOS Obra e Falar com a mediadora.
 export default function Works() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const router = useRouter();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
@@ -57,7 +59,7 @@ export default function Works() {
         {reports.length ? reports.map((r) => (
           <View key={r.id} style={{ gap: 2, marginBottom: 8 }}>
             <Row gap={6}>
-              <T weight="bold">{t(`build.stage.${r.stage_key}`)}</T>
+              <T weight="bold">{cat.label("cg_stages", r.stage_key)}</T>
               <Note>{fdate(r.decided_at)} · {r.inspector_name}</Note>
               {r.status === "corrections" && <Badge kind="bad" label={t("build.reports.corrections")} />}
             </Row>

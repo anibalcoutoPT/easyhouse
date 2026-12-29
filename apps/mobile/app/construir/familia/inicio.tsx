@@ -11,11 +11,13 @@ import { Journey } from "@/components/build/bits";
 import { CallButton, TaskList } from "@/components/build/FamilyActions";
 import { Avatar } from "@/components/services/bits";
 import { Button, Empty, H1, H2, KV, Loading, Note, Panel, Row, Screen, T } from "@/components/ui";
+import { useCatalog } from "@/lib/catalog";
 
 // /construir/familia/inicio — V.casa_familia_inicio: casa com % construída, mediadora (escrever, marcar
 // chamada), o percurso em 6 fases, próximos passos, agenda e dinheiro da obra.
 export default function FamilyHome() {
   const { t, locale } = useI18n();
+  const cat = useCatalog();
   const c = useColors();
   const router = useRouter();
   const { data, loading, error, reload, refresh, refreshing } = useLoad(async () => {
@@ -38,7 +40,7 @@ export default function FamilyHome() {
       <Note tone="acc">{t("build.home.kicker", { place })}</Note>
       <H1>{project
         ? current
-          ? t("build.home.title", { done, next: t(`build.stage.${current.name_key}`).toLocaleLowerCase(locale === "en" ? "en-GB" : "pt-PT") })
+          ? t("build.home.title", { done, next: cat.label("cg_stages", current.name_key).toLocaleLowerCase(locale === "en" ? "en-GB" : "pt-PT") })
           : t("build.home.titleKeys", { done })
         : t("build.home.titleNoProject", { phase: t(`build.phase.${JOURNEY_PHASES[family.stage] ?? "meet"}`) })}</H1>
       {project && <T tone="mut">{t("build.home.sub", { house: project.title, builder: project.builder?.trading_name ?? "" })}</T>}

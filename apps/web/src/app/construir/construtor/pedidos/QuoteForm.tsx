@@ -6,6 +6,7 @@ import { eur } from "@/lib/build/labels";
 import { Modal } from "@/components/ui/Modal";
 import { useToast } from "@/components/ui/Toast";
 import { submitQuote } from "@/app/construir/actions";
+import { useCatalog } from "@/lib/catalog-client";
 
 // orcForm(p): classificar os 20 capítulos (Incluído / Não incluído / Opcional) com valor, e o prazo.
 // O total mostrado é só uma pré-visualização: a BD volta a calculá-lo.
@@ -15,6 +16,7 @@ export function QuoteForm({ request, chapters, suggestM2Cents }: {
   suggestM2Cents: number;
 }) {
   const t = useT();
+  const cat = useCatalog();
   const locale = useLocale();
   const toast = useToast();
   const [open, setOpen] = useState(false);
@@ -60,7 +62,7 @@ export function QuoteForm({ request, chapters, suggestM2Cents }: {
               </thead>
               <tbody>
                 {rows.map((r, i) => {
-                  const name = t(`build.chapter.${r.key}`);
+                  const name = cat.label("quote_chapters", r.key);
                   return (
                     <tr key={r.key}>
                       <td>{name}</td>

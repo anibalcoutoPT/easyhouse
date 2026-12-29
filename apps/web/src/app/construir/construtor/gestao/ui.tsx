@@ -3,7 +3,8 @@
 import { useState, useTransition } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CHAPTER_KEYS, EXPENSE_KINDS, formatEur, parseEurToCents, type InvoiceReading } from "@easyhouse/shared";
+import { formatEur, parseEurToCents, type InvoiceReading } from "@easyhouse/shared";
+import { useCatalog } from "@/lib/catalog-client";
 import { useLocale, useT } from "@/lib/i18n-client";
 import { createClient } from "@/lib/supabase/client";
 import { useToast } from "@/components/ui/Toast";
@@ -21,6 +22,7 @@ const toEur = (c: number | null | undefined) => (c == null ? "" : (c / 100).toFi
 
 function useAction() {
   const t = useT();
+  const cat = useCatalog();
   const toast = useToast();
   const router = useRouter();
   const [pending, start] = useTransition();
@@ -33,7 +35,7 @@ function useAction() {
     after?.();
     router.refresh();
   });
-  return { pending, error, setError, run, t };
+  return { pending, error, setError, run, t, cat };
 }
 
 async function uploadPhoto(bucket: string, workId: string, file: File): Promise<string | null> {
@@ -60,7 +62,7 @@ export function ExpenseButton({ workId, disabled }: { workId: string; disabled?:
 }
 
 function ExpenseDialog({ workId, onClose }: { workId: string; onClose: () => void }) {
-  const { pending, error, setError, run, t } = useAction();
+  const { pending, error, setError, run, t, cat } = useAction();
   const locale = useLocale();
   const [reading, setReading] = useState(false);
   const [note, setNote] = useState<`${string}.${string}` | null>(null);
@@ -100,7 +102,7 @@ function ExpenseDialog({ workId, onClose }: { workId: string; onClose: () => voi
     if (!totalCents) return setError(t("site.err.value"));
     if (!f.chapter) return setError(t("site.expense.chooseChapter"));
     run(() => createExpense({
-      workId, chapterKey: f.chapter as (typeof CHAPTER_KEYS)[number], kind: f.kind, supplier: f.supplier.trim() || null,
+      workId, chapterKey: f.chapter, kind: f.kind, supplier: f.supplier.trim() || null,
       supplierNif: /^\d{9}$/.test(f.nif) ? f.nif : null, spentOn: /^\d{4}-\d{2}-\d{2}$/.test(f.date) ? f.date : null,
       netCents: f.net ? parseEurToCents(f.net) : null, vatCents: f.vat ? parseEurToCents(f.vat) : null,
       totalCents, receiptPath: path, source: read ? "photo" : "manual",
@@ -123,7 +125,7 @@ function ExpenseDialog({ workId, onClose }: { workId: string; onClose: () => voi
         <label className="f">{t("site.expense.chapter")}
           <select data-testid="expense-chapter" value={f.chapter} onChange={set("chapter")}>
             <option value="">{t("reg.f.choose")}</option>
-            {CHAPTER_KEYS.map((k) => <option key={k} value={k}>{t(`build.chapter.${k}`)}</option>)}
+            {cat.keys("quote_chapters").map((k) => <option key={k} value={k}>{cat.label("quote_chapters", k)}</option>)}
           </select>
         </label>
       </div>
@@ -131,7 +133,7 @@ function ExpenseDialog({ workId, onClose }: { workId: string; onClose: () => voi
         <summary className="meta">{t("site.more")}</summary>
         <div className="row" style={{ alignItems: "end" }}>
           <label className="f">{t("site.expense.kind")}
-            <select value={f.kind} onChange={set("kind")}>{EXPENSE_KINDS.map((k) => <option key={k} value={k}>{t(`site.expenseKind.${k}`)}</option>)}</select>
+            <select value={f.kind} onChange={set("kind")}>{cat.keys("cost_categories").map((k) => <option key={k} value={k}>{cat.label("cost_categories", k)}</option>)}</select>
           </label>
           <label className="f">{t("site.expense.nif")}<input data-testid="expense-nif" value={f.nif} onChange={set("nif")} maxLength={9} inputMode="numeric" /></label>
           <label className="f">{t("site.expense.date")}<input type="date" value={f.date} onChange={set("date")} /></label>
@@ -176,7 +178,7 @@ export function EntryActions({ id, status }: { id: string; status: "new" | "seen
 }
 
 export function TaskForm({ workId, task, disabled }: { workId: string; task: string; disabled?: boolean }) {
-  const { pending, error, run, t } = useAction();
+  const { pending, error, run, t, cat } = useAction();
   const [v, setV] = useState(task);
   return (
     <div className="row" style={{ alignItems: "end" }}>
@@ -227,7 +229,7 @@ export function DiaryForm({ workId, draft, photos, urls, disabled }: {
 // Trabalho a mais
 // ---------------------------------------------------------------------------
 export function ChangeOrderForm({ workId, disabled }: { workId: string; disabled?: boolean }) {
-  const { pending, error, setError, run, t } = useAction();
+  const { pending, error, setError, run, t, cat } = useAction();
   const [f, setF] = useState({ description: "", amount: "", days: "0", chapter: "finishes" });
   const [file, setFile] = useState<File | null>(null);
   const send = () => {
@@ -236,7 +238,7 @@ export function ChangeOrderForm({ workId, disabled }: { workId: string; disabled
     if (!cents) return setError(t("site.err.value"));
     run(async () => {
       const photoPath = file ? await uploadPhoto("fotos-obra", workId, file) : null;
-      return sendChangeOrder({ workId, description: f.description, amountCents: cents, extraDays: Number(f.days) || 0, chapterKey: f.chapter as (typeof CHAPTER_KEYS)[number], photoPath });
+      return sendChangeOrder({ workId, description: f.description, amountCents: cents, extraDays: Number(f.days) || 0, chapterKey: f.chapter, photoPath });
     }, "site.extra.sent", () => { setF({ description: "", amount: "", days: "0", chapter: "finishes" }); setFile(null); });
   };
   return (
@@ -249,7 +251,7 @@ export function ChangeOrderForm({ workId, disabled }: { workId: string; disabled
         <label className="f">{t("site.extra.extraDays")}<input data-testid="co-days" inputMode="numeric" value={f.days} onChange={(e) => setF({ ...f, days: e.target.value.replace(/\D/g, "").slice(0, 3) })} /></label>
         <label className="f">{t("site.expense.chapter")}
           <select value={f.chapter} onChange={(e) => setF({ ...f, chapter: e.target.value })}>
-            {CHAPTER_KEYS.map((k) => <option key={k} value={k}>{t(`build.chapter.${k}`)}</option>)}
+            {cat.keys("quote_chapters").map((k) => <option key={k} value={k}>{cat.label("quote_chapters", k)}</option>)}
           </select>
         </label>
       </div>
@@ -371,7 +373,7 @@ export function CrewManager({ crew, works, teamCode }: {
 // Mais: plano de custos, capítulo da mão de obra, etapas da obra externa, obra ativa
 // ---------------------------------------------------------------------------
 export function BudgetEditor({ workId, lines, disabled }: { workId: string; lines: { chapter_key: string; budget_cents: number }[]; disabled?: boolean }) {
-  const { pending, error, run, t } = useAction();
+  const { pending, error, run, t, cat } = useAction();
   const [v, setV] = useState<Record<string, string>>(Object.fromEntries(lines.map((l) => [l.chapter_key, toEur(l.budget_cents)])));
   return (
     <details className="panel">
@@ -380,10 +382,10 @@ export function BudgetEditor({ workId, lines, disabled }: { workId: string; line
       <div className="list">
         {lines.map((l) => (
           <div className="item" key={l.chapter_key}>
-            <span className="tx">{t(`build.chapter.${l.chapter_key}`)}</span>
+            <span className="tx">{cat.label("quote_chapters", l.chapter_key)}</span>
             <span className="row">
               <input inputMode="decimal" style={{ width: 120 }} value={v[l.chapter_key] ?? ""} disabled={disabled}
-                onChange={(e) => setV({ ...v, [l.chapter_key]: e.target.value })} aria-label={t(`build.chapter.${l.chapter_key}`)} />
+                onChange={(e) => setV({ ...v, [l.chapter_key]: e.target.value })} aria-label={cat.label("quote_chapters", l.chapter_key)} />
               <button className="btn ghost" type="button" disabled={pending || disabled} onClick={() => {
                 const c = parseEurToCents(v[l.chapter_key] ?? "");
                 if (c !== null) run(() => setBudgetLine(workId, l.chapter_key, c), "site.summary.planSaved");
@@ -398,12 +400,12 @@ export function BudgetEditor({ workId, lines, disabled }: { workId: string; line
 }
 
 export function LabourChapter({ workId, value }: { workId: string; value: string }) {
-  const { pending, error, run, t } = useAction();
+  const { pending, error, run, t, cat } = useAction();
   return (
     <label className="f" style={{ maxWidth: 320 }}>
       {t("site.labour.chapter")}
       <select value={value} disabled={pending} onChange={(e) => run(() => setLabourChapter(workId, e.target.value), "site.labour.chapterSaved")}>
-        {CHAPTER_KEYS.map((k) => <option key={k} value={k}>{t(`build.chapter.${k}`)}</option>)}
+        {cat.keys("quote_chapters").map((k) => <option key={k} value={k}>{cat.label("quote_chapters", k)}</option>)}
       </select>
       <span className="err">{error}</span>
     </label>

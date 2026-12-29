@@ -2,14 +2,17 @@
 // A fonte de verdade é a base de dados (RLS + has_role). Isto serve para a interface
 // (mostrar/esconder menus, cadeado na área) e para verificações no servidor.
 
-export type Area = "build" | "services";
+export type Area = "build" | "services" | "work";
 
 export const BUILD_ROLES = ["family", "mediator", "builder", "inspector", "admin", "site_worker"] as const;
 export const SERVICES_ROLES = ["client", "professional", "admin"] as const;
+/** Trabalho: procuro trabalho, por conta própria, empresa. Os administradores são os de Construir e a Direção. */
+export const WORK_ROLES = ["worker", "self_employed", "business"] as const;
 
 export type BuildRole = (typeof BUILD_ROLES)[number];
 export type ServicesRole = (typeof SERVICES_ROLES)[number];
-export type Role = BuildRole | ServicesRole;
+export type WorkRole = (typeof WORK_ROLES)[number];
+export type Role = BuildRole | ServicesRole | WorkRole;
 
 export interface AreaRole {
   area: Area;
