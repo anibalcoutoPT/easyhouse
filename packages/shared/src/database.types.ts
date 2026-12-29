@@ -1888,6 +1888,11 @@ isOneToOne: false
 "can_write_work_folder":
 { Args: { "p_folder": string }; Returns: boolean
                            },
+"catalog_admin_lists":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "area": string,"items": number,"key": string,"kind": string,"name_pt": string,"open_suggestions": number,"sort_order": number
+            }[]
+                           },
 "catalog_count_uses":
 { Args: { "p_list_key": string }; Returns: {
               "key": string,"uses": number
@@ -1918,6 +1923,9 @@ isOneToOne: false
                            },
 "catalog_save_item":
 { Args: { "p_active"?: boolean,"p_extra"?: Json,"p_id": string,"p_labels": Json,"p_list_key": string,"p_parent_id"?: string,"p_reason"?: string,"p_synonyms"?: (string)[] }; Returns: string
+                           },
+"catalog_set_active":
+{ Args: { "p_active": boolean,"p_id": string,"p_reason"?: string }; Returns: undefined
                            },
 "catalog_set_reason":
 { Args: { "p_reason": string }; Returns: undefined
