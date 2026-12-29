@@ -5,6 +5,7 @@
   "notif.workDigest": "आपके लिए {count} नई नौकरियाँ।",
   "notif.workHired": "{company} ने आपको काम पर रखा। पुष्टि करें कि आपने शुरू किया।",
   "notif.workInvite": "{company} ने आपको एक नौकरी के लिए बुलाया।",
+  "notif.workJoinedCrew": "{company} ने आपको साइट टीम में जोड़ा। अब आप Construir खोल सकते हैं।",
   "role.work.business": "कंपनी",
   "role.work.self_employed": "स्व-नियोजित",
   "role.work.worker": "काम की तलाश",

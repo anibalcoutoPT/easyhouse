@@ -48,6 +48,8 @@ async function journey(page: Page, x: Texts, email: string) {
   await expect(page.getByTestId("work-offer").and(page.locator('[data-kind="subcontract"]'))).toHaveCount(0);
 
   await card.click();
+  // A primeira abertura do detalhe compila a rota no modo de desenvolvimento.
+  await expect(page).toHaveURL(/\/trabalho\/procuro\/ofertas\/[0-9a-f-]{36}/, { timeout: 60_000 });
   await expect(page.getByTestId("company-block")).toContainText("508123456");
   await page.getByRole("button", { name: x.interest }).click();
   await expect(page.getByText(x.sent)).toBeVisible();

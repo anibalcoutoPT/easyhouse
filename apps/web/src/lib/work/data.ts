@@ -43,6 +43,13 @@ export const getMyBusinessProfile = cache(async (): Promise<BusinessProfile | nu
   return (data as BusinessProfile | null) ?? null;
 });
 
+/** Validade da verificação (settings.verification_months). */
+export async function verificationMonths(): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.from("settings").select("value").eq("key", "verification_months").maybeSingle();
+  return Number(data?.value ?? 6) || 6;
+}
+
 /** Pode ver subempreitadas: perfil por conta própria verificado e com IMPIC. */
 export async function canSeeSubcontracts(): Promise<boolean> {
   const b = await getMyBusinessProfile();

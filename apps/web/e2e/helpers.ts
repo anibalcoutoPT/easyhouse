@@ -19,7 +19,8 @@ export async function loginAs(browser: Browser, email: string): Promise<Page> {
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Palavra-passe").fill(DEMO_PASSWORD);
   await page.getByRole("button", { name: "Entrar", exact: true }).click();
-  await expect(page).not.toHaveURL(/\/login/);
+  // Em desenvolvimento, a primeira entrada compila a página de destino: dá-lhe tempo.
+  await expect(page).not.toHaveURL(/\/login/, { timeout: 30_000 });
   return page;
 }
 

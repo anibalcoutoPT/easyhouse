@@ -10,6 +10,12 @@ export function CatalogProvider({ snapshot, children }: { snapshot: CatalogSnaps
   return <SnapshotCtx.Provider value={snapshot}>{children}</SnapshotCtx.Provider>;
 }
 
+/** Listas noutra língua (pré-visualização "Assim vê o trabalhador"). */
+export function useCatalogIn(lang: string): Catalog {
+  const snapshot = useContext(SnapshotCtx);
+  return useMemo(() => createCatalog(snapshot, lang), [snapshot, lang]);
+}
+
 /** const cat = useCatalog(); cat.label("service_categories", key) — na língua da interface. */
 export function useCatalog(): Catalog {
   const snapshot = useContext(SnapshotCtx);

@@ -5,6 +5,7 @@
   "notif.workDigest": "{count} нових пропозицій для вас.",
   "notif.workHired": "{company} позначила вас як найнятого. Підтвердіть початок роботи.",
   "notif.workInvite": "{company} запросила вас на пропозицію.",
+  "notif.workJoinedCrew": "{company} додала вас до бригади. Тепер можна відкрити Construir.",
   "role.work.business": "Компанія",
   "role.work.self_employed": "Самозайнятий",
   "role.work.worker": "Шукаю роботу",

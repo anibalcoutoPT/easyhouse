@@ -5,6 +5,7 @@
   "notif.workDigest": "{count} nouvelles offres pour vous.",
   "notif.workHired": "{company} vous a indiqué comme embauché. Confirmez votre début.",
   "notif.workInvite": "{company} vous invite à une offre.",
+  "notif.workJoinedCrew": "{company} vous a ajouté à l'équipe de chantier. Vous pouvez ouvrir Construir.",
   "role.work.business": "Entreprise",
   "role.work.self_employed": "Indépendant",
   "role.work.worker": "Je cherche du travail",

@@ -16,7 +16,12 @@ test("todos os idiomas completos têm as mesmas chaves", () => {
 
 // Os idiomas parciais (área do trabalhador) têm todas as chaves de quem procura trabalho, e nenhuma que o pt.json não tenha.
 const WORKER_PREFIXES = ["work.", "tab.work.worker.", "role.work.", "notif.work", "area.work"];
-const BUSINESS_ONLY = ["notif.workInterest", "notif.workContactShared", "notif.workWithdrawn", "notif.workHireConfirmed"];
+// Avisos e erros que só a empresa vê (a web das empresas e o backoffice são só em pt-PT e en).
+const BUSINESS_ONLY = ["notif.workInterest", "notif.workContactShared", "notif.workWithdrawn", "notif.workHireConfirmed",
+  "work.err.planLimit", "work.err.impicRequired", "work.err.impicKind", "work.err.nifExists", "work.err.salaryRequired",
+  "work.err.priceRequired", "work.err.proOnly", "work.err.alreadyInvited", "work.err.inviteLimit", "work.err.notConfirmed",
+  "work.err.noSiteManagement", "work.err.alreadyCrew", "work.err.hasBuildRole",
+  "work.err.verificationLocked", "work.err.minWageMissing", "work.err.belowMinWage", "work.err.inReview", "work.err.cannotPublish"];
 const isWorkerKey = (k: string) =>
   WORKER_PREFIXES.some((p) => k.startsWith(p)) && !BUSINESS_ONLY.includes(k) &&
   !k.startsWith("work.biz.") && !k.startsWith("work.admin.") && !k.startsWith("work.hire.");

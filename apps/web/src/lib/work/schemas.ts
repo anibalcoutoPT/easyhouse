@@ -28,7 +28,7 @@ export const onboardingSchema = profileSchema.extend({
 
 export function workErrKey(e: { message?: string; code?: string } | null): string {
   const m = e?.message ?? "";
-  const hit = m.match(/(work|catalog|auth)\.err\.[A-Za-z]+/);
+  const hit = m.match(/(work|catalog|auth|plan)\.err\.[A-Za-z]+/);
   if (hit) return hit[0];
   if (e?.code === "42501") return "work.err.forbidden";
   return "work.err.generic";

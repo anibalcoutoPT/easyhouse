@@ -5,6 +5,7 @@
   "notif.workDigest": "{count} oferte noi pentru dvs.",
   "notif.workHired": "{company} v-a marcat ca angajat. Confirmați că ați început.",
   "notif.workInvite": "{company} v-a invitat la o ofertă.",
+  "notif.workJoinedCrew": "{company} v-a adăugat în echipa de șantier. Puteți deschide Construir.",
   "role.work.business": "Firmă",
   "role.work.self_employed": "Independent",
   "role.work.worker": "Caut de lucru",

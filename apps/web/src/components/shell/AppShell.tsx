@@ -56,7 +56,7 @@ export async function AppShell({ area, tabs = [], counts = {}, children }: {
       <div className="col">
         <header className="topbar">
           <Tabs label={t("area.switch")} items={areaItems} />
-          <LanguageSwitcher current={locale} all={area === "work" && role !== "business"} />
+          <LanguageSwitcher current={locale} all={area === "work" && tabs.some((x) => x.href.startsWith("/trabalho/procuro"))} />
           {me.userId && <NotificationsBell userId={me.userId} />}
           <UserMenu name={me.name} email={me.email} subtitle={subtitle} demo={IS_DEMO} />
         </header>

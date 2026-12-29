@@ -1,5 +1,5 @@
 import { notFound, redirect } from "next/navigation";
-import { AREA_SLUG, ROLE_SLUG, firstTabHref, isAreaAdmin, roleIn, tabsFor, type Area } from "@easyhouse/shared";
+import { AREA_SLUG, ROLE_SLUG, firstTabHref, isAreaAdmin, roleIn, tabsFor, type Area, type Role } from "@easyhouse/shared";
 import { getAccess, getLastArea, isAwaitingValidation } from "@/lib/access";
 import { getT } from "@/lib/i18n";
 import { createClient } from "@/lib/supabase/server";
@@ -26,11 +26,13 @@ async function requireMe() {
 }
 
 /** Layout de /construir e /servicos: shell com os separadores do papel do utilizador nesta área. */
-export async function AreaLayout({ area, children }: { area: Area; children: React.ReactNode }) {
+/** `tabsRole`: separadores de outro papel da área (Trabalho: quem tem perfil profissional usa os de "Recrutar"). */
+export async function AreaLayout({ area, tabsRole, children }: { area: Area; tabsRole?: Role; children: React.ReactNode }) {
   const me = await requireMe();
   if (await isAwaitingValidation(me)) redirect("/registo/estado");
   const role = roleIn(me.access, area);
-  const tabs = role && role !== "admin" ? tabsFor(area, role, me.access.isSuperadmin) : [];
+  const tabRole = tabsRole ?? role;
+  const tabs = tabRole && tabRole !== "admin" ? tabsFor(area, tabRole, me.access.isSuperadmin) : [];
   // Contadores (cnt do protótipo) e atualização em tempo real entre os dois lados de cada área:
   // Serviços (cliente e profissional) e Construir (família, mediadora, construtor e fiscal).
   const services = area === "services" && (role === "client" || role === "professional") ? role : null;
