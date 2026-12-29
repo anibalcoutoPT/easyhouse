@@ -30,7 +30,9 @@ export function LiveProvider({ channel, tables, children }: { channel: string | 
 
   useEffect(() => {
     if (!channel || !key) return;
-    let ch = supabase.channel(`live-${channel}`);
+    // Nome único por montagem: o realtime-js devolve o canal que já existe com o mesmo nome; ao voltar a montar
+    // (navegação, Strict Mode, Fast Refresh) esse canal antigo está a ser removido e as alterações deixavam de chegar.
+    let ch = supabase.channel(`live-${channel}-${Math.random().toString(36).slice(2)}`);
     for (const table of key.split(",")) {
       ch = ch.on("postgres_changes", { event: "*", schema: "public", table }, bump);
     }

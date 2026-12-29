@@ -1,6 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { loginAs } from "./helpers";
 
+// Obra da Ana (Casa Garantida, com taxas na caução). A tabela da Receita lista também obras da gestão de obra
+// ainda sem etapas pagas (0 € faturados), por isso lê-se a linha desta obra e não a primeira.
+const ANA_WORK = "T3 LSF ECO, 128 m²";
+
 // Etapa 6 — backoffice de Construir (V.casa_admin_*), a partir do seed (pnpm db:reset):
 //  1. João (admin de Construir) aprova a Construções Vale do Tejo e atribui ECO à oferta E-214 da Casa Passiva
 //     Alentejo; a Ana (família) passa a ver o construtor verificado e o selo ECO.
@@ -63,7 +67,7 @@ test("Inês vê a Receita Construir subir depois de a Sofia aprovar uma etapa", 
   await ines.goto("/admin/direcao/receita-construir");
   await expect(ines.getByTestId("revenue-year")).toContainText("por ano no cenário atual");
   const helena = ines.locator('[data-testid="revenue-mediator"][data-name="Helena Duarte"]');
-  const billedBefore = cents(await ines.getByTestId("revenue-billed").first().textContent());
+  const billedBefore = cents(await ines.getByTestId("revenue-project").filter({ hasText: ANA_WORK }).getByTestId("revenue-billed").textContent());
   const helenaBefore = cents(await helena.getByTestId("revenue-mediator-billed").textContent());
   expect(billedBefore).toBeGreaterThan(0);
   expect(helenaBefore).toBe(billedBefore);
@@ -91,7 +95,7 @@ test("Inês vê a Receita Construir subir depois de a Sofia aprovar uma etapa", 
   // Sobe 1,5 % da etapa paga (e, na entrega das chaves, a segunda metade da mediação: 1 % de 124 000 €)
   const expected = Math.round(stageCents * 0.015) + (stage === 7 ? 124_000 : 0);
   await ines.reload();
-  const billedAfter = cents(await ines.getByTestId("revenue-billed").first().textContent());
+  const billedAfter = cents(await ines.getByTestId("revenue-project").filter({ hasText: ANA_WORK }).getByTestId("revenue-billed").textContent());
   expect(billedAfter - billedBefore).toBe(expected);
   expect(cents(await helena.getByTestId("revenue-mediator-billed").textContent()) - helenaBefore).toBe(expected);
   await expect(ines.getByTestId("revenue-billed-total")).toContainText("Faturado até hoje");

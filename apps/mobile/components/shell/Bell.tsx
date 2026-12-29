@@ -31,7 +31,9 @@ export function Bell({ userId }: { userId: string }) {
   }, []);
 
   useEffect(() => {
-    const ch = supabase.channel(`avisos-${userId}`)
+    // Nome único por montagem: o realtime-js devolve o canal que já existe com o mesmo nome; ao voltar a montar
+    // (navegação, Strict Mode, Fast Refresh) esse canal antigo está a ser removido e as alterações deixavam de chegar.
+    const ch = supabase.channel(`avisos-${userId}-${Math.random().toString(36).slice(2)}`)
       .on("postgres_changes", { event: "*", schema: "public", table: "notifications", filter: `user_id=eq.${userId}` }, load)
       .subscribe();
     let alive = true;
