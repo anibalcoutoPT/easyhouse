@@ -31,6 +31,8 @@ async function approveVisible(sofia: Page, stage: string) {
 }
 
 test("fluxo 4: pedir vistoria, aprovar, pagar a etapa e ver a receita subir", async ({ browser }) => {
+  // O fluxo mais longo da suite (4 contas, duas vistorias): em modo de desenvolvimento passa dos 2 minutos.
+  test.setTimeout(300_000);
   // Direção: receita faturada antes
   const ines = await loginAs(browser, "ines@demo.easyhouse.pt");
   await ines.goto("/admin/direcao/receita-construir");
