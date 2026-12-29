@@ -4,10 +4,12 @@ import { NextResponse, type NextRequest } from "next/server";
 // Renova a sessão Supabase em cada pedido, manda para /login quem não tem sessão e tenta abrir
 // áreas privadas, e guarda a última área visitada (cookie easyhouse-area) para o seletor e o destino
 // depois do login. As permissões finas são verificadas no servidor (layouts) e no RLS.
-const PRIVATE_PREFIXES = ["/admin", "/construir", "/servicos", "/registo/estado"];
+// /trabalho e /trabalho/comecar são públicos (o percurso de quem procura trabalho começa sem conta).
+const PRIVATE_PREFIXES = ["/admin", "/construir", "/servicos", "/registo/estado", "/trabalho/procuro", "/trabalho/recrutar", "/trabalho/empresa"];
 const AREA_COOKIE = "easyhouse-area";
 
-function areaOf(path: string): "build" | "services" | null {
+function areaOf(path: string): "build" | "services" | "work" | null {
+  if (path.startsWith("/trabalho/procuro") || path.startsWith("/trabalho/recrutar")) return "work";
   if (path.startsWith("/construir") || path.startsWith("/admin/construir") || path === "/admin/direcao/receita-construir") return "build";
   if (path.startsWith("/servicos") || path.startsWith("/admin/servicos") || path === "/admin/direcao/receita-servicos") return "services";
   return null;

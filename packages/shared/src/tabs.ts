@@ -17,12 +17,14 @@ export interface TabDef {
   superOnly?: boolean;
 }
 
-export const AREA_SLUG: Record<Area, string> = { build: "construir", services: "servicos" };
+export const AREA_SLUG: Record<Area, string> = { build: "construir", services: "servicos", work: "trabalho" };
 
 /** Segmento da rota de cada papel (o admin vive em /admin/<area>). */
 export const ROLE_SLUG: Record<Area, Partial<Record<Role, string>>> = {
   build: { family: "familia", mediator: "mediadora", builder: "construtor", inspector: "fiscal", site_worker: "equipa" },
   services: { client: "cliente", professional: "profissional" },
+  // Quem procura trabalho e quem trabalha por conta própria usam os mesmos ecrãs (o segundo vê também subempreitadas).
+  work: { worker: "procuro", self_employed: "procuro", business: "recrutar" },
 };
 
 export function roleFromSlug(area: Area, slug: string): Role | null {
@@ -37,6 +39,17 @@ const tab = (area: Area, role: string, id: string, icon: IconName, href?: string
   labelKey: `tab.${area}.${role}.${id}`,
   ...(superOnly ? { superOnly } : {}),
 });
+
+// Trabalho: os separadores de quem procura trabalho (iguais para "por conta própria"; a rota é /trabalho/procuro/...).
+function WORKER_TABS(role: "worker" | "self_employed"): TabDef[] {
+  return [
+    tab("work", role, "ofertas", "search"),
+    tab("work", role, "candidaturas", "inbox"),
+    tab("work", role, "cv", "user"),
+    tab("work", role, "profissional", "key"),
+    tab("work", role, "legal", "shield"),
+  ].map((x) => ({ ...x, labelKey: `tab.work.worker.${x.id}` as const }));
+}
 
 export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
   "build.family": [
@@ -79,6 +92,7 @@ export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
     tab("build", "admin", "moderacao", "star"),
     tab("build", "admin", "metricas", "chart"),
     tab("build", "admin", "listas", "folder"),
+    tab("build", "admin", "trabalho", "users"),
     tab("build", "admin", "receita", "euro", "/admin/direcao/receita-construir", true),
     tab("build", "admin", "acessos", "key", "/admin/acessos", true),
   ],
@@ -94,6 +108,13 @@ export const TABS: Record<`${Area}.${string}`, TabDef[]> = {
     tab("services", "professional", "pedidos", "inbox"),
     tab("services", "professional", "perfil", "user"),
     tab("services", "professional", "ganhos", "euro"),
+  ],
+  "work.worker": WORKER_TABS("worker"),
+  "work.self_employed": WORKER_TABS("self_employed"),
+  "work.business": [
+    tab("work", "business", "ofertas", "inbox"),
+    tab("work", "business", "nova", "doc"),
+    tab("work", "business", "perfil", "shield"),
   ],
   "services.admin": [
     tab("services", "admin", "novas-contas", "users"),
@@ -114,9 +135,10 @@ export function tabsFor(area: Area, role: Role, isSuperadmin: boolean): TabDef[]
 /** Área preferida: a última usada, se tiver acesso; senão Construir; senão Serviços. */
 export function preferredArea(access: Access, lastArea?: string | null): Area | null {
   const has = (a: Area) => access.roles.some((r) => r.area === a);
-  if ((lastArea === "build" || lastArea === "services") && has(lastArea)) return lastArea;
+  if ((lastArea === "build" || lastArea === "services" || lastArea === "work") && has(lastArea)) return lastArea;
   if (has("build")) return "build";
   if (has("services")) return "services";
+  if (has("work")) return "work";
   return null;
 }
 

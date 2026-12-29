@@ -36,6 +36,7 @@ export function LoginPanel({ next, demo }: {
           <span className="meta">{t("login.newBody")}</span>
         </div>
         <Button href="/registo">{t("login.create")}</Button>
+        <Button href="/trabalho" variant="ghost">{t("login.work")}</Button>
       </div>
 
       <h2>{t("auth.title")}</h2>

@@ -7,7 +7,7 @@ import { AppShell } from "./AppShell";
 import { NoAccess } from "./NoAccess";
 import { SoonPage } from "./SoonPage";
 import { LiveRefresh } from "@/components/services/LiveRefresh";
-import { BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES } from "@/lib/live-tables";
+import { BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES, WORK_LIVE_TABLES } from "@/lib/live-tables";
 import { servicesCounts } from "@/lib/services/data";
 import { buildCounts } from "@/lib/build/data";
 import { buildAdminCounts } from "@/lib/admin/build";
@@ -36,17 +36,18 @@ export async function AreaLayout({ area, children }: { area: Area; children: Rea
   const services = area === "services" && (role === "client" || role === "professional") ? role : null;
   const build = area === "build" && (role === "family" || role === "builder" || role === "mediator" || role === "inspector") ? role : null;
   const counts = services ? await servicesCounts(services) : build ? await buildCounts(build) : {};
-  const live = services ?? build;
+  const work = area === "work" ? roleIn(me.access, "work") : null;
+  const live = services ?? build ?? work;
   return (
     <AppShell area={area} tabs={tabs} counts={counts}>
-      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES[build] : SERVICES_LIVE_TABLES} />}
+      {live && <LiveRefresh channel={`${live}-${me.userId}`} tables={build ? BUILD_LIVE_TABLES[build] : work ? WORK_LIVE_TABLES : SERVICES_LIVE_TABLES} />}
       {children}
     </AppShell>
   );
 }
 
 /** /construir e /servicos: vai para o primeiro separador do papel, ou mostra o ecrã "sem acesso". */
-export async function AreaIndex({ area }: { area: Area }) {
+export async function AreaIndex({ area }: { area: Exclude<Area, "work"> }) {
   const me = await requireMe();
   const href = firstTabHref(me.access, area);
   if (href) redirect(href);

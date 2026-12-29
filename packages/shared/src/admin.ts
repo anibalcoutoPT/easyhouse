@@ -14,6 +14,7 @@ export const PRO_VERIFY_CHECKLIST = ["identity", "tax_activity", "liability_insu
 export const AREA_ROLES: Record<Area, readonly Role[]> = {
   build: ["family", "mediator", "builder", "inspector", "admin"],
   services: ["client", "professional", "admin"],
+  work: ["worker", "self_employed", "business"],
 };
 
 /** Hipóteses mensais da Receita Serviços (settings.services_revenue). */

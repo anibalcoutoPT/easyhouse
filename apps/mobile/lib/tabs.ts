@@ -11,6 +11,8 @@ const APP_TABS: Partial<Record<`${Area}.${Role}`, readonly string[]>> = {
   "build.inspector": ["vistorias", "relatorios", "obras"],
   "services.client": ["procurar", "urgencia", "servicos", "orcamentos", "manutencao"],
   "services.professional": ["agenda", "pedidos", "perfil", "ganhos"],
+  "work.worker": ["ofertas", "candidaturas", "cv", "legal"],
+  "work.self_employed": ["ofertas", "candidaturas", "cv", "legal"],
 };
 
 /** Quantos separadores cabem na barra inferior; os restantes vão para "Mais". */
@@ -26,6 +28,7 @@ export function appTabs(access: Access, area: Area): TabDef[] {
 export function areaFromSlug(slug: string | undefined): Area | null {
   if (slug === AREA_SLUG.build) return "build";
   if (slug === AREA_SLUG.services) return "services";
+  if (slug === AREA_SLUG.work) return "work";
   return null;
 }
 

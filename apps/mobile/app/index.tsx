@@ -66,6 +66,9 @@ export default function Login() {
       <Pressable testID="crew-entry" style={[s.crew, { borderColor: c.ink }]} onPress={() => router.push("/equipa" as Href)} accessibilityRole="button">
         <Text style={[s.crewText, { color: c.ink }]}>{t("crew.login.entry")}</Text>
       </Pressable>
+      <Pressable testID="work-entry" style={[s.crew, { borderColor: c.ink }]} onPress={() => router.push("/trabalho" as Href)} accessibilityRole="button">
+        <Text style={[s.crewText, { color: c.ink }]}>{t("login.work")}</Text>
+      </Pressable>
       <View style={[s.new, { borderColor: c.line, backgroundColor: c.pan }]}>
         <Text style={[s.newTitle, { color: c.ink }]}>{t("login.new")}</Text>
         <Text style={{ color: c.mut, fontFamily: FONT.regular }}>{t("login.newBody")}</Text>

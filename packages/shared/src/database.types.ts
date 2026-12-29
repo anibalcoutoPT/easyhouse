@@ -2075,14 +2075,14 @@ isOneToOne: false
                   ]
                 },"worker_profiles": {
                   Row: {
-                    "about": string | null,"available_from": string | null,"consent_at": string,"created_at": string,"display_name": string,"driving_licence": string,"languages": (string)[],"last_active_at": string,"safety_training": boolean,"safety_training_file": string | null,"updated_at": string,"user_id": string,"visible": boolean,"whole_district_id": string | null
+                    "about": string | null,"available_from": string | null,"consent_at": string,"created_at": string,"display_name": string,"driving_licence": string,"languages": (string)[],"last_active_at": string,"last_digest_at": string | null,"safety_training": boolean,"safety_training_file": string | null,"updated_at": string,"user_id": string,"visible": boolean,"whole_district_id": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "about"?: string | null,"available_from"?: string | null,"consent_at": string,"created_at"?: string,"display_name": string,"driving_licence"?: string,"languages"?: (string)[],"last_active_at"?: string,"safety_training"?: boolean,"safety_training_file"?: string | null,"updated_at"?: string,"user_id": string,"visible"?: boolean,"whole_district_id"?: string | null
+                    "about"?: string | null,"available_from"?: string | null,"consent_at": string,"created_at"?: string,"display_name": string,"driving_licence"?: string,"languages"?: (string)[],"last_active_at"?: string,"last_digest_at"?: string | null,"safety_training"?: boolean,"safety_training_file"?: string | null,"updated_at"?: string,"user_id": string,"visible"?: boolean,"whole_district_id"?: string | null
                   }
                   Update: {
-                    "about"?: string | null,"available_from"?: string | null,"consent_at"?: string,"created_at"?: string,"display_name"?: string,"driving_licence"?: string,"languages"?: (string)[],"last_active_at"?: string,"safety_training"?: boolean,"safety_training_file"?: string | null,"updated_at"?: string,"user_id"?: string,"visible"?: boolean,"whole_district_id"?: string | null
+                    "about"?: string | null,"available_from"?: string | null,"consent_at"?: string,"created_at"?: string,"display_name"?: string,"driving_licence"?: string,"languages"?: (string)[],"last_active_at"?: string,"last_digest_at"?: string | null,"safety_training"?: boolean,"safety_training_file"?: string | null,"updated_at"?: string,"user_id"?: string,"visible"?: boolean,"whole_district_id"?: string | null
                   }
                   Relationships: [
                     {
@@ -2593,6 +2593,9 @@ isOneToOne: false
               "actual_cents": number,"chapter_key": string
             }[]
                            },
+"work_answer_contact":
+{ Args: { "p_accept": boolean,"p_phone"?: string,"p_response_id": string }; Returns: undefined
+                           },
 "work_banned_terms":
 { Args: { "p_text": string }; Returns: (string)[]
                            },
@@ -2601,11 +2604,23 @@ isOneToOne: false
               "actual_cents": number,"budget_cents": number,"chapter_key": string,"deviation_pct": number
             }[]
                            },
+"work_confirm_hired":
+{ Args: { "p_response_id": string }; Returns: undefined
+                           },
+"work_daily_digest":
+{ Args: Record<PropertyKey, never>; Returns: number
+                           },
 "work_delay_days":
 { Args: { "p_work_id": string }; Returns: number
                            },
+"work_delete_my_data":
+{ Args: Record<PropertyKey, never>; Returns: (string)[]
+                           },
 "work_deviation_pct":
 { Args: { "p_work_id": string }; Returns: number
+                           },
+"work_express_interest":
+{ Args: { "p_offer_id": string }; Returns: string
                            },
 "work_light":
 { Args: { "p_delay_days": number,"p_deviation_pct": number }; Returns: string
@@ -2620,11 +2635,41 @@ isOneToOne: false
               "contract_cents": number,"received_cents": number,"spent_cents": number,"to_receive_cents": number
             }[]
                            },
+"work_my_data":
+{ Args: Record<PropertyKey, never>; Returns: Json
+                           },
+"work_my_responses":
+{ Args: Record<PropertyKey, never>; Returns: {
+              "business_id": string,"business_kind": string,"business_name": string,"business_nif": string,"business_valid": boolean,"concelho_id": string,"concelho_name": string,"contract_type": string,"district_name": string,"duration_months": number,"id": string,"impic_kind": string,"impic_number": string,"include_keys": (string)[],"kind": string,"matches": boolean,"my_contact_shared_at": string,"my_hired_at": string,"my_hired_confirmed_at": string,"my_origin": string,"my_response_at": string,"my_response_id": string,"my_response_status": string,"notes": string,"price_mode": string,"price_value_cents": number,"published_at": string,"requirements": Json,"salary_max_cents": number,"salary_min_cents": number,"schedule": string,"start_date": string,"status": string,"trade_keys": (string)[],"vacancies": number,"verified_at": string
+            }[]
+                           },
+"work_offer_detail":
+{ Args: { "p_offer_id": string }; Returns: {
+              "business_id": string,"business_kind": string,"business_name": string,"business_nif": string,"business_valid": boolean,"concelho_id": string,"concelho_name": string,"contract_type": string,"district_name": string,"duration_months": number,"id": string,"impic_kind": string,"impic_number": string,"include_keys": (string)[],"kind": string,"matches": boolean,"my_contact_shared_at": string,"my_hired_at": string,"my_hired_confirmed_at": string,"my_origin": string,"my_response_at": string,"my_response_id": string,"my_response_status": string,"notes": string,"price_mode": string,"price_value_cents": number,"published_at": string,"requirements": Json,"salary_max_cents": number,"salary_min_cents": number,"schedule": string,"start_date": string,"status": string,"trade_keys": (string)[],"vacancies": number,"verified_at": string
+            }[]
+                           },
+"work_offer_rows":
+{ Args: { "p_user": string }; Returns: {
+              "business_id": string,"business_kind": string,"business_name": string,"business_nif": string,"business_valid": boolean,"concelho_id": string,"concelho_name": string,"contract_type": string,"district_name": string,"duration_months": number,"id": string,"impic_kind": string,"impic_number": string,"include_keys": (string)[],"kind": string,"matches": boolean,"my_contact_shared_at": string,"my_hired_at": string,"my_hired_confirmed_at": string,"my_origin": string,"my_response_at": string,"my_response_id": string,"my_response_status": string,"notes": string,"price_mode": string,"price_value_cents": number,"published_at": string,"requirements": Json,"salary_max_cents": number,"salary_min_cents": number,"schedule": string,"start_date": string,"status": string,"trade_keys": (string)[],"vacancies": number,"verified_at": string
+            }[]
+                           },
 "work_progress_pct":
 { Args: { "p_work_id": string }; Returns: number
                            },
+"work_save_profile":
+{ Args: { "p": Json }; Returns: undefined
+                           },
+"work_set_visible":
+{ Args: { "p_visible": boolean }; Returns: undefined
+                           },
 "work_share_contact":
 { Args: { "p_phone"?: string,"p_response_id": string }; Returns: undefined
+                           },
+"work_touch":
+{ Args: Record<PropertyKey, never>; Returns: undefined
+                           },
+"work_withdraw":
+{ Args: { "p_response_id": string }; Returns: undefined
                            },
 "workers_for_offer":
 { Args: { "p_offer_id": string }; Returns: {

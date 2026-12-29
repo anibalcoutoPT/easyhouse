@@ -4,6 +4,9 @@
 // a mediadora e a fiscal ficavam a ouvir as tabelas de Serviços).
 export const SERVICES_LIVE_TABLES = ["bookings", "service_quote_requests", "service_proposals"];
 
+/** Trabalho: as respostas às ofertas mudam dos dois lados (interesse, pedido de contacto, contratação). */
+export const WORK_LIVE_TABLES = ["job_responses", "job_offers"];
+
 /** Construir: só as tabelas que mudam o que cada papel vê (menos subscrições por janela). */
 export const BUILD_LIVE_TABLES: Record<"family" | "builder" | "mediator" | "inspector", string[]> = {
   family: ["quote_requests", "quotes", "family_messages", "family_tasks", "appointments", "project_stages", "change_orders"],

@@ -9,7 +9,8 @@ import { UserMenu } from "./UserMenu";
 import { HelpButton } from "./HelpButton";
 import { NotificationsBell } from "./NotificationsBell";
 
-const AREAS: Area[] = ["build", "services"];
+// Trabalho aparece sempre sem cadeado: a entrada (/trabalho) é aberta a todos.
+const AREAS: Area[] = ["build", "services", "work"];
 
 /**
  * Layout autenticado igual ao protótipo (#shell): barra lateral com os separadores do papel,
@@ -35,7 +36,7 @@ export async function AppShell({ area, tabs = [], counts = {}, children }: {
       : t("shell.noAccessTo", { area: t(`area.${area}`) });
 
   const areaItems = AREAS.map((a) => {
-    const locked = !me.access.isSuperadmin && !roleIn(me.access, a);
+    const locked = a !== "work" && !me.access.isSuperadmin && !roleIn(me.access, a);
     return {
       href: `/${AREA_SLUG[a]}`,
       label: t(`area.${a}`),
@@ -55,7 +56,7 @@ export async function AppShell({ area, tabs = [], counts = {}, children }: {
       <div className="col">
         <header className="topbar">
           <Tabs label={t("area.switch")} items={areaItems} />
-          <LanguageSwitcher current={locale} />
+          <LanguageSwitcher current={locale} all={area === "work" && role !== "business"} />
           {me.userId && <NotificationsBell userId={me.userId} />}
           <UserMenu name={me.name} email={me.email} subtitle={subtitle} demo={IS_DEMO} />
         </header>

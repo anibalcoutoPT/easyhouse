@@ -7,7 +7,9 @@ import { Avatar } from "@/components/ui/Form";
 import { decideAccessRequest, impersonate, setAreaRole } from "@/app/admin/actions";
 import type { AccessRequest, AdminUser } from "@/lib/admin/data";
 
-const AREAS: Area[] = ["build", "services"];
+// O Trabalho não se gere aqui: os papéis vêm dos perfis (procuro trabalho, perfil profissional).
+type AdminArea = Exclude<Area, "work">;
+const AREAS: AdminArea[] = ["build", "services"];
 
 export function AccessTable({ users, meId, canImpersonate }: { users: AdminUser[]; meId: string; canImpersonate: boolean }) {
   const t = useT();
@@ -15,7 +17,7 @@ export function AccessTable({ users, meId, canImpersonate }: { users: AdminUser[
   const [pending, start] = useTransition();
   const [error, setError] = useState("");
 
-  const change = (u: AdminUser, area: Area, role: string) =>
+  const change = (u: AdminUser, area: AdminArea, role: string) =>
     start(async () => {
       setError("");
       const res = await setAreaRole(u.id, area, role);
