@@ -13,6 +13,7 @@ import { signOut, usePush } from "@/lib/push";
 import { LiveProvider, BUILD_LIVE_TABLES, SERVICES_LIVE_TABLES, WORK_LIVE_TABLES, useLive, useLoad } from "@/lib/live";
 import { countsFor } from "@/lib/counts";
 import { BAR_SLOTS, appTabs } from "@/lib/tabs";
+import { useHasWorkerProfile } from "@/lib/data/work";
 import { Icon } from "@/components/Icon";
 import { Sheet } from "@/components/Sheet";
 import { Bell } from "./Bell";
@@ -54,8 +55,12 @@ function ShellFrame({ area }: { area: Area }) {
   const pathname = usePathname();
   const me = useMe();
   const access = me.access!;
-  const role = roleIn(access, area);
-  const tabs = appTabs(access, area);
+  const realRole = roleIn(access, area);
+  // Trabalho: empresa que também tem CV usa o lado de quem procura trabalho (o de quem contrata é só na web).
+  const workerToo = useHasWorkerProfile(area === "work" && realRole === "business");
+  const role = workerToo ? "worker" : realRole;
+  const tabs = appTabs(access, area, role ?? undefined);
+  if (workerToo === null) return <Loading />;
 
   // Só entra em /<area>/<papel>/… quem tem esse papel nesta área (o RLS volta a impor o mesmo nos dados).
   const roleSlug = pathname.split("/")[2];
@@ -84,7 +89,8 @@ function TopBar({ area }: { area: Area }) {
   // Línguas ativas na lista "Línguas da interface" que já têm textos (packages/i18n).
   // Fora da área do trabalhador só pt-PT e en (as outras línguas só têm os textos de quem procura trabalho).
   const me = useMe();
-  const allLangs = area === "work" && roleIn(me.access!, "work") !== "business";
+  // Na app, o Trabalho é só o lado de quem procura trabalho (a empresa com CV também o usa).
+  const allLangs = area === "work";
   const langs = cat.keys("ui_languages").filter((k): k is Locale => isLocale(k) && (allLangs || isFullLocale(k) || k === locale));
   const [menu, setMenu] = useState(false);
   // A equipa de obra só tem Construir: sem seletor de áreas (menos coisas no ecrã).

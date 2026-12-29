@@ -3,6 +3,7 @@ import { roleIn } from "@easyhouse/shared";
 import { AreaProvider } from "@/lib/theme";
 import { useI18n } from "@/lib/i18n";
 import { useMe } from "@/lib/session";
+import { useHasWorkerProfile } from "@/lib/data/work";
 import { PlainFrame } from "@/components/shell/AreaShell";
 import { Button, H1, Loading, Note, Panel, Screen, T } from "@/components/ui";
 
@@ -13,9 +14,10 @@ export default function WorkHome() {
   const me = useMe();
   const router = useRouter();
   const { apagado } = useLocalSearchParams<{ apagado?: string }>();
-  if (me.loading) return <Loading />;
   const role = me.access ? roleIn(me.access, "work") : null;
-  if (role === "worker" || role === "self_employed") return <Redirect href={"/trabalho/procuro/ofertas" as Href} />;
+  const workerToo = useHasWorkerProfile(role === "business");
+  if (me.loading || workerToo === null) return <Loading />;
+  if (role === "worker" || role === "self_employed" || workerToo) return <Redirect href={"/trabalho/procuro/ofertas" as Href} />;
   return (
     <AreaProvider value="work">
       <PlainFrame>

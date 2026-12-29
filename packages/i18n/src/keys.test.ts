@@ -21,7 +21,9 @@ const BUSINESS_ONLY = ["notif.workInterest", "notif.workContactShared", "notif.w
   "work.err.planLimit", "work.err.impicRequired", "work.err.impicKind", "work.err.nifExists", "work.err.salaryRequired",
   "work.err.priceRequired", "work.err.proOnly", "work.err.alreadyInvited", "work.err.inviteLimit", "work.err.notConfirmed",
   "work.err.noSiteManagement", "work.err.alreadyCrew", "work.err.hasBuildRole",
-  "work.err.verificationLocked", "work.err.minWageMissing", "work.err.belowMinWage", "work.err.inReview", "work.err.cannotPublish"];
+  "work.err.verificationLocked", "work.err.minWageMissing", "work.err.belowMinWage", "work.err.inReview", "work.err.cannotPublish",
+  "work.err.checklist", "work.err.noteRequired", "notif.workVerified", "notif.workVerificationRejected",
+  "notif.workVerificationExpiring", "notif.workVerificationExpired", "notif.workOfferApproved", "notif.workOfferRejected"];
 const isWorkerKey = (k: string) =>
   WORKER_PREFIXES.some((p) => k.startsWith(p)) && !BUSINESS_ONLY.includes(k) &&
   !k.startsWith("work.biz.") && !k.startsWith("work.admin.") && !k.startsWith("work.hire.");

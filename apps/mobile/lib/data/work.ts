@@ -1,4 +1,5 @@
 import type { BusinessProfile, OfferDetail, OfferRow, WorkerProfile } from "@easyhouse/shared";
+import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
 import { currentUser } from "@/lib/data/me";
 
@@ -71,4 +72,25 @@ export async function placeLists(): Promise<{ districts: { code: string; name: s
     supabase.from("municipalities").select("code, district_code, name").eq("active", true).order("name"),
   ]);
   return { districts: d ?? [], municipalities: m ?? [] };
+}
+
+/**
+ * Perfis mistos: quem registou uma empresa (papel "business", um por área) e também tem CV continua a usar na app o
+ * lado de quem procura trabalho (o lado de quem contrata é só na web). `null` enquanto carrega.
+ */
+export function useHasWorkerProfile(enabled: boolean): boolean | null {
+  const [has, setHas] = useState<boolean | null>(enabled ? null : false);
+  useEffect(() => {
+    if (!enabled) return;
+    let alive = true;
+    void (async () => {
+      const me = await currentUser();
+      const { count } = me
+        ? await supabase.from("worker_profiles").select("user_id", { count: "exact", head: true }).eq("user_id", me.id)
+        : { count: 0 };
+      if (alive) setHas((count ?? 0) > 0);
+    })();
+    return () => { alive = false; };
+  }, [enabled]);
+  return enabled ? has : false;
 }
